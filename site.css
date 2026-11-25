@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+:root { --ink:#182b36; --muted:#48606d; --teal:#126356; --rule:#d4e0de; --paper:#f8faf9; }
+body { color:var(--ink); background:var(--paper); font:16px/1.66 "Source Sans 3", "Segoe UI", sans-serif; }
+a { color:var(--teal); text-underline-offset:.18em; }
+a:focus-visible { outline:2px solid var(--teal); outline-offset:4px; }
+.main-container, .landing { width:min(100% - 2.5rem, 72rem); margin:auto; }
+.site-nav { display:flex; flex-wrap:wrap; gap:.55rem 1.5rem; align-items:center; padding:1rem 0; border-bottom:1px solid var(--rule); margin-bottom:2rem; }
+.site-nav a { font-weight:600; }
+.site-nav .site-name { color:var(--ink); margin-right:auto; }
+.paper-links { display:flex; flex-wrap:wrap; gap:.5rem 1.3rem; padding:.65rem 1rem; background:#edf4f2; border-radius:.3rem; margin-bottom:2rem; }
+h1,h2,h3,h4 { font-family:"Spectral", Georgia, serif; color:var(--ink); line-height:1.18; }
+h1 { font-size:clamp(2.1rem,4vw,3.35rem); margin:.5rem 0 1rem; }
+h2 { font-size:1.85rem; margin:2.25rem 0 .7rem; }
+h3 { font-size:1.35rem; margin-top:1.7rem; }
+p,li { max-width:82ch; }
+pre { padding:1rem; background:#edf3f2; border:1px solid var(--rule); border-radius:.3rem; overflow:auto; }
+pre:not([class]) { background:#fff; }
+code,pre { color:var(--ink); }
+table { display:block; width:max-content; max-width:100%; overflow-x:auto; border-collapse:collapse; background:#fff; margin:1rem 0 1.65rem; font-size:.9rem; }
+table th,table td { padding:.42rem .6rem; border-bottom:1px solid var(--rule); white-space:normal; }
+table th { background:#edf4f2; }
+caption { color:var(--muted); text-align:left; padding:.4rem 0; }
+#TOC { background:#edf4f2; border:1px solid var(--rule); border-radius:.3rem; padding:.7rem 1rem; margin:1rem 0 2rem; }
+.landing .intro { font-size:1.19rem; color:var(--muted); max-width:56ch; }
+.paper-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:1.2rem; margin:2rem 0; }
+.paper-card { background:#fff; padding:1.35rem; border:1px solid var(--rule); border-radius:.45rem; }
+.paper-card h2 { margin:0 0 .65rem; }
+.paper-card ul { padding-left:1.25rem; }
+footer { padding:1.2rem 0; border-top:1px solid var(--rule); margin-top:2.5rem; color:var(--muted); }
+
+.site-footer p { margin:.35rem 0; }
+.site-footer .footer-authors { color:var(--ink); font-weight:600; }
+.footer-links { display:flex; flex-wrap:wrap; gap:.45rem 1.4rem; margin-top:.65rem; }
+
+.footer-licences img { width:88px; height:31px; vertical-align:middle; margin-right:.4rem; }

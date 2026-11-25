@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite this research companion when using its code or tutorials, and cite the relevant original studies for their data."
+type: software
+title: "popind: Population and Individual Data: Better Together"
+authors:
+  - family-names: Stein
+    given-names: Markus
+    affiliation: "Federal University of Rio Grande do Sul (UFRGS)"
+    email: markus.stein@ufrgs.br
+  - family-names: Leotti
+    given-names: Vanessa Bielefeldt
+    affiliation: "Federal University of Rio Grande do Sul (UFRGS)"
+    orcid: "https://orcid.org/0000-0003-3860-9367"
+repository-code: "https://github.com/markus-stein/popind"
+url: "https://github.com/markus-stein/popind"
+license: GPL-3.0-or-later
+abstract: >-
+  Research companion for combining case-control samples with population margins,
+  illustrated by simulation studies and two epidemiological applications in Brazil.
+  This is not a formal release of the bundled popind development package.
+  Original documentation is CC BY 4.0; third-party materials retain their own
+  terms, as detailed in LICENSING_AND_ATTRIBUTION.md.
+# Vanessa's ORCID is recorded in the PSS.Health package author metadata:
+# https://cran.r-universe.dev/PSS.Health/PSS.Health.pdf
+# No ORCID, release date, DOI or release version is asserted for Markus/the project.

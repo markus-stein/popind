@@ -1,0 +1,606 @@
+---
+title: "Microcephaly & ZIKV"
+pagetitle: "Zika and microcephaly tutorial | popind"
+output: html_document
+params:
+  input_dir: "../reference/paper2_appendix_20261120/tables"
+  extension_dir: "../reference/paper2_appendix_20261120/tables"
+  provenance_dir: "../reference/paper2_appendix_20261120/tables"
+---
+
+[Project home](../index.html) · [R analysis script (.R)](../paper2.R) · [Data acquisition and reproducibility](../README.md#start-here)
+
+# Supporting Information {#supporting-information}
+
+**R functions tutorial: Pernambuco Zika application.** This companion explains
+the required data structures, short executable calls and saved-result workflow
+for the comparisons completed on 20 November 2026. It covers joint, separate
+and maternal-age-only population information, each with $N_{1++}=89$ followed
+by $N_{1++}=31$. Tables are generated from fitted objects, not transcribed.
+The source is available as [zika.Rmd](zika.Rmd), with
+[rendering and input instructions](../README.md).
+
+This is a local publication candidate. The intended Supporting Information address is
+`https://markus-stein.github.io/popind/microcephaly-ZIKV/zika.html#supporting-information`;
+publication and deployment have not yet been verified.
+The candidate provides a record-free saved summary for rebuilding the tables.
+Original PDFs and individual-level transcriptions are not public inputs. See the
+[root instructions](../README.md), [downloads](../README.md) and
+[data-source notes](../DATA_SOURCES.md). No full production run is required
+to read this tutorial.
+
+
+
+```{r setup, include=FALSE}
+input_dir <- path.expand(params$input_dir)
+show_table <- function(d, caption, digits=3) {
+  old <- options(knitr.kable.NA="Unavailable")
+  on.exit(options(old),add=TRUE)
+  cat("\n\n", knitr::kable(d, format="pipe", caption=caption,
+                          digits=digits, row.names=FALSE), "\n\n", sep="\n")
+}
+need <- function(file) {
+  path <- file.path(input_dir,file)
+  if (!file.exists(path)) stop("Missing ",path,". See the input list in README.md.")
+  path
+}
+```
+```{r display-helpers, include=FALSE}
+number_text <- function(v,digits=3,significant=FALSE) {
+  out <- rep("--",length(v)); ok <- !is.na(v)
+  out[ok] <- formatC(v[ok],format=if(significant) "fg" else "f",digits=digits)
+  extreme <- ok & is.finite(v) & v!=0 &
+    (abs(v)>=1e5 | abs(v)<10^(-digits))
+  if(!significant && any(extreme))
+    out[extreme] <- formatC(v[extreme],format="e",digits=2)
+  out
+}
+result_view <- function(d) {
+  need <- c("N1","N_Z1","method","beta_Z","SE_beta_Z","OR",
+            "OR_CI_low","OR_CI_high","inference_valid")
+  if(!all(need %in% names(d))) stop("Unexpected comparison-table structure.")
+  se <- d$SE_beta_Z; lo <- d$OR_CI_low; hi <- d$OR_CI_high
+  bad <- is.na(d$inference_valid) | !d$inference_valid
+  # Never reconstruct intervals when the saved inference check failed.
+  se[bad] <- lo[bad] <- hi[bad] <- NA_real_
+  beta <- d$beta_Z; odds <- d$OR
+  separated <- d$method %in% c("svy","svyx","svyyx") & bad
+  beta[separated] <- odds[separated] <- NA_real_
+  ci <- rep("--",nrow(d)); has_ci <- !is.na(lo) & !is.na(hi)
+  ci[has_ci] <- paste0(number_text(lo[has_ci],2)," to ",number_text(hi[has_ci],2))
+  fixed_joint <- d$N1==31 & !is.na(d$setting) & d$setting=="joint"
+  flag <- ifelse(d$method=="eMLEb",ifelse(fixed_joint,"Fixed","IS"),"--")
+  flag[bad] <- "No CI"; flag[separated] <- "Sep"
+  flag[!is.finite(beta) & !separated] <- "Failed"
+  data.frame(N1=d$N1,`NZ+`=d$N_Z1,Method=d$method,
+    `beta Z`=number_text(beta),SE=number_text(se),OR=number_text(odds,2),
+    `95% CI (OR)`=ci,`Time (s)`=number_text(d$elapsed_seconds,2),
+    Scope=d$time_symbol,Flag=flag,check.names=FALSE)
+}
+
+```
+```{r inputs, include=FALSE}
+public_path <- file.path(path.expand(params$provenance_dir),"paper2_public_summary.rds")
+if(!file.exists(public_path)) stop("Missing record-free November 20 summary: ",public_path)
+public <- readRDS(public_path)
+stopifnot(isTRUE(public$public_summary_version==1L))
+paper2 <- public$paper2
+base <- paper2$base$objects
+extension <- public$extension
+provenance <- public$provenance
+stopifnot(identical(as.integer(base$NAge),c(4771L,3691L,1130L)),
+  all(colSums(base$nyx_live)==c(62,31)),nrow(provenance)==78L,
+  !any(grepl("IPF",provenance$method)),
+  unname(extension$hashes[3])==unname(public$reference_hashes[1]))
+# Select the saved rows through the November 20 mapping; do not recalculate inference.
+rows <- lapply(seq_len(nrow(provenance)),function(i) {
+  p <- provenance[i,]
+  updated <- p$method=="wMCEM" || (p$method=="Wakeb" && p$setting=="separate")
+  if(updated) r <- extension$runs[[p$source_key]]$summary else {
+    d <- paper2$comparisons[[p$setting]]
+    m <- if(p$method=="True MLE") {
+      if(p$setting=="joint" && p$N1==31) "Direct_MLE" else "True_likelihood"
+    } else p$method
+    total <- if(is.na(p$N_Z1)) is.na(d$N_Z1) else !is.na(d$N_Z1)&d$N_Z1==p$N_Z1
+    r <- d[d$N1==p$N1 & total & d$method==m,,drop=FALSE]
+  }
+  stopifnot(nrow(r)==1L)
+  lo <- if(updated) r$CI_low else r$OR_CI_low
+  hi <- if(updated) r$CI_high else r$OR_CI_high
+  stopifnot(isTRUE(all.equal(as.numeric(c(r$OR,lo,hi)),
+    as.numeric(c(p$OR,p$CI_low,p$CI_high)),tolerance=1e-12)))
+  data.frame(setting=p$setting,N1=p$N1,N_Z1=p$N_Z1,method=p$method,
+    beta_Z=r$beta_Z,SE_beta_Z=r$SE_beta_Z,OR=r$OR,
+    OR_CI_low=lo,OR_CI_high=hi,
+    inference_valid=if(updated) all(is.finite(c(r$SE_beta_Z,lo,hi))) else
+      if("inference_valid" %in% names(r)) isTRUE(r$inference_valid) else
+        all(is.finite(c(r$SE_beta_Z,lo,hi))),
+    seed=p$seed,elapsed_seconds=p$elapsed_seconds,time_symbol=p$time_symbol)
+})
+current <- do.call(rbind,rows)
+stopifnot(!anyDuplicated(provenance$source_key),sum(current$method=="wMCEM")==18L,
+  sum(current$method=="Wakeb" & current$setting=="separate")==8L)
+cat("Verified 78 mapped saved rows: 18 corrected wMCEM and 8 separate Wakeb rows.\n")
+```
+
+The original saved bundle comes from the research script `paper2.R`; the
+November 20 checkpoint supplies corrected wMCEM and separate-margin Wakeb.
+The 78-row provenance mapping selects the current comparison without
+modifying any saved estimates. The short package
+fit below is executable. The full scenario comparisons are loaded from the
+bundle, so rendering does not import SINASC or launch research fits.
+# Paper 2: congenital Zika infection and microcephaly
+
+## Reconstructing the original data
+
+The authoritative `paper2.R` now defaults to fresh reproduction. It downloads or
+reuses the original SINASC 2016 ZIP and the supplementary webappendix accompanying
+[de Araújo et al. (2016)](https://doi.org/10.1016/S1473-3099(16)30318-8).
+No historical fit or importance-sampling bank supplies a fresh estimate.
+
+**SINASC automatic/manual acquisition.** The official source is the
+[Ministry of Health catalogue](https://dadosabertos.saude.gov.br/dataset/sistema-de-informacao-sobre-nascidos-vivos-sinasc),
+resource **Nascidos Vivos — 2016** (8 May 2026), with
+[direct CSV ZIP](https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2016_csv.zip).
+Save the original ZIP unchanged as `inputs/raw/SINASC_2016_csv.zip`, or use
+`SINASC_2016_ZIP` / `--sinasc2016=ZIP`. Its recorded MD5 is
+`3bd3a62d4e248f70ee803e08290707c3`; a mismatch stops reconstruction.
+
+**Published case-control data.** The original
+[supplementary PDF](https://ars.els-cdn.com/content/image/1-s2.0-S1473309916303188-mmc1.pdf)
+contains Annex Table 1 on PDF pages 3–6. If automatic access fails, open the
+publication above and download **Supplementary material / Supplementary
+webappendix** through the publisher's normal access route. Save the seven-page
+PDF as `inputs/raw/de_araujo_2016_mmc1.pdf`, or use `PAPER2_ANNEX_PDF` /
+`--annex=PDF`. An anonymous request returned HTTP 403 during verification;
+no authorised alternative copy was verified. Do not bypass access controls.
+
+`paper2_read_annex(file)` uses `pdftools` word coordinates for the original
+layout. It preserves reported qualitative laboratory results, distinguishes
+not-collected from not-sampled cells, and uses the tissue-PCR footnote for
+Cases 9/10. Unknown layouts/cells stop; there is no transcription fallback.
+All 94 rows and ten imported/derived fields matched the private validated
+transcription. Excluding stillborn Case 9 leaves 31 cases and 62 controls.
+
+The following recipe is disabled during rendering; acquisition and national
+imports happen only when deliberately requested. Installing `pdftools` and the
+listed analysis packages is the reader's responsibility. Neither package
+installation nor Python is part of the production script.
+
+```{r original-data-recipe, eval=FALSE}
+# Terminal commands from the complete downloaded project:
+# Rscript paper2.R --mode=check
+# Rscript paper2.R --mode=fast --output=generated/paper2_saved_new
+# Rscript paper2.R  # full analysis; computationally expensive
+# Rscript paper2.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip \
+#   --annex=inputs/raw/de_araujo_2016_mmc1.pdf
+```
+
+The SINASC reader retains the established eight maternity units, Pernambuco
+residents and births on 15 January–2 May 2016. It checks 9,592 live births,
+age totals (4,771; 3,691; 1,130) and 89 Q02 records. The 31/89 population
+case totals remain assumptions, and the four ZIKV-positive totals remain
+hypothetical sensitivity settings. No assumed ZIKV total is used for age only.
+Raw inputs, extracted records and generated outputs stay local and Git-ignored.
+Full expensive execution remains unverified; an HTTPS failure must be handled
+using the same manually obtained originals, not by changing inputs.
+
+## Study population and population information
+
+Our second application investigates the association between congenital ZIKV infection and microcephaly during the 2015--2016 epidemic in Pernambuco, Brazil. The original case-control study recruited neonates born to mothers resident in Pernambuco at eight public maternity units in metropolitan Recife between 15 January and 2 May 2016. The sample comprised 32 cases, including one stillbirth, and 62 controls.
+
+To align the sample with the Brazilian Live Birth Information System (SINASC), we exclude the stillborn case (Case 9). The resulting sample contains 31 liveborn cases, 13 with laboratory evidence of congenital ZIKV infection, and 62 controls, none ZIKV-positive. The reconstructed population comprises 9,592 live births at the participating maternity units during the study period, to mothers resident in Pernambuco. All maternal ages are retained, including 110 mothers younger than 15 years.
+
+We consider
+\[
+\operatorname{logit}\{\Pr(Y=1\mid Z,A)\}
+=\beta_0+\beta_Z Z+\beta_A A,
+\]
+where $Y$ indicates microcephaly, $Z$ indicates laboratory evidence of congenital ZIKV infection, and $A$ is maternal age coded as ordinal scores 1, 2 and 3 for ages below 25, 25--34 and at least 35 years. Thus $\beta_A$ is the common change in log odds between successive age groups, and $\exp(\beta_Z)$ is the adjusted ZIKV odds ratio. **The regression model remains unchanged** across the population-information settings.
+
+```{r zika-sample, results='asis'}
+nyx <- base$nyx_live
+x <- cbind(Z=c(0,1,0,1,0,1),A=rep(1:3,each=2))
+profiles <- c("<25, Z0","<25, Z1","25-34, Z0","25-34, Z1",
+              "35+, Z0","35+, Z1")
+show_table(data.frame(Profile=profiles,Controls=nyx[,1],Cases=nyx[,2]),
+           "Canonical Zika profile order and liveborn sample.",digits=0)
+```
+
+The observed population age margin is $\boldsymbol N_A=(4771,3691,1130)$. We examine two assumptions about the population case total. With $N_{1++}=31$, all population cases are assumed sampled and the case allocation is fixed. With $N_{1++}=89$, 58 additional cases are allowed. The latter is anchored to SINASC records with diagnostic code Q02, but is **not a verified clinical case count** under the original study definition.
+
+The population prevalence of congenital ZIKV infection is unknown. For settings requiring a ZIKV population margin, hypothetical totals of 111, 223, 446 and 891 positive births are considered. These are approximately one-quarter, one-half, one and twice the external neonatal urine-PCR proportion 19/409 applied to 9,592 births. The external cohort does not establish Pernambuco's prevalence or the same exposure definition. The hypothetical joint margins distribute each ZIKV total proportionally across observed age totals using the established largest-remainder procedure; the resulting cells are **assumed, not observed**.
+
+```{r zika-margins, echo=FALSE, results='asis'}
+joint_margins <- base$joint_margins
+margin_table <- do.call(rbind,lapply(names(joint_margins),function(nm) {
+  nx <- joint_margins[[nm]]
+  stopifnot(sum(nx)==9592,all(nx>=rowSums(nyx)),
+    identical(as.integer(rowSums(matrix(nx,nrow=3,byrow=TRUE))),
+              c(4771L,3691L,1130L)),sum(nx[c(2,4,6)])==as.integer(nm))
+  data.frame(`NZ+`=as.integer(nm),t(nx),check.names=FALSE)
+}))
+names(margin_table) <- c("NZ+",profiles)
+show_table(margin_table,"Hypothetical joint population profile totals.",digits=0)
+```
+
+The following table distinguishes the information supplied in each setting.
+
+```{r information-settings, echo=FALSE, results='asis'}
+show_table(data.frame(
+  Setting=c("Joint","Separate","Age only"),
+  Supplied=c("Nx: six profile counts","NA and NZ: marginal counts",
+             "NA: three age counts"),
+  Unknown=c("Case allocation*","Joint margin and cases*",
+            "ZIKV total, joint margin, cases*")),
+  "Information supplied to each Zika calculation.")
+```
+
+An asterisk denotes case allocations that become fixed when $N_{1++}=31$; incomplete covariate margins remain unknown even then.
+
+
+## Function guide: inputs, calls and returned objects
+
+The following names are the existing interfaces; they are not new wrappers.
+Every profile-specific input must follow the six-profile order printed above.
+`x` has columns ZIKV status and ordinal maternal age, without an intercept.
+`param` contains intercept, ZIKV and age coefficients, in that order.
+`nyx` contains controls then cases; `Ny=c(N-N1,N1)` has the same outcome order.
+
+| Function | Principal arguments | Returned quantities and scope |
+|---|---|---|
+| `popind::lt()` | `param, x, Ny, Nx, nyx, N1x`; `log.scale=TRUE` | One complete-table contribution in `$fn`; `deriv=TRUE` requests derivatives. It does not sum over unknown margins by itself. |
+| `popind::compatible.tables()` | `nyx, Ny, Nx` for a fixed joint margin; bounded `max.candidates` and `max.entries` | Admissible case allocations in `$N1j`; enumeration is intended only for small examples. Not used to enumerate this full application during rendering. |
+| `popind::fit.eMLE()` | `param, x, Ny, Nx, nyx, Nt1x, wt` | `$estimate`, `$SE`, `$confint` on the coefficient scale, `$logLik`, `$covariance` and `$diagnostics`. `Nt1x` has one allocation per row. |
+| `popind::fit.eMLE.IS()` | The same model inputs plus `s, p1.j, distr, max.zero.rounds, seed` | `$fit`, `$proposal`, normalised `$weights`, `$rejection_info` and recorded `$inputs`. This exported wrapper samples conditional on a supplied joint margin. |
+
+The short fit below is the executable application example. For other data,
+`p1.j` specifies proposal tuning probabilities, not regression estimates.
+The research application also uses profile-order and boundary adapters;
+an unadapted package call is not a replacement for the saved production run.
+In particular, the package fitter rejects empty population profiles, whereas
+the incomplete-margin research evaluators implement the documented empty-profile
+convention.
+
+The next recipe illustrates the fixed-joint interface only. It is deliberately
+disabled: it would draw another sample and is **not** how this tutorial
+regenerates the reported results.
+
+```{r fixed-joint-interface, eval=FALSE}
+# Supply existing, aligned application inputs and recorded run settings:
+joint_run <- popind::fit.eMLE.IS(
+  param=initial_coefficients, x=x, Ny=Ny, Nx=Nx, nyx=nyx,
+  s=requested_tables, p1.j=proposal_probabilities,
+  distr="binomial", max.zero.rounds=recorded_safeguard,
+  seed=recorded_seed)
+joint_run$fit$estimate
+joint_run$fit$SE
+joint_run$fit$confint
+joint_run$rejection_info
+```
+
+For the saved comparisons, the reported ZIKV coefficient, SE, OR and OR interval
+are read directly from the selected result row. An OR is the exponentiated
+ZIKV coefficient; `fit.eMLE()$confint` is instead on the coefficient scale.
+Failed inference is not repaired by constructing a different interval.
+
+## Complete joint margins
+
+We begin with $N_{1++}=89$, then $N_{1++}=31$. We supply the complete joint ZIKV-by-age margin $\boldsymbol N_{ZA}$, fixing all six population covariate-profile totals. When $N_{1++}=31$, observed cases account for every population case, leaving a single admissible population table. `lt()` can evaluate its likelihood directly.
+
+### Allowing unsampled population cases
+
+With $N_{1++}=89$, the 58 additional population cases must be allocated across profiles subject to the sample lower bounds and supplied joint margin. The exact research implementation uses coefficient extraction and convolution (`joint_ll()` and `convlog()` within `paper2_true_extension()`). Alternatively, `fit.eMLE.IS()` approximates the sum with sampled compatible allocations and inverse-proposal weighting.
+
+The proposal, accepted-allocation count and random seed are computational settings, not observed population information. We load the completed analyses rather than regenerate expensive fits. The selected comparison retains True MLE, eMLEb, Wakeb, corrected wMCEM and wMLENX. Other saved method outcomes are documented separately below. A successful numerical inference flag is not evidence of Monte Carlo accuracy; unavailable uncertainty and separation-affected survey estimates remain explicitly flagged.
+
+The next table displays all four hypothetical ZIKV totals and both assumed case totals.
+
+```{r joint-results, echo=FALSE, results='asis'}
+d <- current[current$setting=="joint",]
+d <- d[order(-d$N1,d$N_Z1,d$method,d$seed),]
+view <- result_view(d)
+show_table(view,"Joint-margin comparisons for both case totals.")
+```
+
+`IS` denotes a Monte Carlo diagnostic result, `Fixed` a deterministic allocation, `No CI` unavailable inference, `Sep` separation-affected survey fitting and `Failed` a missing finite coefficient. A dash denotes unavailable output rather than a zero effect. Interpret the odds ratios together with their intervals and diagnostic flags.
+
+### Deterministic example with $N_{1++}=31$
+
+```{r zika-lt-example}
+reference <- subset(base$direct_joint_results,N_Z1==446)
+Nx <- joint_margins[[as.character(reference$N_Z1)]]
+Ny <- c(9592-31,31)
+param <- unlist(reference[c("beta0","beta_Z","beta_A")],use.names=FALSE)
+component <- popind::lt(param=param,x=x,Ny=Ny,Nx=Nx,nyx=nyx,
+                N1x=nyx[,2],log.scale=TRUE)
+component$fn
+stopifnot(isTRUE(all.equal(as.numeric(component$fn),reference$logLik,
+                          tolerance=1e-7)))
+```
+
+Here `Nx` supplies the six profile totals, `Ny` the outcome totals, and `N1x` the fixed case counts. The saved parameter vector is used only to demonstrate and check the likelihood evaluation.
+
+### A short executable fit
+
+We can fit the same single-table criterion using `fit.eMLE()`. The selected adapter requires two input rows for its covariance calculation, so the sole admissible case allocation is supplied **twice**. These are identical rows for an interface requirement, not independently sampled allocations. The offset from the saved parameter vector gives the optimiser a nontrivial starting point.
+
+```{r zika-short-fit}
+fixed_cases <- rbind(nyx[,2],nyx[,2])
+fit31 <- popind::fit.eMLE(
+  param=param+c(0.1,-0.1,0.05),x=x,Ny=Ny,Nx=Nx,nyx=nyx,
+  Nt1x=fixed_cases,wt=1)
+data.frame(Term=c("Intercept","ZIKV","Age score"),
+           Estimate=fit31$estimate,SE=fit31$SE)
+fit31$diagnostics[c("code","iterations","inference_valid")]
+reference_se <- unlist(reference[c("SE_beta0","SE_beta_Z","SE_beta_A")],
+                       use.names=FALSE)
+stopifnot(fit31$diagnostics$inference_valid,
+          max(abs(fit31$estimate-param))<1e-6,
+          max(abs(fit31$SE-reference_se))<1e-6,
+          abs(fit31$logLik-reference$logLik)<1e-6)
+```
+
+`estimate` and `SE` are on the coefficient scale; exponentiate the ZIKV coefficient for its odds ratio and the corresponding confidence limits for an OR interval. The code checks agreement with saved coefficients, SEs and log-likelihood. This verifies the deterministic fit, **not** the accuracy of importance sampling elsewhere.
+
+## Separate ZIKV and maternal-age margins
+
+We now supply only $(\boldsymbol N_Z,\boldsymbol N_A)$: the separate ZIKV and age totals, but **not** their joint distribution. The likelihood must sum over all compatible joint covariate tables. When $N_{1++}=31$, case allocations remain fixed but joint margins do not. With $N_{1++}=89$, both the joint margins and the 58 additional case allocations vary.
+
+For every admissible population table, empirical covariate proportions $N_{+j}^{(t)}/N$ are calculated from **that table** and incorporated into its likelihood contribution **before summation**. They are not held fixed at the proportions of the proportional joint-margin scenario.
+
+The exact research implementation evaluates the finite sum; `eMLEb` approximates it using compatible sampled configurations and inverse-proposal weights. For 31 cases, the research code uses `enumerate_separate_ZA_margins()`, `prepare_separate_margin_likelihood()` and `separate_margin_loglik()`. For 89 cases, coefficient extraction is implemented within `paper2_true_extension()`, and `run_n1_89_incomplete_is()` implements the incomplete-margin sampling route. These are research functions, not package exports. Each hypothetical ZIKV total defines a separate sensitivity scenario without specifying its joint age distribution.
+
+```{r separate-results, echo=FALSE, results='asis'}
+d <- current[current$setting=="separate",]
+d <- d[order(-d$N1,d$N_Z1,d$method),]
+show_table(result_view(d),"Separate margins: true MLE, eMLEb, Wakeb and corrected wMCEM.")
+```
+
+These analyses use less covariate information than the complete-joint setting. Differences between exact and importance-sampling estimates must be evaluated using Monte Carlo diagnostics, not automatically attributed to the loss of population information.
+
+## Maternal-age margin alone
+
+Finally, only $\boldsymbol N_A$ is supplied. The total number of ZIKV-positive births and the joint ZIKV-by-age distribution are unknown and vary over compatible population tables. **Age-only margin does not mean age-only regression:** ZIKV remains in the model.
+
+With $N_{1++}=31$, case counts are fixed and `zika_age_fixedN1_loglik()` evaluates the exact likelihood using three age-specific finite sums. With $N_{1++}=89$, nested coefficient and convolution calculations (`age_ll()` and related helpers) incorporate additional cases. The corresponding importance-sampling procedure approximates the sum. In both settings, empirical covariate proportions are evaluated within each admissible table's contribution.
+
+```{r age-results, echo=FALSE, results='asis'}
+d <- current[current$setting=="age_only",]
+d <- d[order(-d$N1,d$method),]
+age_results <- d
+view <- result_view(d); view[["NZ+"]] <- NULL
+show_table(view,"Age margin alone: no population ZIKV total is specified.")
+```
+
+The saved exact and importance-sampling estimates differ appreciably, and both are retained. In particular, a high effective sample size does not establish adequate exploration of likelihood-relevant regions, while optimiser convergence does not guarantee an accurate Monte Carlo approximation. No assumed ZIKV-positive population total enters these age-only-margin results.
+
+# Computational considerations and diagnostics
+
+The methods differ substantially in computational requirements. A completely specified population table permits direct likelihood evaluation; incomplete covariates margins require summation over compatible population tables. This section distinguishes exactness, Monte Carlo accuracy, numerical convergence and inferential validity. The saved bundle retains counts, computation times and validation records.
+
+## Exact likelihood calculations
+
+An exact calculation evaluates the specified finite sum over admissible tables. Direct enumeration can be prohibitive, so the research implementations exploit factorisation, coefficient extraction and convolution. These are computational strategies for evaluating the **same** finite sum, not statistical approximations to the likelihood. The number of admissible tables need not equal the number of operations in a factorised calculation.
+
+The saved elapsed times describe the original analyses and computing environment; rendering this document does not rerun the expensive computations. A quick `lt()` evaluation for one table does not imply that a sum over unknown margins will be quick.
+
+## Importance-sampling approximations
+
+Importance sampling approximates the likelihood sum using compatible candidate tables and weights correcting for their proposal probabilities. Accuracy depends on the proposal's coverage of likelihood-relevant tables as well as the number of retained allocations. The following recorded diagnostics do not represent a new sampling run.
+
+```{r is-diagnostics, echo=FALSE, results='asis'}
+for(nm in names(paper2$comparisons)) {
+  d <- paper2$comparisons[[nm]]; d <- d[d$method=="eMLEb",]
+  if(!nrow(d)) next
+  wmax <- d$weight_max
+  if(is.null(wmax)) wmax <- d$max_weight
+  if("max_weight" %in% names(d))
+    wmax[is.na(wmax)] <- d$max_weight[is.na(wmax)]
+  tab <- data.frame(N1=d$N1,`NZ+`=d$N_Z1,Seed=d$seed,
+    Retained=d$accepted,ESS=number_text(d$ESS,1),
+    `Max weight`=number_text(wmax,3,significant=TRUE),
+    `Top five (%)`=number_text(100*d$top5_weight_share,1),check.names=FALSE)
+  show_table(tab,paste("Recorded eMLEb diagnostics:",gsub("_", " ", nm)),digits=0)
+}
+```
+
+The effective sample size (ESS) summarises weight concentration. A small ESS indicates domination by relatively few weighted allocations, but a high ESS does **not** establish adequate coverage. Maximum weight and the share carried by the five largest weights provide complementary diagnostics. Requested and retained table counts can differ; missing quantities are not imputed. Exact-versus-IS comparisons provide additional checks where available, but the age-only discrepancy cannot be assigned a definitive numerical cause from these summaries alone. No post hoc threshold is used to discard saved results.
+
+## Numerical convergence and inferential limitations
+
+An optimiser may converge on an inaccurately approximated likelihood. Conversely, accurate likelihood evaluation does not ensure valid standard errors or confidence intervals. The Zika sample contains 13 ZIKV-positive cases and no ZIKV-positive controls, raising separation concerns for ordinary logistic regression. A finite stopping value from a survey solver is not proof of finite maximum-likelihood inference.
+
+Survey calibration may fail for different reasons, such as infeasible constraints or numerical singularity. These failures must not be conflated with separation in the outcome model. Saved inference-status flags and unavailable intervals are preserved; results from one method are not substituted for failures of another.
+
+## Reproducibility and validation
+
+Research validation includes small-table enumeration, comparisons of exact and IS calculations, checks of proposal weights and compatibility constraints, and the short deterministic fit in Section 4. These checks support the implementations under the tested conditions; they do not establish accuracy for every Monte Carlo run or inferential validity for every result.
+
+Empty population cells use the convention $0\log(0)=0$. The research adapter omits empty profiles when passing tables to `lt()`, but not every fitter accepts zero profile totals. Absolute log-likelihoods from normalised importance-weighted averages and unnormalised sums should not be compared without accounting for parameter-independent scaling.
+
+
+
+
+# Reproducibility
+
+## Saved inputs and data protection
+
+Configure `provenance_dir` for the November 20 appendix-table directory, containing
+`paper2_public_summary.rds`. This single record-free projection contains the
+unchanged comparison rows, grouped inputs, corrected-method summaries and 78-row
+mapping. Rendering checks agreement with the mapping and executes only the
+existing short deterministic example. Full bank/model archives are unnecessary.
+
+The original mixed bundles remain private and unchanged. The public summary
+contains grouped counts and saved numerical/status rows only; it has no
+individual observations, record-level SINASC vectors, fitted model frames or
+importance banks. `input_dir` and `extension_dir` remain accepted parameters for
+the existing renderer interface but are not required to load those archives.
+Source attribution, annex-specific rights and original-source reconstruction are
+documented in [DATA_SOURCES.md](../DATA_SOURCES.md).
+
+## Available functions and computational requirements
+
+`lt()`, `fit.eMLE()`, `fit.eMLE.IS()` and `compatible.tables()` are package
+exports. The deterministic example checks coefficients, SEs and log-likelihood
+against the saved reference. The duplicated fixed allocation is an interface
+device, not a Monte Carlo sample.
+
+`paper2_true_extension()`, `zika_age_fixedN1_loglik()`,
+`enumerate_separate_ZA_margins()`, `prepare_separate_margin_likelihood()`,
+`separate_margin_loglik()` and `run_n1_89_incomplete_is()` are research
+functions, not package exports. Corrected wMCEM uses the parked Paper 1
+`MCEM2way_cc()`, `fit.wMCEM()` and `paper1.mcem.information()`, loaded as
+definitions by `paper2_method_extensions_20261120/run_existing_methods.R`,
+with the established empty-profile adapters. Do not source that driver or
+the complete research script during rendering. The candidate entry point invokes the bundled corrected-extension driver
+after the base analysis. The tutorial renderer never invokes that full workflow.
+
+Wakeb uses the original conditional binomial approximation. For separate
+margins, contributions are summed over compatible joint margins before
+maximisation. The outer sum is exact; the conditional contribution remains an
+approximation, even with no unsampled cases. Age-only Wakeb was not attempted
+within the agreed computational scope. wMLENX requires a supplied joint margin;
+its postponed IPF extension is excluded throughout the tutorial.
+
+
+## Research functions and the saved-result route
+
+The following calls require the accompanying research environment; they are
+not standalone exported `popind` interfaces. The tutorial reads their completed
+outputs and does not execute them during rendering.
+
+| Procedure | Existing functions and required inputs | Result used here |
+|---|---|---|
+| True likelihood, all six configurations | `paper2_true_extension(file, reference, output_dir)` orchestrates saved-reference calculations; its `joint_ll()`, `age_ll()` and convolution helpers are local to that workflow. | Original `paper2_final_results.rds$comparisons`. Exact finite sums or equivalent factorisations; not Wakeb. |
+| Separate margins, 31 cases | `enumerate_separate_ZA_margins(N_Z1)`, `prepare_separate_margin_likelihood(Nx_candidates, Ny)`, `separate_margin_loglik(beta, cache, chunk_size)`. | Saved exact fits; the preparation helpers also require the research globals `nyx_live`, `N_age` and the observed age totals. |
+| Age only, 31 cases | `zika_age_fixedN1_loglik(beta)`, with research globals `NAge`, `case_az`, `ctrl_az` and the population/outcome totals. | Saved factorised exact fit. It is not the fixed-joint likelihood. |
+| Incomplete-margin eMLEb, 89 cases | `run_n1_89_incomplete_is(margin_draw, margin_count, mean_Nx, proposal_slopes, init, s, seed, batch_size, max_attempts, fit_function)`. | Saved joint-margin draws, case allocations, normalised weights and fit; its callbacks and timing functions require the research environment. Fixed-case sampling for 31 cases is retained in the completed extension workflow. |
+| Corrected wMCEM | `fit.wMCEM(param, parp, x, Ny, nyx, ISb, wtb, s, wake)`, using `MCEM2way_cc()` and `paper1.mcem.information()`. | `ISb$N_jk` and `ISb$N1j` are the existing table bank; `wtb` is its matching normalised weight vector. `wake[,"Coef"]` supplies initialisation. The returned matrix has `Coef`, `SE` and `Cover`, with an `inference` attribute. Coverage is not an application result. |
+| Wakeb | Original `AloglikNEW(param,x,Ni,nij,Nj,apprx,paramxz,...)` conditional contribution; the November 20 driver supplies the separate-margin outer sum. | Saved joint fits and separate-margin checkpoint summaries. Use the existing driver, not an assumed new exported Wakeb function. |
+| wMLENX | Research `fit.wMLE.2x2x2(param,parp,xz,Ny,Nmargin,nyx,calib=FALSE)`, with the six-profile design and supplied joint `Nmargin`. | Saved joint-margin coefficient/SE matrix. This existing wrapper depends on research globals; it is not an incomplete-margin estimator. |
+
+The extension driver `run_existing_methods.R` accepts five command-line
+arguments: the parked Paper 1 script, authoritative Paper 2 script, original
+final-results RDS, a distinct output directory, and `wmcem` or `wake`.
+It loads definitions, applies the existing empty-profile adapters and preserves
+the saved bank. These are historical reproduction instructions, **not**
+rendering steps. The driver and original functions have not been modified
+for this tutorial. Full production reproduction requires the complete research
+source tree, recorded package versions and locally acquired originals. The full
+entry point reconstructs the inputs; saved summaries verify reported outputs.
+
+The selected `current` table is assembled above from the two saved result
+sources using `source_key` in the 78-row mapping. The following lightweight call
+shows how to retrieve one saved comparison without refitting:
+
+```{r retrieve-saved-result}
+current[current$setting=="separate" & current$N1==89 &
+          current$N_Z1==446,
+        c("method","beta_Z","SE_beta_Z","OR","OR_CI_low","OR_CI_high",
+          "seed","elapsed_seconds","time_symbol")]
+```
+
+The mapping preserves source ORs and interval endpoints to numerical tolerance.
+It does not validate Monte Carlo accuracy or reconcile the unresolved age-only
+differences. Saved fit diagnostics and the variance distinctions below remain
+part of the interpretation.
+
+## Seeds, retained tables and uncertainty
+
+Diagnostic tables read seeds from saved objects. Corrected wMCEM reuses the
+corresponding eMLEb tables and normalised weights, without a new sample.
+Incomplete-margin calculations requested 5,000 tables. Age-only
+$N_{1++}=89$ retained 1,106 before the five-million-candidate cap, not 5,000;
+its saved proposal-weight ESS is about 6.48. With $N_{1++}=31$, case allocations
+are fixed but joint margins remain sampled when population information is
+incomplete. Proposal-weight ESS and likelihood-contribution concentration are
+different quantities.
+
+Saved eMLEb intervals include the implemented Monte Carlo covariance correction:
+`l_hat(..., corrected_var=TRUE)$cvar` for joint margins and the existing
+correction in `fit_boundary()` for incomplete margins. Corrected wMCEM uses
+Louis observed information **without** an additional Monte Carlo variance
+correction. Wakeb uses its approximate-likelihood Hessian; wMLENX retains its
+existing variance calculation. Convergence and finite intervals do not establish
+negligible Monte Carlo error. No estimate is discarded using an ESS threshold.
+
+```{r same-bank-comparison, results='asis'}
+mc <- do.call(rbind,lapply(extension$runs,function(r) {
+  if(r$summary$method=="wMCEM") r$summary else NULL
+}))
+mc <- mc[order(match(mc$setting,c("joint","separate","age_only")),
+               -mc$N1,mc$N_Z1),]
+show_table(mc[,c("setting","N1","N_Z1","seed","retained","OR",
+  "eMLEb_OR","logLik_difference")],
+  "Corrected wMCEM and eMLEb on the same saved tables and weights.")
+```
+
+Sharing an importance sample does not establish numerical accuracy. For age-only
+$N_{1++}=89$, corrected wMCEM OR 3.43749 and eMLEb OR 3.04191 remain distinct:
+wMCEM stopped below the eMLEb same-bank log-likelihood by about 0.42287.
+Both results are preserved without retuning.
+
+## Timing and software
+
+Times are saved elapsed seconds. **G** includes table construction/sampling
+and fitting; **R** reuses prepared tables or margins and excludes their
+generation; **D** denotes deterministic fitting/evaluation. Separate-margin
+True MLE with 31 cases excludes earlier enumeration/cache preparation.
+Corrected wMCEM excludes bank generation and prior Wakeb initialisation.
+Historical timers are not controlled end-to-end benchmarks.
+
+The November 20 extension record reports R 4.3.1, MASS, matrixStats and survey.
+Rendering requires existing `rmarkdown`, `knitr`, Pandoc and `popind`, or
+its local source loaded with `pkgload`; nothing is installed automatically.
+Research fits can take tens of minutes or longer. This saved-result render
+runs only the short deterministic fit, not the full research pipeline.
+
+```{r rendering-session}
+sessionInfo()
+```
+
+## Other fitted methods and limitations
+
+The historical joint-margin workflow also attempted survey and calibration.
+The research-local wrappers `fit_joint_survey(N_Z1, method)` and
+`fit_survey31(N_Z1, method)` construct outcome-stratified designs with base
+weights `N1/31` for cases and `(N-N1)/62` for controls. Their `svy` call
+uses `survey::svyglm(case ~ zika_positive + age_score,
+family=quasibinomial())`; `svyx` calibrates to the supplied joint profile
+totals and `svyyx` additionally constrains the outcome total. These are
+research wrappers around `survey`, not exported `popind` methods.
+
+The separate auxiliary routine `run_survey_scenario(scenario)` instead
+calibrates to maternal-age totals, with or without the outcome total, using
+`survey::svydesign()`, `survey::calibrate()` and `survey::svyglm()`.
+Its saved `base$survey_results` must not be confused with calibration to a
+known joint ZIKV-by-age margin. The main 78-row likelihood comparisons do not
+add these survey fits or the attempted IS-assisted `MCrake_wMLE` results as
+valid finite alternatives; their recorded outcomes remain available below.
+No auxiliary method is refitted while rendering.
+Saved stopping values must not be interpreted as finite inference when the
+inference check fails. Quasi-complete separation in the outcome model differs
+from infeasible calibration constraints or singularity. These recorded statuses
+omit separated solver coefficients as inferential estimates.
+
+```{r other-method-status, results='asis'}
+for(N1 in c(89,31)) {
+  d <- base[[paste0("n1_",N1,"_joint_method_results")]]
+  d <- d[!d$method %in% c("eMLEb","Wakeb","wMCEM","wMLENX","Direct_MLE"),]
+  keep <- intersect(c("N1","N_Z1","method","status","inference_valid",
+                       "convergence","warnings","error"),names(d))
+  if(nrow(d)) show_table(d[,keep,drop=FALSE],
+    paste("Other saved joint-method outcomes, N1 =",N1))
+}
+```
+
+The current Overleaf source was not supplied with this update. These comparisons
+follow the verified November 20 selection; agreement with later manuscript edits
+requires a current export before publication.
+
+
+Original tutorial prose: [CC BY 4.0](../LICENSE-DOCUMENTATION.md).
+Author-owned R code: [GPL-3.0-or-later](../LICENSE). Third-party source data
+and embedded software retain their [original terms and attribution](../LICENSING_AND_ATTRIBUTION.md).

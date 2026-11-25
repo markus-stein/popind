@@ -1,0 +1,410 @@
+---
+title: "Simulations & LBW | Low birth weight"
+pagetitle: "Low birth weight tutorial | popind"
+output: html_document
+params:
+  input_dir: "../reference/paper1_current_20261119/application"
+---
+
+[Project home](../index.html) · [Simulation tutorial](simulations.html) · [Data acquisition instructions](../DATA_SOURCES.md)
+
+```{r setup, include=FALSE}
+input_dir <- path.expand(params$input_dir)
+need <- function(file) {
+  path <- file.path(input_dir,file)
+  if(!file.exists(path)) stop("Missing ",path,
+    ". Set input_dir to the directory containing the distributed LBW_public_summary.rds and matching CSV references; see ../README.md.")
+  path
+}
+show_table <- function(d,caption,digits=3) {
+  cat("\n\n",knitr::kable(d,format="pipe",caption=caption,
+    digits=digits,row.names=FALSE),"\n\n",sep="\n")
+}
+number_text <- function(x,digits=3) {
+  v <- rep("Unavailable",length(x));ok <- is.finite(x)
+  v[ok] <- formatC(x[ok],format="f",digits=digits)
+  v[is.infinite(x) & x>0] <- "Inf";v[is.infinite(x) & x<0] <- "-Inf"
+  v
+}
+```
+
+# Combining a case–control sample with population information
+
+This application uses singleton live births in Rio Grande do Sul, Brazil,
+in 2024. Low birth weight (LBW) means birth weight below 2500 g. The
+analysis population has complete information on maternal education,
+maternal age and previous live births. Each covariate has three categories.
+The reference categories are secondary education, age 20–34 years and no
+previous live births.
+
+We use the prespecified **250-case/250-control sample**, not the older
+100/100 pilot. The tutorial reads the completed fits; it never imports the
+national dataset, generates a replacement sample or refits the application.
+The small executable examples are on the [simulation page](simulations.html).
+
+**Public inputs:** the [LBW summary object](../reference/paper1_current_20261119/application/LBW_public_summary.rds)
+contains the existing grouped counts/design and saved fit matrices. It has no
+individual-record table and no TLBW data. It supports the executable tutorial
+without access to the excluded internal fitted bundles. National microdata are
+obtained separately from their original source for full reconstruction.
+
+## Inspect the inputs
+
+The public summary contains the 27 grouped profiles, the fixed sample cell
+counts, the population margins, and the unchanged LBW fit matrices. It was
+selected from the existing consolidated results without fitting any model.
+Select `LBW` explicitly; individual rows and supplementary TLBW are excluded.
+
+```{r inputs}
+saved <- readRDS(need("LBW_public_summary.rds"))
+a <- saved$samples$LBW
+o <- a$observed
+runs <- saved$results$LBW
+stopifnot(all(colSums(o$nyx)==c(250,250)),sum(o$Nx)==sum(o$Ny),
+          length(o$Nx)==nrow(o$x),all(rowSums(o$nyx)<=o$Nx))
+names(o)
+colSums(o$nyx)
+head(o$profile_grid)
+```
+
+```{r population, echo=FALSE, results='asis'}
+show_table(data.frame(N=sum(o$Ny),Cases=o$Ny[2],Controls=o$Ny[1],
+  `Sample cases`=sum(o$nyx[,2]),`Sample controls`=sum(o$nyx[,1]),
+  `Sample seed`=a$seed,check.names=FALSE),"LBW population and frozen sample.",0)
+```
+
+`nyx` has a row per covariate profile and columns for controls and cases.
+`Ny` supplies population outcome totals, ordered controls then cases.
+`Nx` contains the complete population covariate margin in the same profile
+order. `x` is the regression design **without** an intercept: the functions
+add it themselves. Here it contains six indicator columns, giving seven
+regression coefficients including the intercept.
+
+```{r aligned-inputs}
+active <- o$Nx>0
+x_lbw <- o$x[active,,drop=FALSE]
+Nx_lbw <- o$Nx[active]
+nyx_lbw <- o$nyx[active,,drop=FALSE]
+Ny_lbw <- o$Ny
+stopifnot(nrow(x_lbw)==length(Nx_lbw),nrow(nyx_lbw)==length(Nx_lbw))
+cbind(o$profile_grid[active,],Population=Nx_lbw,
+      Controls=nyx_lbw[,1],Cases=nyx_lbw[,2])
+```
+
+There are 27 possible profiles and 25 with positive population counts.
+An empty **sample** profile is different from an empty population profile.
+This distinction matters for both sampling admissible population tables
+and determining whether calibration targets can be achieved.
+
+## Outcome-stratified weights
+
+Cases and controls have different inclusion probabilities. The exported
+`data.to.units()` expands the sampled counts into individual rows and
+assigns weights from the known outcome totals. `Ny` and the two columns
+of `nyx` must use the same controls/cases convention.
+
+```{r weighted-data}
+weighted_data <- popind::data.to.units(
+  x=x_lbw,Ny=Ny_lbw,nyx=nyx_lbw)
+table(weighted_data[,"y"])
+unique(weighted_data[,c("y","w")])
+```
+
+The base weights are $N_{0+}/n_{0+}$ and $N_{1+}/n_{1+}$. They account
+for outcome-dependent sampling. The known-margin weighted likelihood in
+`lw()` and `minuslw()` additionally uses `Nx`; it is distinct from ordinary
+outcome-stratified weighting.
+
+## Estimated likelihood and the research implementation
+
+The true likelihood sums over admissible population tables consistent
+with the sample and the supplied margins. `eMLE_b` and `eMLE_m` approximate
+the same likelihood using different proposals and inverse-proposal
+correction. Wakefield's `Wake_b` is a binomial approximation. Corrected
+`wMCEM` uses the same saved binomial tables and weights, with Wakefield
+coefficients as initial values and Louis' observed information for SEs.
+
+The package exports `fit.eMLE.IS()` as a convenient interface. Its
+arguments are the starting coefficients, design, population totals,
+sampled cells, proposal probabilities, requested table count and seed.
+This disabled recipe shows how to supply your own aligned inputs; it is
+**not** the source of the saved LBW estimates.
+
+```{r proposal-inputs}
+start_lbw <- a$estimates$beta_CC
+start_lbw[1] <- start_lbw[1]-log(Ny_lbw[1]/Ny_lbw[2])
+p1_lbw <- popind::p1gx.logis(start_lbw,x_lbw)
+stopifnot(all(p1_lbw>0 & p1_lbw<1))
+dim(x_lbw)
+```
+
+```{r package-fit-recipe, eval=FALSE}
+lbw_emle <- popind::fit.eMLE.IS(
+  param=start_lbw,x=x_lbw,Ny=Ny_lbw,Nx=Nx_lbw,nyx=nyx_lbw,
+  s=10000,p1.j=p1_lbw,distr="binomial",seed=2026091801L
+)
+lbw_emle$fit[c("estimate","SE","confint","diagnostics")]
+```
+
+The saved application uses the unchanged original `N1j.IS()` replacement
+loop for the recovered binomial bank. The package wrapper has a rejection
+safeguard and is not a drop-in reproduction of that recovered call.
+`p1_lbw` contains proposal tuning probabilities, not observed case risks.
+No Wake-centred proposal is silently substituted for the documented main run.
+
+The exact research calls are retained in [paper1.R](../paper1.R), including
+`paper1.fit.applications()`, `fit.wMCEM()`, `MCEM2way_cc()` and
+`paper1.mcem.information()`. The corrected MCEM and its inference are
+research-script functions, not exported `popind` functions. Original
+implementations remain under the thesis `R` directory; subsequent
+implementations and consolidation remain under `R_codex`.
+
+## Results from the frozen LBW sample
+
+The following tables are generated from the current fitted matrices.
+Coefficients and SEs are on the log-odds scale; ORs and their Wald intervals
+are exponentiated. The population coefficient $\widehat{\boldsymbol\beta}_N$
+is a descriptive reference, not a generating parameter or a test of
+numerical accuracy. The case–control intercept is not compared with the
+population intercept.
+
+```{r result-data}
+methods <- c("cc","eMLE_b","eMLE_m","Wake_b","wMCEM","wMLE_Nx",
+             "MCrake_wMLE","svy","svyx","svyyx")
+stopifnot(all(methods %in% names(runs)))
+result_rows <- do.call(rbind,lapply(methods,function(m) {
+  f <- runs[[m]]$value
+  b <- se <- rep(NA_real_,length(a$beta_N))
+  if(!is.null(f)) {
+    stopifnot(nrow(f)==length(a$beta_N))
+    b <- f[,"Coef"];se <- f[,intersect(c("SE","SEu"),colnames(f))[1]]
+  }
+  data.frame(method=m,term=a$estimates$term,beta_N=a$beta_N,
+    estimate=b,SE=se,OR=exp(b),OR_low=exp(b-1.96*se),OR_high=exp(b+1.96*se))
+}))
+# Cross-check the displayed fit matrices against the existing consolidated CSV.
+reference <- read.csv(need("LBW_main_comparison_including_wMCEM.csv"),stringsAsFactors=FALSE)
+key <- function(d) paste(d$method,d$term,sep="|")
+matched <- result_rows[match(key(reference),key(result_rows)),]
+stopifnot(nrow(reference)==28L,!anyNA(matched$method),
+  isTRUE(all.equal(matched$estimate,reference$estimate,tolerance=1e-12,check.attributes=FALSE)),
+  isTRUE(all.equal(matched$SE,reference$SE,tolerance=1e-12,check.attributes=FALSE)),
+  isTRUE(all.equal(matched$OR,reference$OR,tolerance=1e-12,check.attributes=FALSE)))
+```
+
+```{r results, echo=FALSE, results='asis'}
+for(term in a$estimates$term[-1]) {
+  d <- result_rows[result_rows$term==term,]
+  show_table(data.frame(Method=d$method,Coefficient=number_text(d$estimate),
+    SE=number_text(d$SE),OR=number_text(d$OR,2),
+    `95% Wald CI (OR)`=ifelse(is.na(d$OR_low),"Unavailable",
+      paste(number_text(d$OR_low,2),"to",number_text(d$OR_high,2))),check.names=FALSE),
+    paste0(term,"; complete-population coefficient = ",number_text(d$beta_N[1]),"."))
+}
+```
+
+```{r computation-status, echo=FALSE, results='asis'}
+status <- do.call(rbind,lapply(methods,function(m) {
+  r <- runs[[m]]
+  data.frame(Method=m,`Elapsed seconds`=r$elapsed,Status=r$status,
+    Warning=r$warnings,Error=r$error_message,check.names=FALSE)
+}))
+show_table(status,"Recorded computations, including failures and warnings.",2)
+```
+
+The recovered `eMLE_b` and completed `wMCEM` are now included. Historical
+prerequisite failures remain in the research archive, not as substitutes
+for these current rows. `MCrake_wMLE` could not be obtained because some
+positive population-profile targets have no sampled units.
+
+```{r unsupported-profiles}
+unsupported <- which(o$Nx>0 & rowSums(o$nyx)==0)
+cbind(Profile=unsupported,o$profile_grid[unsupported,],
+      Population=o$Nx[unsupported],o$nyx[unsupported,,drop=FALSE])
+```
+
+## Precision and numerical limitations
+
+Known population information can improve precision, and several simulation
+settings show reductions in empirical SD. Other settings show SEs smaller
+than the empirical variation and reduced interval coverage. A single
+application cannot establish coverage, and a coefficient's distance from
+$\widehat{\boldsymbol\beta}_N$ does not by itself establish numerical error.
+
+```{r saved-diagnostics, results='asis'}
+diag <- read.csv(need("all_lbw_importance_diagnostics.csv"),stringsAsFactors=FALSE)
+ids <- c("binomial_original_s10000_seed2026091801","multinomial_saved_20261118")
+d <- diag[match(ids,diag$run),]
+stopifnot(!anyNA(d$run))
+mc <- attr(runs$wMCEM$value,"inference")
+show_table(data.frame(Method=c("eMLE_b","eMLE_m","wMCEM"),
+  `Bank seed`=c(d$seed,2026091801L),`Tables`=c(d$accepted,10000L),
+  `Inverse-proposal ESS`=c(d$ESS,d$ESS[d$method=="eMLE_b"]),
+  `Contribution-weight ESS`=c(d$conditional_ESS,mc$ESS),check.names=FALSE),
+  "Two distinct weight diagnostics; wMCEM reuses the binomial bank.",3)
+```
+
+All three approximations have highly concentrated likelihood contributions.
+Their SEs are close to complete-population regression SEs. The observed
+information subtracts the uncertainty associated with unobserved case
+allocations from the complete-table information. When a finite bank is
+dominated by one table, that estimated uncertainty becomes small. This
+explains population-like curvature of the finite approximation; it does
+not establish that the true likelihood is equally concentrated.
+
+Existing independent-seed, larger-bank and starting-value checks did not
+establish stable Monte Carlo inference. The wMCEM run returned code 1 and
+positive-definite Louis information, but conditional ESS was about one;
+its warning and nonzero score remain relevant. Do not infer reliable
+precision from solver convergence or narrow intervals alone. Conversely,
+do not interpret all precision gains as numerical artefacts.
+
+## From the original SINASC release to the calculations
+
+### Obtain the original data and software
+
+Full reproduction obtains **Nascidos Vivos — 2024** automatically from the
+[Ministry of Health SINASC catalogue](https://dadosabertos.saude.gov.br/dataset/sistema-de-informacao-sobre-nascidos-vivos-sinasc).
+The recorded original resource is
+[SINASC_2024_csv.zip](https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2024_csv.zip).
+Its member must be named `SINASC_2024.csv`. The analysis pins the May 2026
+release (MD5 `45d668372271af50fdb7bdd556be241b`); a later file must not
+silently replace it. The official archive checked on 25 November matched this
+MD5; reconstruction reproduced the original population and 250/250 sample.
+For manual download, open the catalogue, select **Nascidos Vivos — 2024**
+(updated 8 May 2026), download its CSV ZIP unchanged, and put it in
+`inputs/raw/SINASC_2024_csv.zip` or supply `--sinasc2024=ZIP`. Do not reorder
+or resave the CSV. Consult the source terms for local use and redistribution. The eight excluded record-containing bundles are not required
+to render this tutorial and must not be added to a public repository.
+
+Download the complete approved project tree, not only `paper1.R`. R 4.3.1
+was used for the recorded analysis. Install the documented dependencies yourself:
+MASS, matrixStats, survey and gmp for the research workflow; pkgload, rmarkdown,
+knitr and Pandoc for the tutorials. Rendering installs no software and downloads
+no national data. The disabled full-reconstruction recipe downloads the ZIP if
+needed. Installing popind is not required by paper1.R; package interfaces shown
+elsewhere on this page use the existing source-loaded package for teaching.
+The root [README](../README.md) records versions and rendering commands.
+
+### Population restrictions, coding and fixed samples
+
+The existing `read_population()` reads only its listed SINASC fields and retains
+Rio Grande do Sul residents (`CODMUNRES` prefix 43). The LBW population retains
+singleton births (`GRAVIDEZ == "1"`), integer recorded weights strictly between
+0 and 9999 g, and complete values of the three model covariates. LBW is
+`PESO < 2500`. `make_categories()` uses:
+
+| Covariate | Existing coding | Reference |
+|---|---|---|
+| Maternal education | ESCMAE2010 0–2: primary or less; 3: secondary; 4–5: higher | Secondary |
+| Maternal age | IDADEMAE <20, 20–34, ≥35; invalid ages become missing | 20–34 |
+| Previous live births | QTDFILVIVO 0, 1–2, ≥3; invalid counts become missing | 0 |
+
+These restrictions give 108,733 births, including 9,187 LBW cases.
+`paper1.application.samples()` returns LBW only by default. The internal TLBW
+code is preserved but is not run by the public workflow. The prespecified LBW
+sample has 250 cases and 250 controls, drawn without replacement within outcome
+strata using seed 20260916. RNG settings are Mersenne-Twister / Inversion /
+Rejection. There is no seed search or redraw. The model matrix and grouped counts follow the function's factor-level
+order; preserve the references above rather than rebuilding an arbitrary order.
+
+### Reconstruct locally using the existing functions
+
+The following code is **disabled during rendering**. It imports the national
+file and fits models, so allow substantial time/memory. It does not launch the
+simulation study. Use a new output directory, with the project root as working
+directory. Local record-containing outputs are for lawful local use; they are
+not files to upload to this website.
+
+```{r reconstruct-lbw, eval=FALSE}
+root <- normalizePath(Sys.getenv("PAPER1_RESEARCH_ROOT", "../.."), mustWork=TRUE)
+source(file.path(root, "paper1.R"))
+paper1.setup(root)
+raw_zip <- paper1.acquire.sinasc(root)  # reuses an archive or downloads officially
+applications <- paper1.application.samples(raw_zip)
+stopifnot(identical(names(applications), "LBW"),
+          sum(applications$LBW$observed$Ny)==108733,
+          applications$LBW$observed$Ny[2]==9187,
+          all(colSums(applications$LBW$observed$nyx)==250),
+          identical(applications$LBW$observed$nyx, o$nyx),
+          identical(applications$LBW$observed$Nx, o$Nx))
+fit_dir <- file.path(root, "generated", "application_local_new")
+paper1.fit.applications(applications, fit_dir, resume=FALSE)
+paper1.verify.application(
+  output.dir=file.path(root, "generated", "application_tables_local_new"),
+  results.file=file.path(fit_dir, "application_results.rds"), refit.sample=FALSE)
+```
+
+| Existing research function | Principal inputs | Outputs/role |
+|---|---|---|
+| `paper1.application.samples(raw_zip)` | Exact local SINASC 2024 ZIP | Fixed LBW sample, margins/design, population reference and case-control fit |
+| `paper1.fit.applications(applications, output.dir, resume)` | Reconstructed list, new directory | Existing estimator fits, warnings, timings and application checkpoints/results |
+| `paper1.verify.application(input.dir, output.dir, results.file, refit.sample)` | Current results.file (sample inputs and new fits); no historical input directory | Existing numerical checks, diagnostics and LaTeX tables |
+
+These are research-script functions in `paper1.R`, not exported `popind`
+functions. `paper1.setup(root)` resolves the original sampler reference under
+`R/functions_01.R`. The estimator settings and sample seeds are unchanged.
+The existing routines generate local CSV/RDS/LaTeX outputs; no new exporter or
+estimator is needed. `resume=TRUE` applies to the same partially completed local
+application directory and settings, not an arbitrary historical checkpoint.
+
+### Saved-result verification versus full reproduction
+
+The public summary and matching CSV references reproduce the displayed
+coefficients, SEs and diagnostic tables without any national import. The checks
+above and below compare existing inputs/values; they do not validate a fresh full
+application run. Raw reconstruction and the original sample were checked on 25 November;
+expensive estimator fits have not been rerun end to end for this release. Agreement of a new draw depends on the
+exact release, RNG conventions and coding; a mismatch must be reported, not fixed
+by drawing another sample. The historical recovered-binomial bank is excluded
+because its bundle embeds individual rows. A fresh run must not be described as
+an exact replay of that unavailable bank without checking its generated tables.
+
+`Rscript paper1.R` now defaults to full reproduction, including the expensive
+simulation study and raw-data LBW reconstruction. It does not require historical
+samples, fits or proposal banks. Use `--mode=check` for software/source checks,
+or `--mode=fast` to rebuild outputs from the distributed saved summaries. Fast
+mode preserves final corrected 2x2x2 assets; their underlying numerical
+provenance remains unresolved and is not replaced with older results.
+
+On this validation computer R 4.3.1's Windows HTTPS transport failed. The exact
+official archive was obtained using a separate HTTPS client for validation, and
+R successfully verified/read it. If automatic downloading fails locally, use
+the manual catalogue route above; never disable certificate verification.
+## Reproducing and adapting the workflow
+
+The saved LBW sample seed is read directly below. Binomial/multinomial
+proposal seeds are 2026091801/2026091802, with 10,000 accepted tables.
+wMCEM generated no new tables. Expensive research calls are disabled here.
+Set `PAPER1_RESEARCH_ROOT` to this complete candidate directory, which contains
+`paper1.R` and its dependencies. The script alone is insufficient. See the
+[root instructions](../README.md) for full and fast execution.
+
+```{r provenance}
+a$seed
+a$RNG
+saved$provenance
+```
+
+```{r research-workflow, eval=FALSE}
+# Terminal commands, from the downloaded project root:
+# Rscript paper1.R --mode=check
+# Rscript paper1.R --mode=fast --output=generated/paper1_saved_new
+# Rscript paper1.R  # full study: computationally expensive; explicitly choose to run
+```
+
+For your own application, first align profile coding, outcome order and
+population/sample counts. Check unsupported profiles before calibration.
+Then document the proposal, seed, retained tables and method-specific
+inference checks. The package's small examples are useful for learning
+these interfaces; they do not establish accuracy for a much larger table.
+Rendering requires only the distributed grouped LBW summary, matching CSV
+references and existing packages; it never imports national data or installs
+software. The frozen individual-record input and mixed fitted bundles remain excluded.
+National SINASC archives remain external inputs; see
+[DATA_SOURCES.md](../DATA_SOURCES.md) for their sources and redistribution questions.
+
+
+Original tutorial prose: [CC BY 4.0](../LICENSE-DOCUMENTATION.md).
+Author-owned R code: [GPL-3.0-or-later](../LICENSE). Third-party source data
+and embedded software retain their [original terms and attribution](../LICENSING_AND_ATTRIBUTION.md).

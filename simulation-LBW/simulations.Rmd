@@ -1,0 +1,146 @@
+---
+title: "Simulations & LBW | Fixed-population simulations"
+pagetitle: "Simulation tutorial | popind"
+output: html_document
+params:
+  input_dir: "../inputs/reference_4x2_10x2/tables"
+---
+
+[Project home](../index.html) · [Low birth weight tutorial](low-birth-weight.html) · [Data acquisition instructions](../DATA_SOURCES.md)
+
+## A small example of the likelihood calculation
+
+In the Paper 1 notation, `nyx` has one row per covariate profile and
+columns for controls and cases. `Ny` supplies the two population outcome
+totals, `Nx` supplies the complete population covariate margin in the
+same row order, and `x` is the design without an intercept. The following
+fixture comes from the `popind` enumeration and fitting tests.
+
+```{r small-complete}
+x <- c(0,1)
+Ny <- c(6,6)
+Nx <- c(6,6)
+nyx <- matrix(1L,2,2,dimnames=list(c("X=0","X=1"),c("Controls","Cases")))
+param <- c(-.3,.4)
+cells <- popind::compatible.tables(nyx,Ny,Nx=Nx)
+nyx
+cells$N1j
+exact <- popind::fit.eMLE(param,x,Ny,Nx,nyx,cells$N1j,wt=1)
+exact$estimate
+```
+
+Each row of `N1j` is a candidate vector of population case counts.
+Controls are the difference between that vector and the supplied profile
+totals. With all five compatible allocations and unit weights, the
+objective averages the complete-table contributions. The average and the
+finite sum have the same maximiser. The wrapper's SE includes a Monte
+Carlo calculation, so only its point fit is used for this exact comparison.
+
+```{r small-approximation}
+approx <- popind::fit.eMLE.IS(param,x,Ny,Nx,nyx,s=100,
+  p1.j=c(.35,.65),distr="binomial",max.zero.rounds=10,seed=1234L)
+data.frame(Method=c("All compatible tables","Importance sampling"),
+           Slope=c(exact$estimate[2],approx$fit$estimate[2]))
+approx$rejection_info
+```
+
+The proposal probabilities are tuning inputs. The wrapper weights retained
+allocations by inverse proposal mass. Compare the slopes, or compare changes
+in log likelihood from a common coefficient vector, since the absolute
+log-likelihood levels can differ by a normalising constant.
+
+## How the study is run
+
+The unchanged research script [paper1.R](../paper1.R) defines the production
+design. It draws repeated samples within outcome strata of fixed finite
+populations. Its 32 settings cover uniform and non-uniform covariate
+margins for the four- and ten-profile designs and binary covariate pairs
+under different associations. The main study uses 1,000 accepted
+replications per scenario and 10,000 retained proposal allocations. The
+family runners set master seed 1234 and preserve their serial or parallel RNG
+conventions. See `paper1.initial.seed()` and the five family runners for
+the exact settings and recorded acceptance rules.
+
+The production script defines its own likelihood and sampling functions.
+The short example above uses the package exports. The production
+comparisons also include the case-control fit, both eMLE proposals,
+Wakefield's binomial approximation, weighted likelihood and survey
+calibration methods. Under the corrected `wMCEM`, the E-step uses the
+complete-table contributions and inverse proposal weights. Louis' observed
+information gives curvature-based SEs where inference succeeds. Corrected
+`MCrake_wMLE` fits the cell calibration targets and records infeasibility
+when a positive target has no sampled units. Its corrected variance
+uses the existing fixed-weight sandwich, conditional on the estimated
+cell targets. This does not add target-estimation uncertainty. Some scenarios
+have no finite intervals; the saved status and denominators distinguish these
+from zero coverage.
+
+The code below is the original full-study entry point. It is disabled in
+this tutorial. The output directory must be new.
+
+```{r full-study, eval=FALSE}
+root <- normalizePath(Sys.getenv("PAPER1_RESEARCH_ROOT"),mustWork=TRUE)
+source(file.path(root,"paper1.R"))
+paper1.run.full(root=root,output.dir="production_new",authorize=TRUE)
+```
+
+## Read and interpret the results
+
+Supply the transferred current summary as `simulation_summary_betaN.csv` in
+`input_dir` (the stable review's `inputs/reference_4x2_10x2/tables`). This is
+the completed 4×2/10×2 record, not the earlier preliminary replay snapshot.
+The tables display the recorded finite-estimate and interval counts and compare the slopes with
+the coefficient fitted to the complete finite population, $\widehat{\beta}_N$.
+Bias and RMSE use finite estimates. MCEM coverage uses available Wald
+intervals. Failures and unavailable intervals are not treated as zero effects
+or zero coverage. This summary does not record all attempted-candidate counts
+or separate failure classifications; those remain in the research records.
+
+```{r simulation-results, results='asis'}
+path <- file.path(path.expand(params$input_dir),"simulation_summary_betaN.csv")
+if (file.exists(path)) {
+  d <- read.csv(path,stringsAsFactors=FALSE)
+  fields <- c("family","scenario","method","coefficient",
+    "intended_replications","finite_estimates","finite_intervals","signed_bias",
+    "RMSE","empirical_SD","mean_SE","Wald_coverage",
+    "mcrake_sandwich_status")
+  stopifnot(all(fields %in% names(d)))
+  view <- d[d$coefficient %in% c("betaX","betaZ"),fields]
+  options(knitr.kable.NA="Unavailable")
+  for (family in unique(view$family)) {
+    for(method in c("eMLE_b","eMLE_m","wMCEM","MCrake_wMLE")) {
+      a <- view[view$family==family & view$method==method,]
+      if(nrow(a)) cat("\n\n",knitr::kable(a[,setdiff(names(a),c("family","method","coefficient"))],digits=4,
+        caption=paste(family,method),row.names=FALSE,format="pipe"),"\n\n",sep="\n")
+    }
+  }
+} else {
+  cat("The simulation summary was not supplied. The toy examples above are runnable.")
+}
+```
+
+The current transferred summary supports the four uniform/non-uniform 4×2
+and 10×2 comparisons. The combined 2×2×2 tables and figures are retained in
+the research record, but their matching final numerical objects were absent
+from the transfer. They are not replaced here by older local outputs or
+manually transcribed estimates. The [LBW tutorial](low-birth-weight.html)
+shows how the inputs change for a fixed real-data application.
+
+Known population information can reduce empirical variability without
+guaranteeing accurate Wald coverage. Compare `empirical_SD` with `mean_SE`
+as well as the bias and RMSE. For example, the smaller-sample settings can
+show SEs below empirical SD even where the estimates vary less than the
+ordinary case–control estimates. An application interval missing its
+finite-population reference is not, by itself, evidence of numerical error.
+
+The examples above call existing exported package functions. The copied
+research script contains the corrected research implementations, including
+MCEM and its Louis information. Package and research-function availability
+must not be conflated. The full research directory is required by
+`PAPER1_RESEARCH_ROOT`; downloading `paper1.R` alone does not supply its saved
+inputs. No production simulation is launched while rendering this page.
+
+
+Original tutorial prose: [CC BY 4.0](../LICENSE-DOCUMENTATION.md).
+Author-owned R code: [GPL-3.0-or-later](../LICENSE). Third-party source data
+and embedded software retain their [original terms and attribution](../LICENSING_AND_ATTRIBUTION.md).

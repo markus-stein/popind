@@ -1,0 +1,13 @@
+Package: popind
+Title: Combining Population and Individual-Level Information
+Version: 0.0.0.9000
+Authors@R: person("Markus", "Stein", email = "markus.stein@ufrgs.br", role = c("aut", "cre"))
+Description: Working package containing the original Paper 1 table likelihood,
+    estimated likelihood, derivative helpers and compatible-table generation.
+    Preserves the accepted canonical importance-sampling rejection safeguards
+    and original inverse probability weighting and calibration calculations.
+License: GPL (>= 3)
+Encoding: UTF-8
+Imports: stats, MASS, survey, matrixStats
+Suggests: testthat (>= 3.0.0), shiny, read.dbc, foreign
+Config/testthat/edition: 3
