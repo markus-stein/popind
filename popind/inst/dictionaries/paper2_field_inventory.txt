@@ -1,2 +1,0 @@
-Canonical Paper 2 line 177 (code inventory, not official dictionary):
-education_fields <- c("ESCMAE","ESCMAE2010","SERIESCMAE","ESCMAEAGR1","ESCMAEAGR2")

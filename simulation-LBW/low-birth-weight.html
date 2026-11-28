@@ -1390,9 +1390,12 @@ time/memory. It does not launch the simulation study. Use a new output
 directory, with the project root as working directory. Local
 record-containing outputs are for lawful local use; they are not files
 to upload to this website.</p>
-<pre class="r"><code>root &lt;- normalizePath(Sys.getenv(&quot;PAPER1_RESEARCH_ROOT&quot;, &quot;../..&quot;), mustWork=TRUE)
+<pre class="r"><code># Run in a clean R console with the repository root as working directory.
+root &lt;- normalizePath(&quot;.&quot;, mustWork=TRUE)
 source(file.path(root, &quot;paper1.R&quot;))
 paper1.setup(root)
+o &lt;- readRDS(file.path(root, &quot;reference&quot;, &quot;paper1_current_20261119&quot;,
+  &quot;application&quot;, &quot;LBW_public_summary.rds&quot;))$samples$LBW$observed
 raw_zip &lt;- paper1.acquire.sinasc(root)  # reuses an archive or downloads officially
 applications &lt;- paper1.application.samples(raw_zip)
 stopifnot(identical(names(applications), &quot;LBW&quot;),
@@ -1480,11 +1483,10 @@ workflow</p>
 <p>The saved LBW sample seed is read directly below.
 Binomial/multinomial proposal seeds are 2026091801/2026091802, with
 10,000 accepted tables. wMCEM generated no new tables. Expensive
-research calls are disabled here. Set <code>PAPER1_RESEARCH_ROOT</code>
-to this complete candidate directory, which contains
-<code>paper1.R</code> and its dependencies. The script alone is
-insufficient. See the <a href="../README.md">root instructions</a> for
-full and fast execution.</p>
+research calls are disabled here. Run from the complete repository root,
+containing <code>paper1.R</code> and its dependencies. No private
+research-directory environment variable is needed. See the <a href="../README.md">root instructions</a> for full and fast
+execution.</p>
 <pre class="r"><code>a$seed</code></pre>
 <pre><code>## [1] 20260916</code></pre>
 <pre class="r"><code>a$RNG</code></pre>

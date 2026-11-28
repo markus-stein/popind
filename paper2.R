@@ -1,4 +1,4 @@
-# Stage 1 versioned entry point: administrative configuration only.
+# Paper 2: source acquisition and analysis.
 # Original statistical definitions below are preserved; only source/input paths change.
 paper2_acquire_input <- function(root,kind=c("sinasc","annex"),file=NULL,download=TRUE) {
   kind <- match.arg(kind)
@@ -140,8 +140,6 @@ if(.stage1_opts$mode!="fast") stage1_packages("pdftools")
 stage1_files(c(file.path(.stage1_root,"popind","DESCRIPTION"),
   file.path(.stage1_root,"paper1.R"),
   file.path(.stage1_root,"R","functions_01.R"),
-  file.path(.stage1_root,"R_codex","paper2_support",
-    c("paper1_legacy.R","table_loglik.R","validate_paper1_2x4_scenario1.R")),
   file.path(.stage1_root,"R_codex","paper2_methods","run_existing_methods.R"),
   file.path(.stage1_root,"R_codex","paper2_tables","build_tables.R")))
 if(.stage1_opts$mode=="check") {
@@ -222,27 +220,7 @@ paper2_case_control_glm <- function(data) {
     finite_joint_MLE=!quasi,formula="case ~ zika_positive + age_score"))
 }
 
-# Sample-only execution avoids all population imports and combined-data fits:
-# Rscript --vanilla paper2.R --case-control-only
-if("--case-control-only" %in% commandArgs(trailingOnly=TRUE)) {
-  script <- sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1])
-  sample_definition <- Filter(function(e) is.call(e) &&
-    identical(e[[1]],as.name("<-")) && identical(e[[2]],as.name("d")),as.list(parse(script)))
-  if(length(sample_definition)!=1L) stop("Cannot locate the unique existing sample transcription d")
-  sample_env <- new.env(parent=.GlobalEnv)
-  eval(sample_definition[[1]],envir=sample_env)
-  stopifnot(identical(sample_env$d$id,1:94),sample_env$d$case[sample_env$d$id==9L]==1L)
-  case_control_glm_results <- paper2_case_control_glm(sample_env$d[sample_env$d$id!=9L,])
-  quit(save="no",status=0L)
-}
 
-if("--age-is-diagnostics" %in% commandArgs(trailingOnly=TRUE)) {
-  f<-sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1])
-  for(e in parse(file=f))if(is.call(e)&&identical(e[[1]],as.name("<-"))&&
-    identical(e[[2]],as.name("paper2_age_is_diagnostics")))eval(e,envir=.GlobalEnv)
-  paper2_age_is_diagnostics(f)
-  quit(save="no",status=0L)
-}
 # FINAL PAPER 2 ANALYSIS
 # Versioned repository root is inferred from this entry-point file.
 # Run from a fresh session (any working directory): Rscript --vanilla paper2.R
@@ -379,10 +357,7 @@ paper2_missing_popind <- paper2_required_popind[!vapply(paper2_required_popind,
 if(length(paper2_missing_popind))
   stop("The local popind source is missing required functions: ",
        paste(paper2_missing_popind,collapse=", "),call.=FALSE)
-paper2_function_inputs <- c(file.path(paper2_dir,"R_codex","paper2_support","paper1_legacy.R"),
-  file.path(paper2_dir,"R_codex","paper2_support","table_loglik.R"),
-  file.path(paper2_dir,"R_codex","paper2_support","validate_paper1_2x4_scenario1.R"),
-  file.path(paper2_project_root,"R","functions_01.R"))
+paper2_function_inputs <- file.path(paper2_project_root,"R","functions_01.R")
 paper2_missing_inputs <- paper2_function_inputs[!file.exists(paper2_function_inputs)]
 if(length(paper2_missing_inputs)) stop("Required existing function source(s) missing: ",
   paste(paper2_missing_inputs,collapse="; "),call.=FALSE)
@@ -1197,9 +1172,7 @@ print(proposal_probability_table,digits=11,row.names=FALSE)
 
   if(paper2_joint89_only || paper2_complete) {
   paper2_rng_before_extra89 <- .Random.seed
-  # Load the unchanged Paper 1 wMCEM implementation and its table-likelihood
-  # dependencies into a private environment. The current x matrix has six
-  # profiles and three regression coefficients; no Paper 1 source is edited.
+  # Original weighted-likelihood and calibration dependencies.
   paper1_method_env <- new.env(parent=globalenv())
   paper1_method_env$nyx <- nyx_live
   paper1_method_env$parp <- rep(NA_real_,3L)
@@ -1212,37 +1185,6 @@ print(proposal_probability_table,digits=11,row.names=FALSE)
     assign(nm,get(nm,envir=asNamespace("popind"),inherits=FALSE),
            envir=paper1_method_env)
   }
-  load_paper1_function_definitions <- function(file,names,env) {
-    if(!file.exists(file)) stop("Paper 1 method source is missing: ",file,
-                                call.=FALSE)
-    found <- character()
-    visit <- function(expr) {
-      if(is.call(expr) && identical(expr[[1L]],as.name("<-")) &&
-         length(expr)==3L && is.symbol(expr[[2L]]) &&
-         is.call(expr[[3L]]) && identical(expr[[3L]][[1L]],as.name("function")) &&
-         as.character(expr[[2L]]) %in% names) {
-        eval(expr,envir=env)
-        found <<- c(found,as.character(expr[[2L]]))
-        return(invisible(NULL))
-      }
-      if(is.call(expr) || is.expression(expr))
-        for(ii in seq_along(expr)) visit(expr[[ii]])
-      invisible(NULL)
-    }
-    for(expr in parse(file=file)) visit(expr)
-    missing <- setdiff(names,found)
-    if(length(missing)) stop("Paper 1 function(s) not found in ",file,": ",
-                             paste(missing,collapse=", "),call.=FALSE)
-    invisible(NULL)
-  }
-  load_paper1_function_definitions(file.path(paper2_dir,"R_codex","paper2_support","table_loglik.R"),
-    c("ell.table","ell.EM","minus.ell.EM","MCEM2way_cc"),paper1_method_env)
-  load_paper1_function_definitions(file.path(paper2_dir,"R_codex","paper2_support","paper1_legacy.R"),
-    "fit.wmcem.application",paper1_method_env)
-  load_paper1_function_definitions(file.path(paper2_dir,"R_codex","paper2_support",
-    "validate_paper1_2x4_scenario1.R"),c("fit.MCrake","fit.svy.calibrated"),
-    paper1_method_env)
-
   # A common result row keeps attempted errors, warnings and non-estimable
   # methods alongside returned solver values without treating them as inference.
   new_joint_method_row <- function(method,N_Z1,seed=NA_real_,beta0=NA_real_,
@@ -1340,54 +1282,6 @@ print(proposal_probability_table,digits=11,row.names=FALSE)
         inference_valid=if(z$ok)z$inference_valid else FALSE,
         status=if(z$ok)"returned" else "failed",error=if(z$ok)"" else z$error,
         warnings=z$warnings)
-  }
-
-  # Run the unchanged Paper 1 wMCEM wrapper for each eMLEb allocation sample.
-  # This captures any method error as a result row; no proposal weights or
-  # likelihood calculations are altered here.
-  for(N_Z1 in N_Z1_values) for(seed in emle_configs$seed[emle_configs$N_Z1==N_Z1]) {
-    emle <- emle_runs[[paste(N_Z1,"binomial",seed,sep="_")]]
-    started <- proc.time()["elapsed"]
-    warnings <- character()
-    ans <- if(!isTRUE(emle$ok)) simpleError("wMCEM requires a successful eMLEb allocation sample") else
-      tryCatch(withCallingHandlers({
-        Nx <- joint_margins[[as.character(N_Z1)]]
-        ISb <- list(N1j=emle$allocations,
-          N_jk=matrix(rep(Nx,emle$accepted),nrow=emle$accepted,byrow=TRUE))
-        wake <- matrix(n1_89_joint_wakefield[[as.character(N_Z1)]]$estimate,
-          ncol=1L,dimnames=list(NULL,"Coef"))
-        paper1_method_env$fit.wmcem.application(
-          param=n1_89_joint_method_start(N_Z1),x=x_joint,
-          Ny=n1_89_joint_method_Ny,nyx=nyx_live,IS=ISb,
-          wt=emle$normalized_weights,s=emle$accepted,wake=wake)
-      },warning=function(w)warnings <<- c(warnings,conditionMessage(w))),
-        error=function(e)e)
-    if(inherits(ans,"error")) {
-      n1_89_joint_method_rows[[length(n1_89_joint_method_rows)+1L]] <-
-        new_joint_method_row("wMCEM",N_Z1,seed,status="error",
-          error=conditionMessage(ans),warnings=paste(unique(warnings),collapse=" | "),
-          elapsed_seconds=unname(proc.time()["elapsed"]-started),
-          accepted=if(emle$ok)emle$accepted else NA_real_,
-          rejection_rate=method_num_or_na(emle,"rejection_rate"),
-          ESS=method_num_or_na(emle,"ESS"),
-          weight_max=method_num_or_na(emle,"weight_max"),
-          top5_weight_share=method_num_or_na(emle,"top5_weight_share"))
-    } else {
-      raw <- ans$raw; b <- as.numeric(ans$estimate); se <- as.numeric(ans$se)
-      ci <- exp(b[2]+qnorm(c(.025,.975))*se[2])
-      n1_89_joint_method_rows[[length(n1_89_joint_method_rows)+1L]] <-
-        new_joint_method_row("wMCEM",N_Z1,seed,b[1],b[2],b[3],se[2],
-          exp(b[2]),ci[1],ci[2],-raw$minimum,raw$code,
-          raw$number.iterations,max(abs(raw$gradient)),
-          min(eigen(raw$hessian,symmetric=TRUE,only.values=TRUE)$values),
-          raw$code %in% c(1,2) && all(is.finite(c(b,se))),
-          if(raw$code %in% c(1,2))"returned" else "optimizer_not_converged",
-          warnings=paste(unique(warnings),collapse=" | "),
-          elapsed_seconds=unname(proc.time()["elapsed"]-started),
-          accepted=emle$accepted,rejection_rate=emle$rejection_rate,
-          ESS=emle$ESS,weight_max=emle$weight_max,
-          top5_weight_share=emle$top5_weight_share)
-    }
   }
 
   # MCrake's original single-X helper cannot take a matrix design. This
@@ -1615,27 +1509,6 @@ if(paper2_joint31_only || paper2_complete) {
               "data.to.counts","vec.to.binmatrix","minuslw","lw"))
     assign(nm,get(nm,envir=asNamespace("popind"),inherits=FALSE),
            envir=method_env31)
-  load_defs31 <- function(file,names,env) {
-    found <- character()
-    visit <- function(expr) {
-      if(is.call(expr) && identical(expr[[1L]],as.name("<-")) &&
-         length(expr)==3L && is.symbol(expr[[2L]]) &&
-         is.call(expr[[3L]]) && identical(expr[[3L]][[1L]],as.name("function")) &&
-         as.character(expr[[2L]]) %in% names) {
-        eval(expr,envir=env); found <<- c(found,as.character(expr[[2L]])); return()
-      }
-      if(is.call(expr) || is.expression(expr))
-        for(j in seq_along(expr)) visit(expr[[j]])
-    }
-    for(expr in parse(file=file)) visit(expr)
-    if(length(setdiff(names,found))) stop("Missing Paper 1 definition(s): ",
-      paste(setdiff(names,found),collapse=", ")," in ",file,call.=FALSE)
-  }
-  load_defs31(file.path(paper2_dir,"R_codex","paper2_support","table_loglik.R"),
-    c("ell.table","ell.EM","minus.ell.EM","MCEM2way_cc"),method_env31)
-  load_defs31(file.path(paper2_dir,"R_codex","paper2_support","paper1_legacy.R"),"fit.wmcem.application",method_env31)
-  load_defs31(file.path(paper2_dir,"R_codex","paper2_support","validate_paper1_2x4_scenario1.R"),
-    c("fit.MCrake","fit.svy.calibrated"),method_env31)
   start31 <- function(N_Z1) as.numeric(unlist(direct_joint_start_values[
     direct_joint_start_values$N_Z1==N_Z1,c("beta0","beta_Z","beta_A")]))
 
@@ -1741,8 +1614,7 @@ if(paper2_joint31_only || paper2_complete) {
     }
   }
 
-  # MCEM and MCrake receive the same deterministic case allocation for both
-  # established seeds; errors from their existing implementations are retained.
+  # Preserve the eMLEb bank for final wMCEM and the remaining methods.
   n1_31_emle <- list()
   for(N_Z1 in N_Z1_values) for(seed in seeds31) {
     Nx <- joint_margins[[as.character(N_Z1)]]
@@ -1750,35 +1622,6 @@ if(paper2_joint31_only || paper2_complete) {
       Ny=Ny31,Nx=Nx,nyx=nyx_live,s=accepted31,p1.j=rep(.5,6L),
       distr="binomial",max.zero.rounds=3L,seed=seed),error=function(e)e)
     n1_31_emle[[paste(N_Z1,seed,sep="_")]] <- ans
-  }
-  for(N_Z1 in N_Z1_values) for(seed in seeds31) {
-    key <- paste(N_Z1,seed,sep="_"); ans <- n1_31_emle[[key]]
-    started <- proc.time()["elapsed"]
-    res <- if(inherits(ans,"error")) ans else tryCatch({
-      IS <- list(N1j=ans$proposal$N1j,
-        N_jk=matrix(rep(joint_margins[[as.character(N_Z1)]],accepted31),
-                    nrow=accepted31,byrow=TRUE))
-      wake <- matrix(n1_31_wake[[as.character(N_Z1)]]$opt$estimate,ncol=1L,
-                     dimnames=list(NULL,"Coef"))
-      method_env31$fit.wmcem.application(param=start31(N_Z1),x=x_joint,
-        Ny=Ny31,nyx=nyx_live,IS=IS,wt=ans$weights,s=accepted31,wake=wake)
-    },error=function(e)e)
-    if(inherits(res,"error")) {
-      n1_31_method_rows[[length(n1_31_method_rows)+1L]] <- add31(
-        "wMCEM",N_Z1,seed,status="error",error=conditionMessage(res),
-        accepted=if(!inherits(ans,"error"))accepted31 else NA_real_,
-        ESS=if(!inherits(ans,"error"))1/sum(ans$weights^2) else NA_real_,
-        elapsed_seconds=unname(proc.time()["elapsed"]-started))
-    } else {
-      raw <- res$raw; b <- as.numeric(res$estimate); se <- as.numeric(res$se)
-      ci <- exp(b[2]+qnorm(c(.025,.975))*se[2])
-      n1_31_method_rows[[length(n1_31_method_rows)+1L]] <- add31(
-        "wMCEM",N_Z1,seed,b[1],b[2],b[3],se[2],exp(b[2]),ci[1],ci[2],
-        -raw$minimum,raw$code,raw$number.iterations,max(abs(raw$gradient)),
-        raw$code%in%c(1,2)&&all(is.finite(c(b,se))),
-        elapsed_seconds=unname(proc.time()["elapsed"]-started),
-        accepted=accepted31,rejection_rate=0,ESS=1/sum(ans$weights^2))
-    }
   }
   fit_mcrake31 <- function(N_Z1,ans) {
     Nx <- joint_margins[[as.character(N_Z1)]]
@@ -2998,142 +2841,6 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
 if(exists("paper2_complete",inherits=FALSE) && paper2_complete) paper2_true_extension(paper2_script_path,file.path(paper2_output_dir,"paper2_results.rds"),paper2_output_dir)
 
 
-# Optional bounded investigation: frozen tables, starts, seeds and candidate caps.
-# These diagnostics never replace the completed scenario estimates.
-paper2_age_is_diagnostics <- function(file) {
-  root<-dirname(normalizePath(file,winslash="/",mustWork=TRUE))
-  pkgload::load_all(file.path(root,"..","popind"),quiet=TRUE)
-  path<-file.path(root,"results","paper2_true_extension_20261104_134412","extension_results.rds")
-  completed<-readRDS(path); base<-readRDS(completed$reference)
-  n<-completed$settings$nyx;x<-completed$settings$x; ages<-completed$settings$NAge;N<-sum(ages)
-  out<-file.path(root,"results",paste0("paper2_age_IS_checks_",format(Sys.time(),"%Y%m%d_%H%M%S")))
-  dir.create(out,recursive=TRUE);sink(file.path(out,"console.txt"),split=TRUE);on.exit(sink(),add=TRUE)
-  started<-proc.time()["elapsed"]
-  env<-new.env(parent=environment());env$N_age<-N;env$x_joint<-x;env$nyx_live<-n
-  env$paper2_record_time<-function(...)invisible(NULL)
-  wanted<-c("fit_boundary","make_n1_89_proposal","run_n1_89_incomplete_is",
-    "lse","logadd","convlog","xlog","const","cache_age","local_logs","coeff","age_ll")
-  visit<-function(e) {
-    if(is.call(e)&&identical(e[[1]],as.name("<-"))&&is.symbol(e[[2]])&&
-       as.character(e[[2]])%in%wanted)eval(e,envir=env)
-    else if(is.call(e)||is.expression(e))for(i in seq_along(e))if(i>1||is.expression(e))visit(e[[i]])
-  }
-  for(e in parse(file=file))visit(e)
-  lo<-rowSums(n)[c(2,4,6)];hi<-ages-rowSums(n)[c(1,3,5)]
-  margin_count<-prod(hi-lo+1); meanNx<-as.vector(t(cbind(ages-(lo+hi)/2,(lo+hi)/2)))
-  env$draw_age_only_margins<-function(size) {
-    m<-sapply(1:3,function(a)sample.int(hi[a]-lo[a]+1,size,replace=TRUE)+lo[a]-1L)
-    a<-matrix(0,size,6);a[,c(2,4,6)]<-m;a[,c(1,3,5)]<-matrix(ages,size,3,byrow=TRUE)-m;a
-  }
-  sets<-list(completed_31=completed$fits$age_only_31_NA_eMLEb,
-    completed_89=completed$fits$age_only_89_NA_eMLEb)
-  metadata<-list(completed_31=list(N1=31L,seed=1318108699L,cap=5000000L),
-    completed_89=list(N1=89L,seed=1318108699L,cap=5000000L))
-  rows<-list();summaries<-list();comparisons<-list();raw_fits<-list()
-  trueb<-list(`31`=unlist(base$objects$age_likelihood_results[c("beta0","beta_Z","beta_A")],use.names=FALSE),
-    `89`=unlist(completed$results[completed$results$setting=="age_only"&completed$results$N1==89&completed$results$method=="True_likelihood",c("beta0","beta_Z","beta_A")],use.names=FALSE))
-  truecache<-list(`31`=env$cache_age(ages,n,0),`89`=env$cache_age(ages,n,58))
-  logcounts<-read.csv(file.path(dirname(path),"table_counts.csv"))
-  checkpoint<-function() {
-    saveRDS(list(metadata=metadata,samples=sets,starts=rows,summaries=summaries,
-      comparisons=comparisons,raw_fits=raw_fits,source_results=path,sessionInfo=sessionInfo(),
-      elapsed=unname(proc.time()["elapsed"]-started)),file.path(out,"age_IS_diagnostics.rds"))
-    if(length(rows))write.csv(do.call(rbind,rows),file.path(out,"starting_values.csv"),row.names=FALSE)
-    if(length(summaries))write.csv(do.call(rbind,summaries),file.path(out,"sampling_diagnostics.csv"),row.names=FALSE)
-    if(length(comparisons))write.csv(do.call(rbind,comparisons),file.path(out,"likelihood_comparisons.csv"),row.names=FALSE)
-  }
-  tablelogs<-function(b,f,N1) {
-    v<-numeric(nrow(f$Nx));mask<-apply(f$Nx>0,1,paste0,collapse="")
-    for(k in unique(mask)) {
-      i<-which(mask==k);keep<-f$Nx[i[1],]>0
-      v[i]<-popind::lt(b,x[keep,,drop=FALSE],c(N-N1,N1),f$Nx[i,keep,drop=FALSE],
-        n[keep,,drop=FALSE],f$N1x[i,keep,drop=FALSE])$fn
-    };v
-  }
-  assess<-function(label) {
-    f<-sets[[label]];m<-metadata[[label]];N1<-m$N1;s<-nrow(f$Nx)
-    starts<-rbind(retained=f$estimate,true_likelihood=trueb[[as.character(N1)]],
-      alternative_1=c(-6,3,0),alternative_2=c(-4,2,-.3))
-    fits<-list()
-    for(i in 1:nrow(starts)) {
-      tm<-proc.time()["elapsed"];warnings<-character()
-      a<-tryCatch(withCallingHandlers(env$fit_boundary(as.numeric(starts[i,]),x,c(N-N1,N1),
-        f$Nx,n,f$N1x,f$weights),warning=function(w)warnings<<-c(warnings,conditionMessage(w))),error=function(e)e)
-      fits[[rownames(starts)[i]]]<-a
-      error<-if(inherits(a,"error"))conditionMessage(a) else ""
-      row<-data.frame(sample=label,N1=N1,seed=m$seed,start=rownames(starts)[i],
-        initial_beta0=starts[i,1],initial_beta_Z=starts[i,2],initial_beta_A=starts[i,3],
-        beta0=if(nzchar(error))NA else a$estimate[1],beta_Z=if(nzchar(error))NA else a$estimate[2],
-        beta_A=if(nzchar(error))NA else a$estimate[3],SE_beta_Z=if(nzchar(error))NA else a$SE[2],
-        OR=if(nzchar(error))NA else exp(a$estimate[2]),
-        CI_low=if(nzchar(error))NA else exp(a$confint[2,1]),CI_high=if(nzchar(error))NA else exp(a$confint[2,2]),
-        logLik=if(nzchar(error))NA else a$logLik,convergence=if(nzchar(error))NA else a$diagnostics$code,
-        information_min=if(nzchar(error))NA else min(a$diagnostics$information_eigenvalues),
-        elapsed_seconds=unname(proc.time()["elapsed"]-tm),error=error,warnings=paste(unique(warnings),collapse=" | "))
-      rows[[paste(label,i)]]<<-row;print(row);checkpoint()
-    }
-    raw_fits[[label]]<<-fits
-    good<-which(!vapply(fits,inherits,logical(1),"error"))
-    best<-fits[[good[which.max(vapply(fits[good],`[[`,numeric(1),"logLik"))]]]
-    logcount<-logcounts$log10_table_count[logcounts$setting=="age_only"&logcounts$N1==N1]*log(10)
-    for(which_b in c("retained","best_fixed_tables","true_likelihood")) {
-      b<-switch(which_b,retained=f$estimate,best_fixed_tables=best$estimate,true_likelihood=trueb[[as.character(N1)]])
-      ll<-tablelogs(b,f,N1); log_terms<-ll+log(f$weights); logmean<-env$lse(log_terms)-log(s)
-      share<-exp(log_terms-env$lse(log_terms))
-      true_ll<-env$age_ll(b,truecache[[as.character(N1)]],c(N-N1,N1),n,x)
-      comparisons[[paste(label,which_b)]]<<-data.frame(sample=label,N1=N1,seed=m$seed,at=which_b,
-        beta_Z=b[2],OR=exp(b[2]),weighted_logLik=logmean,
-        scaled_IS_logLik=logmean+log(s)+logcount,true_logLik=true_ll,
-        contribution_ESS=1/sum(share^2),maximum_contribution=max(share),
-        top5_contribution=sum(sort(share,decreasing=TRUE)[1:min(5,s)]))
-      if(which_b=="retained")stopifnot(abs(logmean-f$logLik)<1e-8)
-    }
-    qrange<-if(N1==31)rep(-log(margin_count),2) else {
-      lp<-numeric(s);for(j in c(2,3,4,5,6))lp<-lp+dbinom(f$N1x[,j],f$Nx[,j],f$proposal_probabilities[j],log=TRUE)
-      w<-exp(-lp-max(-lp));w<-w/sum(w);stopifnot(max(abs(w-f$weights))<1e-12)
-      range(lp-log(margin_count))
-    }
-    summaries[[label]]<<-data.frame(sample=label,N1=N1,seed=m$seed,candidate_limit=m$cap,
-      requested=5000,accepted=s,candidates=if(is.null(f$attempts))s else f$attempts,
-      sampling_complete=isTRUE(f$sampling_complete),
-      sampling_elapsed_seconds=if(is.null(f$elapsed_seconds))NA_real_ else f$elapsed_seconds,ESS=1/sum(f$weights^2),
-      min_weight=min(f$weights),max_weight=max(f$weights),
-      top5_weight_share=sum(sort(f$weights,decreasing=TRUE)[1:min(5,s)]),
-      logq_min=qrange[1],logq_max=qrange[2],starting_value_OR_min=min(exp(vapply(fits[good],function(a)a$estimate[2],numeric(1)))),
-      starting_value_OR_max=max(exp(vapply(fits[good],function(a)a$estimate[2],numeric(1)))))
-    checkpoint();print(summaries[[label]])
-  }
-  cat("Frozen accepted-table starting-value checks; no new sampling.\n")
-  assess("completed_31");assess("completed_89")
-  # Three bounded sampling checks, retaining the existing proposals and s=5000.
-  configurations<-data.frame(label=c("seed_check_31","cap_check_89","seed_check_89"),
-    N1=c(31L,89L,89L),seed=c(1318108700L,1318108699L,1318108700L),
-    cap=c(5000000L,10000000L,5000000L))
-  for(i in 1:nrow(configurations)) {
-    cc<-configurations[i,];label<-cc$label;set.seed(cc$seed);tm<-proc.time()["elapsed"]
-    init<-unlist(base$objects$direct_joint_start_values[base$objects$direct_joint_start_values$N_Z1==446,
-      c("beta0","beta_Z","beta_A")],use.names=FALSE)
-    if(cc$N1==31L) {
-      nx<-env$draw_age_only_margins(5000);case<-matrix(n[,2],5000,6,byrow=TRUE);w<-rep(1/5000,5000)
-      a<-env$fit_boundary(init,x,c(N-31,31),nx,n,case,w)
-      f<-list(Nx=nx,N1x=case,weights=w,estimate=a$estimate,SE=a$SE,logLik=a$logLik,
-        attempts=5000,sampling_complete=TRUE,seed=cc$seed)
-    } else f<-env$run_n1_89_incomplete_is(env$draw_age_only_margins,margin_count,meanNx,
-      c(2.72362359115,-.316195505204),init,5000,cc$seed,max_attempts=cc$cap,fit_function=env$fit_boundary)
-    f$elapsed_seconds<-unname(proc.time()["elapsed"]-tm)
-    sets[[label]]<-f;metadata[[label]]<-list(N1=cc$N1,seed=cc$seed,cap=cc$cap)
-    checkpoint();assess(label)
-  }
-  proposal_rows<-lapply(names(sets),function(label) {
-    a<-sets[[label]];m<-metadata[[label]]
-    data.frame(sample=label,N1=m$N1,seed=m$seed,profile=seq_len(6),
-      probability=if(m$N1==31L)rep(NA_real_,6) else a$proposal_probabilities,
-      outer_margin_probability=1/margin_count,
-      interpretation=if(m$N1==31L)"Unique case allocation; internal proposal mass 1" else "First five binomials in order 2,3,4,5,6; profile 1 forced remainder")
-  })
-  write.csv(do.call(rbind,proposal_rows),file.path(out,"proposal_inputs.csv"),row.names=FALSE)
-  cat("Diagnostics saved: ",out,"\n",sep="")
-}
 
 
 # Integrate the existing corrected November 20 methods and final table builder.

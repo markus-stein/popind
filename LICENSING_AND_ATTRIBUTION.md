@@ -1,7 +1,7 @@
 # Licensing and attribution
 
-The author approved the following grants on 22 November 2026 for this local
-publication copy. Original research files, master and Stage 2 remain unchanged.
+These grants cover the original materials identified below, subject to retained
+third-party notices and the scope exclusions.
 
 ## Scope
 
@@ -81,7 +81,7 @@ grants do not purport to relicense national microdata. See DATA_SOURCES.md.
 ## Third-party software and documentation
 
 Installed packages retain their own licences; versions/terms are recorded in
-verification/software_versions.csv (software versions); licence declarations are available from each installed package. MASS and survey declare
+reference/software_versions.csv (software versions); licence declarations are available from each installed package. MASS and survey declare
 GPL-2 or GPL-3, gmp GPL >=2, pkgload/rmarkdown GPL-3, knitr GPL and matrixStats
 Artistic-2.0. These dependency declarations show no identified incompatibility
 with GPL-3 distribution of our R code; they are not relicensed or vendored here.
@@ -94,13 +94,23 @@ and their original terms (including MIT notices); these are not covered by the
 author's CC BY grant. Official SINASC/SIM dictionary PDFs are not mirrored:
 - https://prefeitura.sp.gov.br/documents/d/saude/dicionario_de_dados_sinasc
 - https://svs.aids.gov.br/daent/cgiae/coesv/sistemas-informacao/sim/documentacao/dicionario-de-dados-SIM-tabela-DO.pdf
-Their existing source index is retained. The source/licence of any third-party
+The source/licence of any third-party
 fragment discovered later must be preserved and resolved before distributing it.
 
-## Paper 2 public-file selection — 25 November 2026
+## Paper 2 data distribution
 Pending final annex-specific redistribution review, the original supplementary
 PDF, individual-level transcriptions, mixed model/data bundles and national raw
 archives are excluded from the proposed public file list. Original files remain
 unchanged privately. The new source-based importer and record-free numerical
 summary do not change the article's licence or imply that published observations
 are confidential. Acquisition/extraction instructions are in DATA_SOURCES.md.
+
+## Original submitted simulation figure panels
+
+The 32 original synthetic-simulation source PDFs indexed in
+[the figure inventory](reference/paper1_current_20261119/simulation/figures/README.md)
+are included as original research illustrations under CC BY 4.0. Their original
+R-generating code retains GPL-3.0-or-later. They are simulation plots, not raw
+SINASC records, published Zika observations, thesis pages or manuscript PDFs.
+PDF/font metadata are retained; third-party notices remain applicable. This
+classification does not infer joint copyright ownership from academic credits.

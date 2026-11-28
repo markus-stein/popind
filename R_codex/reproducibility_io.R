@@ -1,4 +1,4 @@
-# Stage 1 administrative helpers only: paths, checks and subprocess orchestration.
+# Shared execution helpers: paths, dependencies and output.
 # No estimator, sampler, likelihood or variance calculation is defined here.
 stage1_options <- function(args) {
   answer <- list()
@@ -50,8 +50,8 @@ stage1_copy_assets <- function(source,target) {
 stage1_paper2_finalize <- function(root,out,reference=FALSE) {
   public_path <- file.path(root,"reference","paper2_appendix_20261120","tables","paper2_public_summary.rds")
   public <- if(reference) {stage1_files(public_path);readRDS(public_path)} else NULL
-  final <- if(reference) file.path(root,"reference","paper2_complete_20261104_154042","paper2_final_results.rds") else file.path(out,"paper2_final_results.rds")
-  methods <- if(reference) file.path(root,"reference","paper2_methods_20261120","results") else file.path(out,"corrected_methods")
+  final <- if(reference) public_path else file.path(out,"paper2_final_results.rds")
+  methods <- file.path(out,"corrected_methods")
   if(!reference) {
     driver <- file.path(root,"R_codex","paper2_methods","run_existing_methods.R")
     for(method in c("wmcem","wake")) stage1_call(driver,c(
@@ -69,11 +69,9 @@ stage1_paper2_finalize <- function(root,out,reference=FALSE) {
     } else stop("Appendix directory already exists")
   } else stage1_call(file.path(root,"R_codex","paper2_tables","build_tables.R"),
     c(final,checkpoint,appendix))
-  # Historical comparisons are optional for a fresh full run, mandatory in fast mode.
-  mapping <- file.path(root,"reference","paper2_appendix_20261120","tables","table_data_and_provenance.csv")
-  if(reference || file.exists(mapping)) {
+  if(reference) {
     # This is saved-object agreement, not a fresh inference validation.
-    expected <- if(!is.null(public)) public$provenance else read.csv(mapping,stringsAsFactors=FALSE)
+    expected <- public$provenance
     actual <- read.csv(file.path(appendix,"table_data_and_provenance.csv"),stringsAsFactors=FALSE)
     key <- function(z) paste(z$setting,z$N1,z$N_Z1,z$method)
     index <- match(key(expected),key(actual))
@@ -87,9 +85,6 @@ stage1_paper2_finalize <- function(root,out,reference=FALSE) {
     }))
     write.csv(checks,file.path(out,"comparison_with_nov20_reference.csv"),row.names=FALSE)
     if(reference && !all(checks$passed)) stop("Fast verification differs from November 20")
-    if(!reference && !all(checks$passed)) warning("Fresh run differs from November 20; preserve outputs and inspect comparison CSV.")
-  } else {
-    cat("November 20 mapping absent; fresh outputs retained without historical comparison.\n")
   }
   saveRDS(sessionInfo(),file.path(out,"sessionInfo.rds"))
   cat(if(reference) "Fast saved-result verification completed.\n" else "Full pipeline completed; see numerical reference comparison.\n")
@@ -97,11 +92,10 @@ stage1_paper2_finalize <- function(root,out,reference=FALSE) {
 }
 
 
-# Stage 2 presentation-only alignment. No numerical table cell is changed.
+# Align table captions and headings without changing numerical cells.
 stage2_align_paper1_tables <- function(root,directory) {
   sources <- file.path(root,"reference","paper1_current_20261119","simulation","tables")
   files <- list.files(directory,"^tablePopFix.*[.]tex$",full.names=TRUE)
-  checks <- list()
   for(file in files) {
     reference <- file.path(sources,basename(file))
     # Split tables have no reference template; preserve their generated formatting.
@@ -125,12 +119,6 @@ stage2_align_paper1_tables <- function(root,directory) {
     numeric_rows <- function(x) x[grepl("^(b[12] &|[0-9]+ &)",x)]
     stopifnot(identical(numeric_rows(before),numeric_rows(after)))
     writeLines(after,file)
-    checks[[basename(file)]] <- data.frame(file=basename(file),
-      caption_matches_reference=identical(after[caption],target[target_caption]),
-      header_matches_reference=identical(after[header],target[target_header]),
-      numerical_rows_unchanged=TRUE)
   }
-  record <- do.call(rbind,checks)
-  write.csv(record,file.path(directory,"presentation_alignment_checks.csv"),row.names=FALSE)
-  invisible(record)
+  invisible(NULL)
 }

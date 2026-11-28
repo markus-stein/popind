@@ -9,5 +9,3 @@ Description: Working package containing the original Paper 1 table likelihood,
 License: GPL (>= 3)
 Encoding: UTF-8
 Imports: stats, MASS, survey, matrixStats
-Suggests: testthat (>= 3.0.0), shiny, read.dbc, foreign
-Config/testthat/edition: 3

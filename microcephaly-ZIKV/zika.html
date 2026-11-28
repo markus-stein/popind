@@ -435,13 +435,11 @@ November 2026. It covers joint, separate and maternal-age-only
 population information, each with <span class="math inline">\(N_{1++}=89\)</span> followed by <span class="math inline">\(N_{1++}=31\)</span>. Tables are generated from
 fitted objects, not transcribed. The source is available as <a href="zika.Rmd">zika.Rmd</a>, with <a href="../README.md">rendering and
 input instructions</a>.</p>
-<p>This is a local publication candidate. The intended Supporting
-Information address is
-<code>https://markus-stein.github.io/popind/microcephaly-ZIKV/zika.html#supporting-information</code>;
-publication and deployment have not yet been verified. The candidate
-provides a record-free saved summary for rebuilding the tables. Original
-PDFs and individual-level transcriptions are not public inputs. See the
-<a href="../README.md">root instructions</a>, <a href="../README.md">downloads</a> and <a href="../DATA_SOURCES.md">data-source notes</a>. No full production run
+<p>This tutorial accompanies the research article and provides a
+record-free saved summary for rebuilding the reported tables. The
+repository contains the R Markdown source and supporting analysis code.
+Public website deployment has not been verified. Original PDFs and
+individual-level transcriptions are not public inputs. See the <a href="../README.md">root instructions</a>, <a href="../README.md">downloads</a> and <a href="../DATA_SOURCES.md">data-source notes</a>. No full production run
 is required to read this tutorial.</p>
 <p>The original saved bundle comes from the research script
 <code>paper2.R</code>; the November 20 checkpoint supplies corrected
@@ -491,8 +489,7 @@ production script.</p>
 # Rscript paper2.R --mode=check
 # Rscript paper2.R --mode=fast --output=generated/paper2_saved_new
 # Rscript paper2.R  # full analysis; computationally expensive
-# Rscript paper2.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip \
-#   --annex=inputs/raw/de_araujo_2016_mmc1.pdf</code></pre>
+# Rscript --vanilla paper2.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip --annex=inputs/raw/de_araujo_2016_mmc1.pdf</code></pre>
 <p>The SINASC reader retains the established eight maternity units,
 Pernambuco residents and births on 15 January–2 May 2016. It checks
 9,592 live births, age totals (4,771; 3,691; 1,130) and 89 Q02 records.
@@ -2265,11 +2262,11 @@ allocation is an interface device, not a Monte Carlo sample.</p>
 package exports. Corrected wMCEM uses the parked Paper 1
 <code>MCEM2way_cc()</code>, <code>fit.wMCEM()</code> and
 <code>paper1.mcem.information()</code>, loaded as definitions by
-<code>paper2_method_extensions_20261120/run_existing_methods.R</code>,
-with the established empty-profile adapters. Do not source that driver
-or the complete research script during rendering. The candidate entry
-point invokes the bundled corrected-extension driver after the base
-analysis. The tutorial renderer never invokes that full workflow.</p>
+<code>R_codex/paper2_methods/run_existing_methods.R</code>, with the
+established empty-profile adapters. Do not source that driver or the
+complete research script during rendering. The analysis entry point
+invokes the bundled corrected-extension driver after the base analysis.
+The tutorial renderer never invokes that full workflow.</p>
 <p>Wakeb uses the original conditional binomial approximation. For
 separate margins, contributions are summed over compatible joint margins
 before maximisation. The outer sum is exact; the conditional
@@ -2301,7 +2298,7 @@ rendering.</p>
 <tr class="odd">
 <td>True likelihood, all six configurations</td>
 <td><code>paper2_true_extension(file, reference, output_dir)</code>
-orchestrates saved-reference calculations; its <code>joint_ll()</code>,
+orchestrates the scenario calculations; its <code>joint_ll()</code>,
 <code>age_ll()</code> and convolution helpers are local to that
 workflow.</td>
 <td>Original <code>paper2_final_results.rds$comparisons</code>. Exact
@@ -2370,12 +2367,10 @@ command-line arguments: the parked Paper 1 script, authoritative Paper 2
 script, original final-results RDS, a distinct output directory, and
 <code>wmcem</code> or <code>wake</code>. It loads definitions, applies
 the existing empty-profile adapters and preserves the saved bank. These
-are historical reproduction instructions, <strong>not</strong> rendering
-steps. The driver and original functions have not been modified for this
-tutorial. Full production reproduction requires the complete research
-source tree, recorded package versions and locally acquired originals.
-The full entry point reconstructs the inputs; saved summaries verify
-reported outputs.</p>
+calls are handled by <code>paper2.R</code>; they are not rendering
+steps. Full reproduction requires the complete repository, compatible
+package versions and locally acquired originals. The full entry point
+reconstructs the inputs; saved summaries verify reported outputs.</p>
 <p>The selected <code>current</code> table is assembled above from the
 two saved result sources using <code>source_key</code> in the 78-row
 mapping. The following lightweight call shows how to retrieve one saved
@@ -2679,15 +2674,15 @@ pipeline.</p>
 ## [1] popind_0.0.0.9000
 ## 
 ## loaded via a namespace (and not attached):
-##  [1] cli_3.6.1         knitr_1.50        rlang_1.1.1       xfun_0.52        
-##  [5] DBI_1.2.3         mitools_2.4       pkgload_1.3.2.1   survey_4.4-2     
-##  [9] jsonlite_2.0.0    rprojroot_2.0.3   htmltools_0.5.8.1 sass_0.4.10      
-## [13] rmarkdown_2.29    grid_4.3.1        evaluate_1.0.4    jquerylib_0.1.4  
-## [17] MASS_7.3-60       fastmap_1.1.1     yaml_2.3.10       lifecycle_1.0.4  
-## [21] compiler_4.3.1    Rcpp_1.0.11       lattice_0.21-8    digest_0.6.33    
-## [25] R6_2.6.1          splines_4.3.1     bslib_0.9.0       Matrix_1.6-1     
-## [29] tools_4.3.1       withr_3.0.2       matrixStats_1.4.1 cachem_1.0.8     
-## [33] survival_3.5-7    desc_1.4.2</code></pre>
+##  [1] cli_3.6.4         knitr_1.50        rlang_1.1.5       xfun_0.52        
+##  [5] DBI_1.2.3         mitools_2.4       pkgload_1.4.0     survey_4.4-2     
+##  [9] jsonlite_2.0.0    rprojroot_2.0.4   htmltools_0.5.8.1 pkgbuild_1.4.7   
+## [13] sass_0.4.9        rmarkdown_2.29    grid_4.3.1        jquerylib_0.1.4  
+## [17] evaluate_1.0.3    MASS_7.3-60       fastmap_1.2.0     yaml_2.3.10      
+## [21] lifecycle_1.0.4   compiler_4.3.1    Rcpp_1.0.14       lattice_0.21-8   
+## [25] digest_0.6.37     R6_2.6.1          splines_4.3.1     bslib_0.9.0      
+## [29] Matrix_1.5-4.1    tools_4.3.1       withr_3.0.2       matrixStats_1.5.0
+## [33] cachem_1.1.0      survival_3.5-5    desc_1.4.3</code></pre>
 </div>
 <div id="other-fitted-methods-and-limitations" class="section level2">
 <h2>Other fitted methods and limitations</h2>
@@ -3123,9 +3118,10 @@ iterations</td>
 </tr>
 </tbody>
 </table>
-<p>The current Overleaf source was not supplied with this update. These
-comparisons follow the verified November 20 selection; agreement with
-later manuscript edits requires a current export before publication.</p>
+<p>These comparisons use the verified results selected on 20 November
+2026. They preserve the saved estimates, inference status and
+computational diagnostics; rendering this tutorial does not repeat or
+establish full computational reproduction.</p>
 <p>Original tutorial prose: <a href="../LICENSE-DOCUMENTATION.md">CC BY
 4.0</a>. Author-owned R code: <a href="../LICENSE">GPL-3.0-or-later</a>.
 Third-party source data and embedded software retain their <a href="../LICENSING_AND_ATTRIBUTION.md">original terms and

@@ -20,10 +20,9 @@ by $N_{1++}=31$. Tables are generated from fitted objects, not transcribed.
 The source is available as [zika.Rmd](zika.Rmd), with
 [rendering and input instructions](../README.md).
 
-This is a local publication candidate. The intended Supporting Information address is
-`https://markus-stein.github.io/popind/microcephaly-ZIKV/zika.html#supporting-information`;
-publication and deployment have not yet been verified.
-The candidate provides a record-free saved summary for rebuilding the tables.
+This tutorial accompanies the research article and provides a record-free saved
+summary for rebuilding the reported tables. The repository contains the R Markdown
+source and supporting analysis code. Public website deployment has not been verified.
 Original PDFs and individual-level transcriptions are not public inputs. See the
 [root instructions](../README.md), [downloads](../README.md) and
 [data-source notes](../DATA_SOURCES.md). No full production run is required
@@ -172,8 +171,7 @@ installation nor Python is part of the production script.
 # Rscript paper2.R --mode=check
 # Rscript paper2.R --mode=fast --output=generated/paper2_saved_new
 # Rscript paper2.R  # full analysis; computationally expensive
-# Rscript paper2.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip \
-#   --annex=inputs/raw/de_araujo_2016_mmc1.pdf
+# Rscript --vanilla paper2.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip --annex=inputs/raw/de_araujo_2016_mmc1.pdf
 ```
 
 The SINASC reader retains the established eight maternity units, Pernambuco
@@ -452,9 +450,9 @@ device, not a Monte Carlo sample.
 `separate_margin_loglik()` and `run_n1_89_incomplete_is()` are research
 functions, not package exports. Corrected wMCEM uses the parked Paper 1
 `MCEM2way_cc()`, `fit.wMCEM()` and `paper1.mcem.information()`, loaded as
-definitions by `paper2_method_extensions_20261120/run_existing_methods.R`,
+definitions by `R_codex/paper2_methods/run_existing_methods.R`,
 with the established empty-profile adapters. Do not source that driver or
-the complete research script during rendering. The candidate entry point invokes the bundled corrected-extension driver
+the complete research script during rendering. The analysis entry point invokes the bundled corrected-extension driver
 after the base analysis. The tutorial renderer never invokes that full workflow.
 
 Wakeb uses the original conditional binomial approximation. For separate
@@ -473,7 +471,7 @@ outputs and does not execute them during rendering.
 
 | Procedure | Existing functions and required inputs | Result used here |
 |---|---|---|
-| True likelihood, all six configurations | `paper2_true_extension(file, reference, output_dir)` orchestrates saved-reference calculations; its `joint_ll()`, `age_ll()` and convolution helpers are local to that workflow. | Original `paper2_final_results.rds$comparisons`. Exact finite sums or equivalent factorisations; not Wakeb. |
+| True likelihood, all six configurations | `paper2_true_extension(file, reference, output_dir)` orchestrates the scenario calculations; its `joint_ll()`, `age_ll()` and convolution helpers are local to that workflow. | Original `paper2_final_results.rds$comparisons`. Exact finite sums or equivalent factorisations; not Wakeb. |
 | Separate margins, 31 cases | `enumerate_separate_ZA_margins(N_Z1)`, `prepare_separate_margin_likelihood(Nx_candidates, Ny)`, `separate_margin_loglik(beta, cache, chunk_size)`. | Saved exact fits; the preparation helpers also require the research globals `nyx_live`, `N_age` and the observed age totals. |
 | Age only, 31 cases | `zika_age_fixedN1_loglik(beta)`, with research globals `NAge`, `case_az`, `ctrl_az` and the population/outcome totals. | Saved factorised exact fit. It is not the fixed-joint likelihood. |
 | Incomplete-margin eMLEb, 89 cases | `run_n1_89_incomplete_is(margin_draw, margin_count, mean_Nx, proposal_slopes, init, s, seed, batch_size, max_attempts, fit_function)`. | Saved joint-margin draws, case allocations, normalised weights and fit; its callbacks and timing functions require the research environment. Fixed-case sampling for 31 cases is retained in the completed extension workflow. |
@@ -485,10 +483,9 @@ The extension driver `run_existing_methods.R` accepts five command-line
 arguments: the parked Paper 1 script, authoritative Paper 2 script, original
 final-results RDS, a distinct output directory, and `wmcem` or `wake`.
 It loads definitions, applies the existing empty-profile adapters and preserves
-the saved bank. These are historical reproduction instructions, **not**
-rendering steps. The driver and original functions have not been modified
-for this tutorial. Full production reproduction requires the complete research
-source tree, recorded package versions and locally acquired originals. The full
+the saved bank. These calls are handled by `paper2.R`; they are not rendering steps.
+Full reproduction requires the complete repository, compatible package versions
+and locally acquired originals. The full
 entry point reconstructs the inputs; saved summaries verify reported outputs.
 
 The selected `current` table is assembled above from the two saved result
@@ -596,9 +593,9 @@ for(N1 in c(89,31)) {
 }
 ```
 
-The current Overleaf source was not supplied with this update. These comparisons
-follow the verified November 20 selection; agreement with later manuscript edits
-requires a current export before publication.
+These comparisons use the verified results selected on 20 November 2026.
+They preserve the saved estimates, inference status and computational diagnostics;
+rendering this tutorial does not repeat or establish full computational reproduction.
 
 
 Original tutorial prose: [CC BY 4.0](../LICENSE-DOCUMENTATION.md).

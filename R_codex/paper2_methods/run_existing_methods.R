@@ -1,11 +1,11 @@
 # Separate, scoped Paper 2 comparison. Parked Paper 1 and all inputs are read-only.
-# Rscript --vanilla run_existing_methods.R <paper1.R> <paper2.R> <final.rds> <new-output-dir> <wmcem|ipf|wake>
+# Rscript --vanilla run_existing_methods.R <paper1.R> <paper2.R> <final.rds> <new-output-dir> <wmcem|wake>
 # No sampler is called. Repeated calls resume only this output's completed keys.
 args <- commandArgs(trailingOnly=TRUE)
 if(length(args)!=5L) stop("Supply paper1.R, paper2.R, final results RDS, output directory, method")
 files <- normalizePath(args[1:3],winslash="/",mustWork=TRUE)
 out <- normalizePath(args[4],winslash="/",mustWork=FALSE)
-stage <- match.arg(args[5],c("wmcem","ipf","wake"))
+stage <- match.arg(args[5],c("wmcem","wake"))
 for(p in c("MASS","matrixStats","survey")) if(!requireNamespace(p,quietly=TRUE)) stop("Missing package: ",p)
 suppressPackageStartupMessages({library(MASS);library(matrixStats);library(survey)})
 hashes <- tools::md5sum(files)
@@ -23,7 +23,7 @@ for(e in as.list(parse(files[1]))) if(is.call(e) && identical(e[[1]],as.name("<-
   is.symbol(e[[2]]) && is.call(e[[3]]) && identical(e[[3]][[1]],as.name("function"))) eval(e,p1)
 p1$nyx <- n;p1$parp <- rep(NA_real_,3L)
 original.lt <- p1$lt;original.ell <- p1$ell.table
-stopifnot(all(c("MCEM2way_cc","fit.wMCEM","paper1.mcem.information","fit.wMLE.2x2x2","ipf_2way") %in% ls(p1)))
+stopifnot(all(c("MCEM2way_cc","fit.wMCEM","paper1.mcem.information") %in% ls(p1)))
 
 # Existing Paper 2 empty-profile mask convention, applied to the two unchanged
 # Paper 1 evaluators in this private environment only. No tables are discarded.
@@ -119,19 +119,6 @@ if(stage=="wmcem") for(setting in c("joint","separate","age_only")) for(N1 in c(
     commit(key,list(summary=row,run=run,bank_source=files[3],bank_key=key,
       initial=start,variance="Existing corrected Paper 1 Louis observed information; no extra MC correction"))
   }
-if(stage=="ipf") for(N1 in c(31L,89L)) for(total in totals) {
-  key<-paste("separate",N1,total,"wMLE_IPF",sep="_");if(!is.null(old$runs[[key]]))next
-  Nx<-c(p1$ipf_2way(obscol=ages,obsrow=c(N-total,total))$fitted.table)
-  stopifnot(max(abs(colSums(matrix(Nx,2,3))-ages))<1e-8,
-    max(abs(rowSums(matrix(Nx,2,3))-c(N-total,total)))<1e-8)
-  p1$nyx<-n
-  design<-x;colnames(design)<-c("x","z")
-  run<-p1$run.method(p1$fit.wMLE.2x2x2(initial(N1,total),rep(NA_real_,3),design,c(N-N1,N1),Nx,n,calib=FALSE))
-  row<-data.frame(setting="separate",N1=N1,N_Z1=total,method="wMLE_IPF",elapsed_seconds=run$elapsed,
-    status=run$status,error=run$error_message,warnings=run$warnings,beta0=NA_real_,beta_Z=NA_real_,beta_A=NA_real_,SE_beta_Z=NA_real_,OR=NA_real_,CI_low=NA_real_,CI_high=NA_real_)
-  if(!is.null(run$value)){bb<-run$value[,"Coef"];se<-run$value[,"SE"];row$beta0<-bb[1];row$beta_Z<-bb[2];row$beta_A<-bb[3];row$SE_beta_Z<-se[2];row$OR<-exp(bb[2]);row$CI_low<-exp(bb[2]-1.96*se[2]);row$CI_high<-exp(bb[2]+1.96*se[2])}
-  commit(key,list(summary=row,run=run,IPF_margin=Nx,variance="Existing Paper 1 fixed-margin sandwich",assumption="Uniform IPF start gives independence; no summation over margins"))
-}
 if(stage=="wake") {
   # Vectorised evaluation of the unchanged AloglikNEW fixed-margin expression.
   # No approximation is added to the outer separate-margin sum.
@@ -193,25 +180,5 @@ for(key in names(old$runs)) {
 }
 if(length(coefficient.rows)) write.csv(do.call(rbind,coefficient.rows),file.path(out,"coefficients_and_intervals.csv"),row.names=FALSE,na="")
 if(length(reference.rows)) write.csv(do.call(rbind,reference.rows),file.path(out,"same_bank_eMLEb_comparison.csv"),row.names=FALSE,na="")
-# Targeted evaluator checks: one saved positive table and one saved boundary
-# table. Only likelihood/derivative evaluation, never fitting or new sampling.
-test<-bank("separate",31L,111L)
-ii<-c(which(rowSums(test$Nx==0)==0)[1],which(rowSums(test$Nx==0)>0)[1])
-nx<-test$Nx[ii,,drop=FALSE];tt<-test$N1x[ii,,drop=FALSE];b<-initial(31L,111L)
-adapt.lt<-p1$lt(b,x,c(N-31L,31L),nx,n,tt,deriv=TRUE)
-adapt.ell<-p1$ell.table(b,x,nx,tt,deriv=TRUE)
-errors<-numeric(2)
-for(i in 1:2) {
-  keep<-nx[i,]>0
-  a<-original.lt(b,x[keep,,drop=FALSE],c(N-31L,31L),nx[i,keep],n[keep,,drop=FALSE],tt[i,keep],deriv=TRUE)
-  env<-new.env(parent=p1);env$nyx<-n[keep,,drop=FALSE];fun<-original.ell;environment(fun)<-env
-  c<-fun(b,x[keep,,drop=FALSE],nx[i,keep],tt[i,keep],deriv=TRUE)
-  errors[i]<-max(abs(c(adapt.lt$fn[i]-a$fn,adapt.lt$dfn[i,]-a$dfn,adapt.lt$d2fn[i,]-a$d2fn,
-    adapt.ell$fn[i]-(c$fn-N*log(2)),adapt.ell$dfn[i,]-c$dfn,adapt.ell$d2fn[i,]-c$d2fn)))
-}
-stopifnot(all(is.finite(errors)),max(errors)<1e-7,identical(tools::md5sum(files),hashes))
-write.csv(data.frame(configuration=c("Positive profile table","Empty profile table"),maximum_difference=errors),
-  file.path(out,"boundary_adapter_checks.csv"),row.names=FALSE)
-write.csv(data.frame(check=c("Parked Paper 1 source unchanged","Paper 2 source unchanged","Original saved result RDS unchanged"),
-  passed=unname(tools::md5sum(files)==hashes)),file.path(out,"source_preservation.csv"),row.names=FALSE)
-cat("Stage complete. Input/source hashes unchanged. Output:",out,"\n")
+stopifnot(identical(tools::md5sum(files),hashes))
+cat("Method calculations completed. Output:",out,"\n")

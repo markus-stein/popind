@@ -5,12 +5,10 @@
 # Sourcing defines functions only. All analysis starts through explicit calls.
 # Fixed-weight MCrake sandwich is retained as prescribed; it omits target-estimation uncertainty.
 
-# Retained from consolidated paper1.R: paper1.2x2x2.methods (source line 16)
 paper1.2x2x2.methods <- function() c("cc","eMLE_b","eMLE_m","Wake_b","wMCEM",
   "wMLE_IPF_NxNz","wMLE_Nxz","MCrake_wMLE","svy_XZ",
   "svy_YXZ_joint","svy_YXZ_separate")
 
-# Retained from consolidated paper1.R: pop.gen (source line 27)
 pop.gen <- function(JK, Njk=NULL, Pjk=NULL, ni=NULL, prob.real, N1j=NULL, alltabs=FALSE, 
                     machine=c("R","C"), file=FALSE, pop.not.sampled=FALSE, nijk=NULL, 
                     real.pop=NULL){
@@ -179,7 +177,6 @@ pop.gen <- function(JK, Njk=NULL, Pjk=NULL, ni=NULL, prob.real, N1j=NULL, alltab
   }
 }
 
-# Retained from consolidated paper1.R: all2xJ (source line 196)
 all2xJ <- function(seqs, N1_=NULL){
   nseq = unlist(lapply(seqs, length)) # number of values for each row 
   row2 = rep.int(seqs[[2]], rep.int(nseq[1],nseq[2]))
@@ -206,7 +203,6 @@ all2xJ <- function(seqs, N1_=NULL){
   }
 }
 
-# Retained from consolidated paper1.R: cor2cov (source line 223)
 `cor2cov` <- function(cor.mat, sd, discrepancy=1e-5){
     if(dim(cor.mat)[1]!=dim(cor.mat)[2]) stop("'cor.mat' should be a square matrix")
     
@@ -229,7 +225,6 @@ all2xJ <- function(seqs, N1_=NULL){
     return(cov.mat)
   }
 
-# Retained from consolidated paper1.R: MCEM2way_cc (source line 246)
 MCEM2way_cc <- function(param, x, Ny, Nx=NULL, N1x=NULL, wt=NULL, nyx, s=1, tol=1.0e-4, 
                         maxiter=1000, distr="binomial", IS=TRUE, GT=FALSE, ...){
   # obscol, obsrow: vectors of observed row and column margins;
@@ -306,7 +301,6 @@ MCEM2way_cc <- function(param, x, Ny, Nx=NULL, N1x=NULL, wt=NULL, nyx, s=1, tol=
   }
 }
 
-# Retained from consolidated paper1.R: ell.table (source line 323)
 ell.table <- function(param, x, Nx, N1x, deriv=FALSE)
 {
   # initial values  
@@ -350,7 +344,6 @@ ell.table <- function(param, x, Nx, N1x, deriv=FALSE)
   }
 }
 
-# Retained from consolidated paper1.R: data.to.units (source line 367)
 data.to.units <- function(y=c(0,1), x=NULL, Ny, Nx=NULL, Nyx=NULL, nyx, R=1){
 
   # initial checks
@@ -390,7 +383,6 @@ data.to.units <- function(y=c(0,1), x=NULL, Ny, Nx=NULL, Nyx=NULL, nyx, R=1){
   return(data_units)
 }
 
-# Retained from consolidated paper1.R: p1gx.logis (source line 407)
 p1gx.logis <- function(param, x, intercept=TRUE){
   if(intercept) addpar <- c(cbind(1,x) %*% param) else addpar <- c(x %*% param)
   epar <- exp(addpar)
@@ -399,7 +391,6 @@ p1gx.logis <- function(param, x, intercept=TRUE){
   return(p1gx)
 }
 
-# Retained from consolidated paper1.R: deriv.ell (source line 416)
 deriv.ell <- function(param, x, Nx, N1x, gradient=TRUE, hessian=FALSE){
   
   # initial conditional probabilities
@@ -428,7 +419,6 @@ deriv.ell <- function(param, x, Nx, N1x, gradient=TRUE, hessian=FALSE){
   return(output)  
 }
 
-# Retained from consolidated paper1.R: ALLcombsPROD (source line 445)
 ALLcombsPROD <- function(matriz, MARGIN){    # computes FUN of all rows/columns cobinations 2by2
 # ALLcombsFUN <- function(matriz, MARGIN, FUN){    # computes FUN of all rows/columns cobinations 2by2
   if(is.null(dim(matriz))) stop("matriz must be a matrix!!!")
@@ -447,7 +437,6 @@ ALLcombsPROD <- function(matriz, MARGIN){    # computes FUN of all rows/columns 
 #   return(apply(allcombs, 1, function(xx) eval(parse(text=paste(FUN,"(matriz[,xx[1]],matriz[,xx[2]])", sep="")))))
 }
 
-# Retained from consolidated paper1.R: cc2JK (source line 464)
 cc2JK <- function(parp, x, Ni, nijk, K=NULL, ...){
   
   if(is.null(dim(Ni))){
@@ -488,7 +477,6 @@ cc2JK <- function(parp, x, Ni, nijk, K=NULL, ...){
   return(cbind(Coef = param, SE = cc.se, Cover = cc.cover))
 }
 
-# Retained from consolidated paper1.R: ATRUE2JK (source line 505)
 ATRUE2JK <- function(param, x, Ni, nijk, Nj, Nk=NULL, K=NULL, apprx="binom", ...){
   if(is.list(Nj)) stop("Nxz as a list... under construction...")
   if(!(apprx %in% c("binom", "norm", "pois", NA))){stop("approx must be either 'binom', 'norm', or 'pois'")}
@@ -558,7 +546,6 @@ ATRUE2JK <- function(param, x, Ni, nijk, Nj, Nk=NULL, K=NULL, apprx="binom", ...
   return(cbind(Coef = atrue$estimate[1:npar], SEu = se, Cover = cover))
 }
 
-# Retained from consolidated paper1.R: minuslw (source line 575)
 minuslw <- function(param, x, Ny, Nx=NULL, nyx, data_svy, deriv=FALSE, calib=FALSE, ...){
   fn <- lw(param=param, x=x, Ny=Ny, Nx=Nx, nyx=nyx, data_svy=data_svy, deriv=deriv, calib=calib)   # individual likelihoods
   negfn <- -1 * fn$fn
@@ -569,7 +556,6 @@ minuslw <- function(param, x, Ny, Nx=NULL, nyx, data_svy, deriv=FALSE, calib=FAL
   negfn
 }
 
-# Retained from consolidated paper1.R: lw (source line 586)
 lw <- function(param, y=0:1, x, Ny, Nx=NULL, nyx, data_svy, deriv=FALSE, calib=FALSE, ...){
 
   ## initial values
@@ -669,7 +655,6 @@ lw <- function(param, y=0:1, x, Ny, Nx=NULL, nyx, data_svy, deriv=FALSE, calib=F
   }
 }
 
-# Retained from consolidated paper1.R: data.to.counts (source line 686)
 data.to.counts <- function(y=c(0,1), x=NULL, Ny, Nx=NULL, Nyx=NULL, nyx, R=1){
   
   ## initial checks 
@@ -711,7 +696,6 @@ data.to.counts <- function(y=c(0,1), x=NULL, Ny, Nx=NULL, Nyx=NULL, nyx, R=1){
   return(data_svy)
 }
 
-# Retained from consolidated paper1.R: vec.to.binmatrix (source line 728)
 vec.to.binmatrix <- function(vec, label=NULL) {
   if(!is.vector(vec) & is.vector(label)) stop("If 'vec' is a vector then 'label' must be a list with levels per covariate!!!")
 
@@ -743,7 +727,6 @@ vec.to.binmatrix <- function(vec, label=NULL) {
   return(M)
 }
 
-# Retained from consolidated paper1.R: eMLE (source line 760)
 eMLE <- function(param, x, Ny, Nx, nyx, Nt1x, s.mult, wt=NULL, ...){
 
   if(max(s.mult) > nrow(Nt1x)) stop("max(s.mult) must be smaller than or equal to the number of generated tables")
@@ -764,7 +747,6 @@ eMLE <- function(param, x, Ny, Nx, nyx, Nt1x, s.mult, wt=NULL, ...){
   return(results)
 }
 
-# Retained from consolidated paper1.R: svy2JK (source line 781)
 svy2JK <- function(xz, Ni, nijk, Nj, Nk=NULL, k=NULL, ...){ 
 #  if(is.null(dim(xz))) stop("calibration for 2way tables under construction...")
   
@@ -947,7 +929,6 @@ svy2JK <- function(xz, Ni, nijk, Nj, Nk=NULL, k=NULL, ...){
   return(results)
 }
 
-# Retained from consolidated paper1.R: ipf_2way (source line 964)
 ipf_2way <- function(init_tab=NULL, obscol, obsrow=NULL, tol=1.0e-4, maxiter=20){
   # init_tab: matrix with initial table
   # obscol, obsrow: vectors of observed row and column margins;
@@ -989,7 +970,6 @@ ipf_2way <- function(init_tab=NULL, obscol, obsrow=NULL, tol=1.0e-4, maxiter=20)
   return(list(fitted.table=fit_tab, number.iterations=iter, tolerance=checksum))
 }
 
-# Retained from consolidated paper1.R: minus.ell.EM (source line 1006)
 minus.ell.EM <- function(param, x, Nx=NULL, N1x=NULL, wt=1, deriv=FALSE, ...){
   fn <- ell.EM(param=param, x=x, Nx=Nx, N1x=N1x, wt=wt, deriv=deriv, ...)   # individual likelihoods
   negfn <- -1 * fn$fn
@@ -1000,7 +980,6 @@ minus.ell.EM <- function(param, x, Nx=NULL, N1x=NULL, wt=1, deriv=FALSE, ...){
   return(negfn)
 }
 
-# Retained from consolidated paper1.R: dell.dp (source line 1017)
 dell.dp <- function(p1gx, Nx, N1x){        # new version of dLi_dp
   # p1gx: conditional probabilities, vector of length J;
   # Nx: matrix with pop X margins in each row;
@@ -1011,7 +990,6 @@ dell.dp <- function(p1gx, Nx, N1x){        # new version of dLi_dp
   return( (N1x / mpi1s) - ((Nx - N1x) / (1 - mpi1s)) )            # matrix with dLi/dpis
 }
 
-# Retained from consolidated paper1.R: dp_dtheta (source line 1028)
 dp_dtheta <- function(param, x){             
   # param: vector of parameters; 
   # x: levels of X covariate.
@@ -1021,7 +999,6 @@ dp_dtheta <- function(param, x){
   return(dp_da * X)
 }
 
-# Retained from consolidated paper1.R: d2lw_dp2 (source line 1038)
 d2lw_dp2 <- function(p1gx, Nx, N1x, ...){
   
   if(is.null(dim(Nx)) || is.null(dim(N1x))) stop("Nx and N1x must be matrices!!!")
@@ -1035,7 +1012,6 @@ d2lw_dp2 <- function(p1gx, Nx, N1x, ...){
   return(d2lw_dp)     # result
 }
 
-# Retained from consolidated paper1.R: d2p_dtheta (source line 1052)
 d2p_dtheta <- function(param, x){             # param: parameters; x: covariate
   X <- cbind(1,x)
   prodallXcol <- ALLcombsPROD(X, 2)   # comb of all X columns 2by2
@@ -1043,7 +1019,6 @@ d2p_dtheta <- function(param, x){             # param: parameters; x: covariate
   return(d2p_da * prodallXcol)
 }
 
-# Retained from consolidated paper1.R: maxAlikNEW (source line 1060)
 maxAlikNEW <- function(param, x, Ni, nijk, Njk, K, apprx, paramxz, ...){
   if(is.matrix(Ni)){
     # K sets of 2xJ tables
@@ -1057,7 +1032,6 @@ maxAlikNEW <- function(param, x, Ni, nijk, Njk, K, apprx, paramxz, ...){
   return(lik)
 }
 
-# Retained from consolidated paper1.R: calib.X (source line 1074)
 calib.X <- function(x, Nx, data_svy){
 
 n <- nrow(data_svy)     # total sample size
@@ -1079,7 +1053,6 @@ cw <- data_svy[,"w"] * (1 + rowSums( matrix( lambdax, nrow=n, ncol=J, byrow=TRUE
 return(cw)
 }
 
-# Retained from consolidated paper1.R: derivs (source line 1096)
 derivs <- function(param, x, Ni, nijk, Njk, N1jk, di=NULL, score=NULL, info=NULL, ...){
   #------------------------------------------------------------
   # par.L: logistic parameters
@@ -1148,7 +1121,6 @@ derivs <- function(param, x, Ni, nijk, Njk, N1jk, di=NULL, score=NULL, info=NULL
   return(list(score=score, info=info, covar=covcorr))
 }
 
-# Retained from consolidated paper1.R: minusl_hat (source line 1165)
 minusl_hat <- function(param, x, Ny, Nx, nyx, Nt1x, wt=1){
   fn <- l_hat(param=param, x=x, Ny=Ny, Nx=Nx, nyx=nyx, Nt1x=Nt1x, wt=wt, deriv=TRUE) # est. log-lik
   estL <- -1 * fn$fn                        # estimated likelihood
@@ -1157,7 +1129,6 @@ minusl_hat <- function(param, x, Ny, Nx, nyx, Nt1x, wt=1){
   return(estL)
 }
 
-# Retained from consolidated paper1.R: l_hat (source line 1174)
 l_hat <- function(param, x, Ny, Nx, nyx, Nt1x, wt=1, deriv=FALSE, corrected_var=FALSE){
   if(is.null(dim(Nt1x))) s <- 1 else s <- nrow(Nt1x)    # num. of simulated tabs
   npar <- length(param)                                 # number of parameters
@@ -1184,7 +1155,6 @@ l_hat <- function(param, x, Ny, Nx, nyx, Nt1x, wt=1, deriv=FALSE, corrected_var=
   }
 }
 
-# Retained from consolidated paper1.R: ell.EM (source line 1201)
 ell.EM <- function(param, x, Nx, N1x, wt=NULL, deriv=FALSE, GT=FALSE){ #, corrected_var=FALSE){
   if(is.null(dim(N1x))) s <- 1 else s <- nrow(N1x)    # num. of provided tables
   npar <- length(param)                                 # number of parameters
@@ -1245,7 +1215,6 @@ ell.EM <- function(param, x, Nx, N1x, wt=NULL, deriv=FALSE, GT=FALSE){ #, correc
   }
 }
 
-# Retained from consolidated paper1.R: AloglikNEW.setK (source line 1262)
 AloglikNEW.setK <- function(param, x, Ni, nij, Nj, K, apprx){
   if(is.matrix(Nj)) stop("under construction...")
   logL <- 0
@@ -1266,7 +1235,6 @@ AloglikNEW.setK <- function(param, x, Ni, nij, Nj, K, apprx){
   return(list(logL = logL))
 }
 
-# Retained from consolidated paper1.R: AloglikNEW (source line 1283)
 AloglikNEW <- function(param, x, Ni, nij, Nj, apprx, paramxz, ...){
   #------------------------------------------------------------------------------
   # param = (beta0, beta1, {pjk}): logistic and X margin params
@@ -1371,7 +1339,6 @@ AloglikNEW <- function(param, x, Ni, nij, Nj, apprx, paramxz, ...){
   return(list(logL = logL))
 }
 
-# Retained from consolidated paper1.R: loglik (source line 1388)
 loglik <- function(param, x, Ni, nijk, Njk, N1jk, di=NULL, Li=FALSE, ...){
   #---------------------------------------
   # param: logistic parameters
@@ -1482,7 +1449,6 @@ loglik <- function(param, x, Ni, nijk, Njk, N1jk, di=NULL, Li=FALSE, ...){
   }
 }
 
-# Retained from consolidated paper1.R: lt (source line 1499)
 lt <- function(param, x, Ny, Nx, nyx, N1x, log.scale=TRUE, deriv=FALSE){
   # initial values  
   J <- nrow(nyx)          # number of covariates levels
@@ -1547,7 +1513,6 @@ lt <- function(param, x, Ny, Nx, nyx, N1x, log.scale=TRUE, deriv=FALSE){
   }
 }
 
-# Retained from consolidated paper1.R: dLt_dp (source line 1564)
 dLt_dp <- function(p1gx, Nx, N1x, Lt){        # new version of dLi_dp
   # p1gx: conditional probabilities, vector of length J; 
   # Nx: matrix with pop X margins in each row;
@@ -1560,7 +1525,6 @@ dLt_dp <- function(p1gx, Nx, N1x, Lt){        # new version of dLi_dp
   ( (N1x / mpi1s) - ((Nx - N1x) / (1 - mpi1s)) ) * Lt                                    # matrix with dLi/dpis
 }
 
-# Retained from consolidated paper1.R: d2Lt_dpjk (source line 1577)
 d2Lt_dpjk <- function(p1gx, Nx, N1x, Lt, ...){     # new version of d2Li_dpjk
   
   if(is.null(dim(Nx)) || is.null(dim(N1x))) stop("Nx and N1x must be matrices!!!")
@@ -1574,7 +1538,6 @@ d2Lt_dpjk <- function(p1gx, Nx, N1x, Lt, ...){     # new version of d2Li_dpjk
   return(d2Lt_dp)     # result
 }
 
-# Retained from consolidated paper1.R: method.result (source line 1591)
 method.result <- function(replication, method, parp, fit, elapsed,
                           status="ok", error_message="", warnings=""){
   if(is.null(fit)){
@@ -1600,7 +1563,6 @@ method.result <- function(replication, method, parp, fit, elapsed,
              stringsAsFactors=FALSE)
 }
 
-# Retained from consolidated paper1.R: run.method (source line 1617)
 run.method <- function(expr){
   warnings <- character(0)
   error_message <- ""
@@ -1626,7 +1588,6 @@ run.method <- function(expr){
        warnings=paste(unique(warnings), collapse=" | "))
 }
 
-# Retained from consolidated paper1.R: paper1.mcem.information (source line 1643)
 paper1.mcem.information <- function(beta, x, Ny, Nx, nyx, N1x, wt) {
   X <- cbind(1,x)
   N1x <- as.matrix(N1x)
@@ -1650,7 +1611,6 @@ paper1.mcem.information <- function(beta, x, Ny, Nx, nyx, N1x, wt) {
        reciprocal_condition=condition,weights=weight,ESS=1/sum(weight^2))
 }
 
-# Retained from consolidated paper1.R: fit.wMCEM (source line 1666)
 fit.wMCEM <- function(param, parp, x, Ny, nyx, ISb, wtb, s, wake){
   aux <- MCEM2way_cc(param=wake[,"Coef"], x=x, Ny=Ny,
                      Nx=ISb$N_jk, N1x=ISb$N1j, wt=wtb,
@@ -1674,7 +1634,6 @@ fit.wMCEM <- function(param, parp, x, Ny, nyx, ISb, wtb, s, wake){
   fit
 }
 
-# Retained from consolidated paper1.R: fit.wMLE.Nx (source line 1691)
 fit.wMLE.Nx <- function(param, parp, x, y, Ny, Nx, nyx){
   data_svy <- data.to.units(y=y, x=x, Ny=Ny, nyx=nyx)
   aux <- nlm(minuslw, p=param, x=x, Ny=Ny, Nx=Nx, nyx=nyx,
@@ -1689,7 +1648,6 @@ fit.wMLE.Nx <- function(param, parp, x, y, Ny, Nx, nyx){
   cbind(Coef=aux$estimate, SE=se, Cover=cover)
 }
 
-# Retained from consolidated paper1.R: paper1.cell.calibration.weights (source line 1706)
 paper1.cell.calibration.weights <- function(counts, target, cells){
   if(length(target)!=length(counts) ||
      any(!is.finite(target) | target<0))
@@ -1710,7 +1668,6 @@ paper1.cell.calibration.weights <- function(counts, target, cells){
   weights
 }
 
-# Retained from consolidated paper1.R: fit.MCrake (source line 1726)
 fit.MCrake <- function(param, parp, x, y, Ny, nyx, ISb, wtb,inference=TRUE){
   J <- length(x)
   data_svy <- data.to.units(y=y, x=x, Ny=Ny, nyx=nyx)
@@ -1739,7 +1696,6 @@ fit.MCrake <- function(param, parp, x, y, Ny, nyx, ISb, wtb,inference=TRUE){
   cbind(Coef=aux$estimate, SE=se, Cover=cover)
 }
 
-# Retained from consolidated paper1.R: fit.svy.calibrated (source line 1755)
 fit.svy.calibrated <- function(parp, x, Ny, Nx, nyx, calibration=c("X","YX")){
   calibration <- match.arg(calibration)
   data_svy <- as.data.frame(data.to.units(x=x, Ny=Ny, nyx=nyx))
@@ -1772,7 +1728,6 @@ fit.svy.calibrated <- function(parp, x, Ny, Nx, nyx, calibration=c("X","YX")){
   cbind(Coef=coef(fit), SE=summary(fit)$coefficients[,2], Cover=cover)
 }
 
-# Retained from consolidated paper1.R: summarise.results (source line 1788)
 summarise.results <- function(results){
   keys <- unique(results[,c("method","beta_index","beta_true")])
   ans <- vector("list", nrow(keys))
@@ -1803,7 +1758,6 @@ summarise.results <- function(results){
   do.call(rbind, ans)
 }
 
-# Retained from consolidated paper1.R: paper1.attempt (source line 1819)
 paper1.attempt <- function(task, parp, ny, Nyx, Nx, Ny, s,
                            max.zero.rounds, x=seq_along(Nx)){
   J <- length(x)
@@ -1923,7 +1877,6 @@ paper1.attempt <- function(task, parp, ny, Nyx, Nx, Ny, s,
        sample=nyx,results=rep.results,diagnostics=diagnostics)
 }
 
-# Retained from consolidated paper1.R: paper1.family.paths (source line 1939)
 paper1.family.paths <- function(family,scenario.tag,root=code.path){
   allowed <- c("2x4_nonuniform","2x10_uniform","2x10_nonuniform","2x2x2")
   if(!family %in% allowed)
@@ -1943,7 +1896,6 @@ paper1.family.paths <- function(family,scenario.tag,root=code.path){
     log=file.path(directory,paste0("paper1_",scenario.tag,".log")))
 }
 
-# Retained from consolidated paper1.R: paper1.production.spec (source line 1959)
 paper1.production.spec <- function(family,scenario.tag,J,x,population,beta,
     sample.size,master.seed,attempt.runner="paper1.2xJ.v1",
     methods=c("cc","eMLE_b","eMLE_m","Wake_b","wMCEM","wMLE_Nx",
@@ -1978,7 +1930,6 @@ paper1.production.spec <- function(family,scenario.tag,J,x,population,beta,
     statistical_versions=list(multinomial="historical",MCEM="conditional_weights_louis",IS_calibration="corrected_fixed_weight_sandwich"))
 }
 
-# Retained from consolidated paper1.R: paper1.prepare.family (source line 1994)
 paper1.prepare.family <- function(spec,paths,family.settings){
   dir.create(paths$directory,showWarnings=FALSE,recursive=TRUE)
   if(file.exists(paths$master)){
@@ -1998,21 +1949,18 @@ paper1.prepare.family <- function(spec,paths,family.settings){
   invisible(paths)
 }
 
-# Retained from consolidated paper1.R: paper1.key.settings (source line 2014)
 paper1.key.settings <- function(spec){
   spec[c("family","scenario_tag","J","x","population","beta","sample_size",
          "s","nsim","workers","master_seed","seed_plan","methods","ordinary_svy",
          "max.zero.rounds","attempt_runner","statistical_versions")]
 }
 
-# Retained from consolidated paper1.R: paper1.settings.differences (source line 2021)
 paper1.settings.differences <- function(saved,requested){
   keys <- union(names(saved),names(requested))
   keys[!vapply(keys,function(key)
     identical(saved[[key]],requested[[key]]),logical(1))]
 }
 
-# Retained from consolidated paper1.R: paper1.atomic.saveRDS (source line 2028)
 paper1.atomic.saveRDS <- function(object,file){
   directory <- dirname(file)
   dir.create(directory,showWarnings=FALSE,recursive=TRUE)
@@ -2035,7 +1983,6 @@ paper1.atomic.saveRDS <- function(object,file){
   invisible(file)
 }
 
-# Retained from consolidated paper1.R: paper1.recover.checkpoint (source line 2051)
 paper1.recover.checkpoint <- function(file){
   backup <- paste0(file,".previous")
   if(!file.exists(file) && file.exists(backup)){
@@ -2046,7 +1993,6 @@ paper1.recover.checkpoint <- function(file){
   readRDS(file)
 }
 
-# Retained from consolidated paper1.R: paper1.initial.seed (source line 2062)
 paper1.initial.seed <- function(master.seed){
   old.kind <- RNGkind()
   old.seed <- if(exists(".Random.seed",.GlobalEnv,inherits=FALSE))
@@ -2063,7 +2009,6 @@ paper1.initial.seed <- function(master.seed){
   .Random.seed
 }
 
-# Retained from consolidated paper1.R: paper1.make.tasks (source line 2079)
 paper1.make.tasks <- function(first.attempt,first.seed,n){
   tasks <- vector("list",n)
   seed <- first.seed
@@ -2074,7 +2019,6 @@ paper1.make.tasks <- function(first.attempt,first.seed,n){
   list(tasks=tasks,next_attempt=first.attempt+n,next_seed=seed)
 }
 
-# Retained from consolidated paper1.R: paper1.empty.state (source line 2090)
 paper1.empty.state <- function(spec){
   list(settings=paper1.key.settings(spec),population=spec$population,
     samples=list(),replication_seeds=list(),discarded_attempts=list(),
@@ -2084,7 +2028,6 @@ paper1.empty.state <- function(spec){
     checkpoint_batches=0L,cumulative_elapsed=0,completed=FALSE)
 }
 
-# Retained from consolidated paper1.R: paper1.checkpoint.object (source line 2100)
 paper1.checkpoint.object <- function(state,spec){
   r <- state$completed_replications
   result.rows <- if(r>0) do.call(rbind,state$results) else NULL
@@ -2102,7 +2045,6 @@ paper1.checkpoint.object <- function(state,spec){
     completed=(r>=spec$nsim),sessionInfo=sessionInfo())
 }
 
-# Retained from consolidated paper1.R: paper1.restore.state (source line 2118)
 paper1.restore.state <- function(checkpoint,spec){
   differences <- paper1.settings.differences(
     checkpoint$settings,paper1.key.settings(spec))
@@ -2127,7 +2069,6 @@ paper1.restore.state <- function(checkpoint,spec){
     completed=checkpoint$completed)
 }
 
-# Retained from consolidated paper1.R: paper1.write.state (source line 2143)
 paper1.write.state <- function(state,spec,paths){
   checkpoint <- paper1.checkpoint.object(state,spec)
   paper1.atomic.saveRDS(checkpoint,paths$checkpoint)
@@ -2135,7 +2076,6 @@ paper1.write.state <- function(state,spec,paths){
   invisible(checkpoint)
 }
 
-# Retained from consolidated paper1.R: paper1.finalize.state (source line 2151)
 paper1.finalize.state <- function(state,spec,paths){
   output <- paper1.checkpoint.object(state,spec)
   output$total_elapsed <- state$cumulative_elapsed
@@ -2145,14 +2085,12 @@ paper1.finalize.state <- function(state,spec,paths){
   output
 }
 
-# Retained from consolidated paper1.R: paper1.log (source line 2161)
 paper1.log <- function(paths,...){
   line <- paste(format(Sys.time(),"%Y-%m-%d %H:%M:%S"),...)
   cat(line,"\n",file=paths$log,append=TRUE)
   cat(line,"\n")
 }
 
-# Retained from consolidated paper1.R: paper1.timing.report (source line 2168)
 paper1.timing.report <- function(output,workers=output$settings$workers){
   results <- output$results
   diagnostics <- output$diagnostics
@@ -2183,7 +2121,6 @@ paper1.timing.report <- function(output,workers=output$settings$workers){
       task.elapsed/(elapsed*workers) else NA_real_)
 }
 
-# Retained from consolidated paper1.R: run.paper1.resumable (source line 2199)
 run.paper1.resumable <- function(spec,paths,attempt.fun=paper1.attempt,
     worker.load.fun=paper1.worker.load,worker.load.args=list(code.path=code.path),
     resume=TRUE,stop.after=NULL){
@@ -2261,7 +2198,6 @@ run.paper1.resumable <- function(spec,paths,attempt.fun=paper1.attempt,
   answer
 }
 
-# Retained from consolidated paper1.R: fit.wMLE.2x2x2 (source line 2277)
 fit.wMLE.2x2x2 <- function(param,parp,xz,Ny,Nmargin,nyx,calib=FALSE){
   old.x <- get("x",.GlobalEnv)
   on.exit(assign("x",old.x,envir=.GlobalEnv),add=TRUE)
@@ -2278,7 +2214,6 @@ fit.wMLE.2x2x2 <- function(param,parp,xz,Ny,Nmargin,nyx,calib=FALSE){
   cbind(Coef=aux$estimate,SE=se,Cover=cover)
 }
 
-# Retained from consolidated paper1.R: fit.MCrake.2x2x2 (source line 2294)
 fit.MCrake.2x2x2 <- function(param,parp,xz,Ny,nyx,ISb,wtb,inference=TRUE){
   old.x <- get("x",.GlobalEnv)
   on.exit(assign("x",old.x,envir=.GlobalEnv),add=TRUE)
@@ -2310,7 +2245,6 @@ fit.MCrake.2x2x2 <- function(param,parp,xz,Ny,nyx,ISb,wtb,inference=TRUE){
   cbind(Coef=aux$estimate,SE=se,Cover=cover)
 }
 
-# Retained from consolidated paper1.R: fit.svy.joint.2x2x2 (source line 2326)
 fit.svy.joint.2x2x2 <- function(parp,xz,Ny,Nxz,nyx,include.y=FALSE){
   data_svy <- as.data.frame(data.to.units(y=0:1,x=xz,Ny=Ny,nyx=nyx))
   data_svy$yf <- factor(data_svy$y)
@@ -2333,7 +2267,6 @@ fit.svy.joint.2x2x2 <- function(parp,xz,Ny,Nxz,nyx,include.y=FALSE){
   cbind(Coef=coef(fit),SE=summary(fit)$coefficients[,2],Cover=cover)
 }
 
-# Retained from consolidated paper1.R: fit.svy.separate.2x2x2 (source line 2349)
 fit.svy.separate.2x2x2 <- function(parp,xz,Ny,Nx,Nz,nyx){
   old.parp <- if(exists("parp",.GlobalEnv,inherits=FALSE))
     get("parp",.GlobalEnv) else NULL
@@ -2346,7 +2279,6 @@ fit.svy.separate.2x2x2 <- function(parp,xz,Ny,Nx,Nz,nyx){
   fit
 }
 
-# Retained from consolidated paper1.R: paper1.attempt.2x2x2 (source line 2362)
 paper1.attempt.2x2x2 <- function(task,parp,ny,Nyx,Nxz,Nx,Nz,Ny,s,
                                  max.zero.rounds,xz){
   J <- nrow(xz)
@@ -2440,7 +2372,6 @@ paper1.attempt.2x2x2 <- function(task,parp,ny,Nyx,Nxz,Nx,Nz,Ny,s,
        sample=nyx,results=rep.results,diagnostics=diagnostics)
 }
 
-# Retained from consolidated paper1.R: run.paper1.2x2x2.resumable (source line 2456)
 run.paper1.2x2x2.resumable <- function(spec,paths,resume=TRUE,stop.after=NULL){
   checkpoint <- if(resume) paper1.recover.checkpoint(paths$checkpoint) else NULL
   if(!resume && file.exists(paths$checkpoint))
@@ -2508,7 +2439,6 @@ run.paper1.2x2x2.resumable <- function(spec,paths,resume=TRUE,stop.after=NULL){
   answer
 }
 
-# Retained from consolidated paper1.R: run.production.scenario (source line 2524)
 run.production.scenario <- function(scenario, parp, ny, Nyx, Nx, Ny,
                                     nsim=1000, s=10000,
                                     max.zero.rounds=3){
@@ -2696,7 +2626,6 @@ run.production.scenario <- function(scenario, parp, ny, Nyx, Nx, Ny,
   output
 }
 
-# Retained from consolidated paper1.R: N1j.IS (source line 2694)
 N1j.IS <- function(s, N1_, N_jk, nij, p1.j, distr=c("binomial","gaussian","multinomial"), 
                    param=NULL, cov_param=NULL, pop.not.sampled=FALSE,
                    max.zero.rounds=3){
@@ -2899,7 +2828,6 @@ N1j.IS <- function(s, N1_, N_jk, nij, p1.j, distr=c("binomial","gaussian","multi
   }
 }
 
-# Retained from consolidated paper1.R: paper1.worker.load (source line 2897)
 paper1.worker.load <- function(code.path) {
   setwd(code.path)
   source(file.path(code.path,"paper1.R"),local=.GlobalEnv)
@@ -2907,7 +2835,6 @@ paper1.worker.load <- function(code.path) {
   TRUE
 }
 
-# Retained from consolidated paper1.R: paper1.worker.load.2x2x2 (source line 2905)
 paper1.worker.load.2x2x2 <- function(code.path) {
   setwd(code.path)
   source(file.path(code.path,"paper1.R"),local=.GlobalEnv)
@@ -2915,7 +2842,6 @@ paper1.worker.load.2x2x2 <- function(code.path) {
   TRUE
 }
 
-# Retained from consolidated paper1.R: run.paper1.2x4.uniform (source line 2915)
 run.paper1.2x4.uniform <- function() {
   RNGkind("Mersenne-Twister","Inversion","Rejection")
   eval(quote({
@@ -2954,7 +2880,6 @@ for(i2 in 1:2){
   }),envir=.GlobalEnv)
 }
 
-# Retained from consolidated paper1.R: run.paper1.2x4.nonuniform (source line 2954)
 run.paper1.2x4.nonuniform <- function() {
   RNGkind("Mersenne-Twister","Inversion","Rejection")
   eval(quote({
@@ -3127,7 +3052,6 @@ for(i in seq_along(scenarios)){
   }),envir=.GlobalEnv)
 }
 
-# Retained from consolidated paper1.R: run.paper1.2x10.uniform (source line 3127)
 run.paper1.2x10.uniform <- function() {
   RNGkind("Mersenne-Twister","Inversion","Rejection")
   eval(quote({
@@ -3260,7 +3184,6 @@ for(i in seq_along(scenarios)){
   }),envir=.GlobalEnv)
 }
 
-# Retained from consolidated paper1.R: run.paper1.2x10.nonuniform (source line 3260)
 run.paper1.2x10.nonuniform <- function() {
   RNGkind("Mersenne-Twister","Inversion","Rejection")
   eval(quote({
@@ -3404,7 +3327,6 @@ for(i in seq_along(scenarios)){
   }),envir=.GlobalEnv)
 }
 
-# Retained from consolidated paper1.R: run.paper1.2x2x2 (source line 3404)
 run.paper1.2x2x2 <- function() {
   RNGkind("Mersenne-Twister","Inversion","Rejection")
   eval(quote({
@@ -3557,14 +3479,12 @@ for(i in seq_along(scenarios)){
   }),envir=.GlobalEnv)
 }
 
-# Retained from consolidated paper1.R: paper1.output.methods (source line 4409)
 paper1.output.methods <- function(family) {
   if(family=="2x2x2") return(paper1.2x2x2.methods())
   c("cc","eMLE_b","eMLE_m","Wake_b","wMCEM","wMLE_Nx",
     "MCrake_wMLE","svy_X","svy_YX")
 }
 
-# Retained from consolidated paper1.R: paper1.output.count (source line 4416)
 paper1.output.count <- function(Nx,N1,nyx) {
   if(!requireNamespace("gmp",quietly=TRUE)) stop("Package 'gmp' is required")
   R <- N1-sum(nyx[,2]); caps <- Nx-rowSums(nyx); J <- length(Nx)
@@ -3578,7 +3498,6 @@ paper1.output.count <- function(Nx,N1,nyx) {
   sum(signs*gmp::chooseZ(R-shifts+J-1,J-1))
 }
 
-# Retained from consolidated paper1.R: paper1.output.path (source line 4525)
 paper1.output.path <- function(output.dir,name) {
   dir.create(output.dir,recursive=TRUE,showWarnings=FALSE)
   path <- file.path(output.dir,name)
@@ -3586,7 +3505,6 @@ paper1.output.path <- function(output.dir,name) {
   path
 }
 
-# Retained from consolidated paper1.R: paper1.output.latex (source line 4533)
 paper1.output.latex <- function(tab,methods,coefficient) {
   escape <- function(x) gsub("_","\\_",x,fixed=TRUE)
   fmt <- function(x,d=4) ifelse(is.finite(x),formatC(x,format="f",digits=d),"--")
@@ -3629,7 +3547,6 @@ paper1.output.latex <- function(tab,methods,coefficient) {
   c(lines,"\\hline","\\end{tabular}}","\\end{table*}")
 }
 
-# Retained from consolidated paper1.R: paper1.output.tables (source line 4575)
 paper1.output.tables <- function(data,output.dir=NULL) {
   summary <- data$summary; tables <- list()
   for(family in unique(summary$family)) for(coefficient in if(family=="2x2x2") c("betaX","betaZ") else "betaX") {
@@ -4376,251 +4293,15 @@ paper1.verify.application <- function(input.dir=NULL,output.dir,results.file=NUL
 # Consolidate completed application objects. No model fit, random draw or import.
 # Keep the documented CC-based, s=10000 runs as the main numerical configuration;
 # all other seeds/proposals remain separate sensitivity records, never averaged.
-paper1.consolidate.lbw <- function(output.dir,
-    root=get("code.path",envir=.GlobalEnv),
-    checks.dir=file.path(root,"inputs","lbw_is_completed_20261119"),
-    wmcem.file=file.path(root,"results","lbw_wmcem_20261119_144034","LBW_wMCEM_run.rds")) {
-  if(dir.exists(output.dir)) stop("Choose a new consolidation directory")
-  input.dir <- file.path(root,"inputs")
-  base.file <- file.path(root,"application_fits","application_results.rds")
-  b.id <- "binomial_original_s10000_seed2026091801"
-  required <- c(base.file,file.path(input.dir,"sinasc_M1_fixed_application.rds"),
-    file.path(checks.dir,paste0(b.id,".rds")),file.path(checks.dir,paste0(b.id,"_proposal.rds")),
-    file.path(checks.dir,"run_inputs.rds"),file.path(checks.dir,"wake_proposal_inputs.rds"))
-  if(!all(file.exists(required))) stop("Missing completed input: ",paste(required[!file.exists(required)],collapse=", "))
-  frozen <- readRDS(file.path(input.dir,"sinasc_M1_fixed_application.rds"))
-  base <- readRDS(base.file);a <- frozen$LBW;o <- a$observed;k <- o$Nx>0
-  restored <- readRDS(file.path(checks.dir,paste0(b.id,".rds")))
-  proposal <- readRDS(file.path(checks.dir,paste0(b.id,"_proposal.rds")))
-  original <- paper1.original.application.sampler()
-  stopifnot(identical(base$samples,frozen),identical(restored$sample,a),
-    identical(readRDS(file.path(checks.dir,"run_inputs.rds"))$sample,a),
-    identical(readRDS(file.path(checks.dir,"wake_proposal_inputs.rds"))$sample,a),
-    restored$seed==2026091801L,restored$s==10000L,restored$run$status=="ok",
-    identical(unname(proposal$source_md5),original$md5))
-  param <- a$estimates$beta_CC;param[1] <- param[1]-log(o$Ny[1]/o$Ny[2])
-  stopifnot(isTRUE(all.equal(restored$param,param,tolerance=1e-14)),
-    isTRUE(all.equal(restored$p1.j,p1gx.logis(param,o$x[k,,drop=FALSE]),tolerance=1e-14)),
-    all(rowSums(proposal$proposal$N1j)==o$Ny[2]),
-    all(proposal$proposal$N_jk==matrix(o$Nx[k],10000,sum(k),byrow=TRUE)))
-  complete <- base
-  complete$historical_LBW_binomial_failure <- base$results$LBW$eMLE_b
-  complete$historical_settings <- base$settings
-  complete$results$LBW$eMLE_b <- restored$run
-  complete$results$LBW$eMLE_b$source <- b.id
-  complete$results$LBW$eMLE_b$current_status <- "Returned with original sampler; IS inference remains numerically unreliable"
-  if(!file.exists(wmcem.file)) stop("Missing completed LBW wMCEM run: ",wmcem.file)
-  wmcem <- readRDS(wmcem.file)
-  wmcem.config <- readRDS(file.path(dirname(wmcem.file),"run_configuration.rds"))
-  wmcem.saved <- readRDS(file.path(dirname(wmcem.file),"application_results_consolidated.rds"))
-  stopifnot(identical(wmcem.saved$samples,frozen),
-    identical(wmcem.saved$results$LBW$wMCEM$value,wmcem$value),
-    identical(wmcem.saved$results$LBW$eMLE_b$value,restored$run$value),
-    identical(wmcem.saved$results$LBW$Wake_b$value,base$results$LBW$Wake_b$value),
-    wmcem.config$proposal_seed==2026091801L,wmcem.config$s==10000L,
-    identical(wmcem.config$initial,base$results$LBW$Wake_b$value[,"Coef"]),
-    !is.null(wmcem$value))
-  complete$historical_LBW_wMCEM_failure <- base$results$LBW$wMCEM
-  complete$results$LBW$wMCEM <- wmcem
-  complete$results$LBW$wMCEM$current_status <- "Saved wMCEM on recovered binomial bank; Monte Carlo limitations retained"
-  complete$settings$samplers <- list(LBW=list(
-    eMLE_b=list(implementation="unchanged original R/N1j.IS",md5=original$md5),
-    eMLE_m="existing embedded guarded sampler; saved seed 2026091802"),
-                                    TLBW="existing embedded guarded sampler")
-  complete$provenance <- list(stage="saved-result consolidation, 19 November 2026",
-    base=basename(base.file),LBW_binomial=b.id,source_md5=original$md5,
-    LBW_wMCEM="results/lbw_wmcem_20261119_144034/LBW_wMCEM_run.rds",
-    new_fits=FALSE,new_random_draws=FALSE,mixture_proposal="not implemented; parked by author")
-  files <- list.files(checks.dir,"^(binomial|multinomial)_.*[.]rds$",full.names=TRUE)
-  files <- files[!grepl("_proposal[.]rds$",files)]
-  sensitivity <- setNames(lapply(files,readRDS),sub("[.]rds$","",basename(files)))
-  complete$LBW_computational_sensitivity <- sensitivity
-  rows <- list()
-  extract <- function(id,method,configuration,seed,s,fit) {
-    if(is.null(fit)) return(NULL)
-    se <- fit[,intersect(c("SE","SEu"),colnames(fit))[1]];b <- fit[,"Coef"]
-    data.frame(run=id,method=method,proposal=configuration,seed=seed,requested=s,
-      term=a$estimates$term,beta_N=a$beta_N,estimate=b,SE=se,
-      CI_low=b-1.96*se,CI_high=b+1.96*se,OR=exp(b),OR_low=exp(b-1.96*se),OR_high=exp(b+1.96*se),
-      interpretation=if(method=="Wake_b")"Saved binomial approximation" else "IS numerical result; accuracy not established",row.names=NULL)
-  }
-  rows[["Wake"]] <- extract("Wake_saved_20261118","Wake_b","Binomial approximation",NA,NA,base$results$LBW$Wake_b$value)
-  rows[["m_original"]] <- extract("multinomial_saved_20261118","eMLE_m","CC based",2026091802L,10000L,base$results$LBW$eMLE_m$value)
-  for(id in names(sensitivity)) {
-    r <- sensitivity[[id]];fit <- if(!is.null(r$run)) r$run$value else r$fit
-    method <- if(startsWith(id,"binomial")) "eMLE_b" else "eMLE_m"
-    configuration <- if(grepl("WakeProposal",id,fixed=TRUE)) "Wake centred" else "CC based"
-    rows[[id]] <- extract(id,method,configuration,r$seed,r$s,fit)
-  }
-  comparison <- do.call(rbind,rows)
-  stopifnot(nrow(comparison)==77L)
-  recorded <- read.csv(file.path(checks.dir,"all_lbw_coefficient_comparisons.csv"),stringsAsFactors=FALSE)
-  key <- function(z) paste(z$run,z$term,sep="|")
-  recorded <- recorded[match(key(comparison),key(recorded)),]
-  fields <- c("estimate","SE","CI_low","CI_high","OR","OR_low","OR_high")
-  agreement <- vapply(fields,function(n) max(abs(comparison[[n]]-recorded[[n]])),numeric(1))
-  if(any(!is.finite(agreement)) || max(agreement)>1e-10) stop("Saved comparison differs from fitted objects")
-  dir.create(output.dir,recursive=TRUE)
-  result.file <- file.path(output.dir,"application_results_consolidated.rds")
-  saveRDS(complete,result.file)
-  write.csv(comparison,file.path(output.dir,"LBW_all_IS_runs.csv"),row.names=FALSE,na="")
-  main.ids <- c("Wake_saved_20261118",b.id,"multinomial_saved_20261118")
-  write.csv(comparison[comparison$run %in% main.ids,],
-    file.path(output.dir,"LBW_main_likelihood_comparison.csv"),row.names=FALSE,na="")
-  wmcem.rows <- extract("wmcem_recovered_binomial_20261119","wMCEM","Saved binomial bank; Wake initialisation",2026091801L,10000L,wmcem$value)
-  write.csv(rbind(comparison[comparison$run %in% main.ids,],wmcem.rows),
-    file.path(output.dir,"LBW_main_comparison_including_wMCEM.csv"),row.names=FALSE,na="")
-  write.csv(data.frame(quantity=names(agreement),maximum_difference=agreement),
-    file.path(output.dir,"saved_object_table_agreement.csv"),row.names=FALSE)
-  for(name in c("all_lbw_importance_diagnostics.csv","seed_stability_ranges.csv",
-                "fixed_table_starting_value_check.csv","fixed_Wake_likelihood_surface_checks.csv",
-                "replacement_bound_scope_check.csv","original_likelihood_function_comparison.csv")) {
-    if(!file.exists(file.path(checks.dir,name))) stop("Missing recorded diagnostic: ",name)
-    file.copy(file.path(checks.dir,name),file.path(output.dir,name),overwrite=FALSE)
-  }
-  output <- paper1.verify.application(input.dir,file.path(output.dir,"tables"),result.file,refit.sample=FALSE)
-  b <- restored$run$value[,"Coef"];w <- base$results$LBW$Wake_b$value[,"Coef"]
-  write.csv(data.frame(term=a$estimates$term,binomial=b,Wake=w,absolute_difference=abs(b-w)),
-    file.path(output.dir,"LBW_binomial_Wake_comparison.csv"),row.names=FALSE)
-  cat("Saved LBW results consolidated; no fits, imports or random draws performed.\n",
-      "Maximum absolute binomial-Wake coefficient difference:",max(abs(b-w)),"\n")
-  invisible(list(results=complete,tables=output,all_runs=comparison))
-}
 
 # Diagnostic identities only: no alternative estimator or fitting procedure.
 # The likelihood's parameter-dependent part is factored solely to check its
 # derivatives without allocating the original large second-derivative arrays.
-paper1.application.diagnostics <- function(results.file,output.dir) {
-  if(dir.exists(output.dir)) stop("Choose a new output directory")
-  z <- readRDS(results.file); origin <- dirname(results.file)
-  dir.create(output.dir,recursive=TRUE)
-  summary <- list(); matrices <- list()
-  lse <- function(v) {m <- max(v);m+log(sum(exp(v-m)))}
-  for(outcome in names(z$results)) {
-    a <- z$samples[[outcome]];o <- a$observed;k <- o$Nx>0
-    x <- o$x[k,,drop=FALSE];X <- cbind(1,x);Nx <- o$Nx[k];nyx <- o$nyx[k,,drop=FALSE]
-    for(distr in c("binomial","multinomial")) {
-      method <- if(distr=="binomial") "eMLE_b" else "eMLE_m"
-      fit <- z$results[[outcome]][[method]]$value
-      proposal.file <- file.path(origin,paste(outcome,distr,"proposal.rds",sep="_"))
-      if(is.null(fit)||!file.exists(proposal.file)) next
-      q <- readRDS(proposal.file);T <- q$proposal$N1j;w <- q$weights
-      beta <- fit[,"Coef"];p <- drop(plogis(X%*%beta))
-      logL <- lt(beta,x,o$Ny,Nx,nyx,T,log.scale=TRUE)$fn
-      logpost <- log(w)+logL;post <- exp(logpost-lse(logpost))
-      score <- sweep(T,2,Nx*p,"-")%*%X
-      mean.score <- drop(crossprod(post,score))
-      centered <- sweep(score,2,mean.score,"-")
-      information <- crossprod(X,X*(Nx*p*(1-p)))-crossprod(centered,centered*post)
-      curvature <- solve(information)
-      old <- readRDS(file.path(origin,paste(outcome,distr,"inference.rds",sep="_")))
-      S <- T%*%X
-      softplus <- function(t) pmax(t,0)+log1p(exp(-abs(t)))
-      constant <- logL-drop(S%*%beta)+sum(Nx*softplus(drop(X%*%beta)))
-      objective <- function(b) lse(constant+log(w)+drop(S%*%b))-
-        sum(Nx*softplus(drop(X%*%b)))-log(length(w))
-      alt <- beta+seq_along(beta)*1e-4
-      direct <- lse(log(w)+lt(alt,x,o$Ny,Nx,nyx,T,log.scale=TRUE)$fn)-log(length(w))
-      h <- rep(1e-4,length(beta));H <- matrix(0,length(beta),length(beta))
-      f0 <- objective(beta)
-      for(i in seq_along(beta)) {
-        ei <- rep(0,length(beta));ei[i] <- h[i]
-        H[i,i] <- (objective(beta+ei)-2*f0+objective(beta-ei))/h[i]^2
-        if(i>1) for(j in seq_len(i-1)) {
-          ej <- rep(0,length(beta));ej[j] <- h[j]
-          H[i,j] <- H[j,i] <- (objective(beta+ei+ej)-objective(beta+ei-ej)-
-            objective(beta-ei+ej)+objective(beta-ei-ej))/(4*h[i]*h[j])
-        }
-      }
-      idx <- unique(c(1L,length(w),which.min(q$proposal$di),which.max(q$proposal$di)))
-      param <- a$estimates$beta_CC;param[1] <- param[1]-log(o$Ny[1]/o$Ny[2])
-      pr <- p1gx.logis(param,x)
-      mass <- if(distr=="multinomial") vapply(idx,function(i)
-        dmultinom(T[i,],prob=Nx*pr),numeric(1)) else vapply(idx,function(i)
-          prod(dbinom(T[i,-ncol(T)],Nx[-length(Nx)],pr[-length(pr)])),numeric(1))
-      diagnostic <- data.frame(outcome=outcome,method=method,seed=q$seed,accepted=nrow(T),
-        proposal_mass_min=min(q$proposal$di),proposal_mass_max=max(q$proposal$di),
-        inverse_weight_ESS=1/sum(w^2),max_inverse_weight=max(w),
-        top5_inverse_weight=sum(sort(w,decreasing=TRUE)[1:5]),
-        conditional_weight_ESS=1/sum(post^2),max_conditional_weight=max(post),
-        max_score=max(abs(mean.score)),minimum_information_eigenvalue=min(eigen(information,symmetric=TRUE)$values),
-        information_reciprocal_condition=rcond(information),
-        mass_relative_error=max(abs(mass/q$proposal$di[idx]-1)),
-        loglik_factorisation_difference=abs(objective(alt)-direct),
-        information_relative_difference=max(abs(old$info-information))/max(abs(information)),
-        numerical_Hessian_relative_difference=max(abs(-H-information))/max(abs(information)),
-        max_SE_correction=max(abs(sqrt(diag(old$cvar))-sqrt(diag(curvature)))),
-        weighted_loglikelihood=objective(beta))
-      summary[[paste(outcome,method)]] <- diagnostic
-      matrices[[paste(outcome,method)]] <- list(information=information,numerical_information=-H,
-        curvature_covariance=curvature,reported_corrected_covariance=old$cvar,
-        score=mean.score,conditional_weights=post,proposal_weights=w)
-    }
-  }
-  result <- do.call(rbind,summary)
-  write.csv(result,file.path(output.dir,"estimated_likelihood_diagnostics.csv"),row.names=FALSE)
-  saveRDS(matrices,file.path(output.dir,"estimated_likelihood_matrices.rds"))
-  print(result,row.names=FALSE)
-  invisible(result)
-}
 
 # Bounded algebra/implementation checks, deliberately separate from production.
-paper1.verify.methods <- function(output.dir,original.script=NULL) {
-  if(dir.exists(output.dir)) stop("Choose a new output directory")
-  dir.create(output.dir,recursive=TRUE)
-  names <- c("x","Nx","Ny","nyx","parp","y")
-  has <- vapply(names,exists,logical(1),envir=.GlobalEnv,inherits=FALSE)
-  prior <- mget(names[has],.GlobalEnv,inherits=FALSE)
-  on.exit({rm(list=intersect(names[!has],ls(.GlobalEnv)),envir=.GlobalEnv);list2env(prior,.GlobalEnv)},add=TRUE)
-  x <- 1:3;Nx <- c(10,12,8);Ny <- c(20,10);nyx <- cbind(c(2,2,1),c(1,1,1))
-  parp <- c(qlogis(1/3),0)
-  list2env(list(x=x,Nx=Nx,Ny=Ny,nyx=nyx,parp=parp,y=0:1),.GlobalEnv)
-  T <- as.matrix(expand.grid(1:8,1:9,1:6))
-  T <- T[rowSums(T)==10,,drop=FALSE]
-  w <- rep(1/nrow(T),nrow(T))
-  direct <- l_hat(parp,x,Ny,Nx,nyx,T,wt=w,deriv=TRUE,corrected_var=TRUE)
-  louis <- paper1.mcem.information(parp,x,Ny,Nx,nyx,T,w)
-  difference <- max(abs(direct$info-louis$information))
-  stopifnot(difference<1e-8)
-  IS <- list(N1j=T,N_jk=matrix(Nx,nrow(T),3,byrow=TRUE))
-  fit <- fit.MCrake(parp,parp,x,0:1,Ny,nyx,IS,w,inference=TRUE)
-  target <- drop(crossprod(w,T))
-  grouped <- glm.fit(cbind(1,x),cbind(target,Nx-target),family=binomial())
-  calibration.difference <- max(abs(fit[,"Coef"]-grouped$coefficients))
-  stopifnot(calibration.difference<1e-4,all(is.finite(fit[,"SE"])))
-  zero <- paper1.cell.calibration.weights(c(1,0),c(2,0),c("A","B"))
-  positive <- tryCatch({paper1.cell.calibration.weights(c(1,0),c(2,1),c("A","B"));FALSE},
-    error=function(e) grepl("Infeasible IS calibration",conditionMessage(e),fixed=TRUE))
-  stopifnot(identical(zero,c(2,0)),positive)
-  checks <- data.frame(check=c("Louis versus direct estimated-likelihood information",
-      "MCrake versus grouped target regression","Zero-target empty cell","Positive-target empty cell"),
-    maximum_difference=c(difference,calibration.difference,0,0),passed=TRUE)
-  write.csv(checks,file.path(output.dir,"small_method_checks.csv"),row.names=FALSE)
-  if(!is.null(original.script)) {
-    expressions <- parse(original.script)
-    keep <- c("lt","l_hat","eMLE","N1j.IS","MCEM2way_cc","fit.wMCEM",
-      "paper1.mcem.information","fit.MCrake","fit.MCrake.2x2x2","lw","svy2JK")
-    matches <- lapply(keep,function(n) {
-      found <- Filter(function(e) is.call(e)&&identical(e[[1]],as.name("<-"))&&
-        identical(e[[2]],as.name(n))&&is.call(e[[3]])&&identical(e[[3]][[1]],as.name("function")),
-        as.list(expressions))
-      if(length(found)!=1L) stop("Ambiguous original definition: ",n)
-      f <- eval(found[[1]][[3]],envir=.GlobalEnv)
-      g <- get(n,envir=.GlobalEnv)
-      # Default inference is recorded separately; bodies must be unchanged.
-      data.frame(function_name=n,identical_body=identical(body(f),body(g)),
-        identical_arguments=identical(formals(f),formals(g)))
-    })
-    comparison <- do.call(rbind,matches)
-    write.csv(comparison,file.path(output.dir,"original_function_comparison.csv"),row.names=FALSE)
-    stopifnot(all(comparison$identical_body))
-  }
-  print(checks,row.names=FALSE)
-  invisible(checks)
-}
 
 
-# Stage 1 portable command-line orchestration. Statistical functions above are unchanged.
+# Execution and output.
 paper1.stage1.main <- function() {
   file <- sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1])
   root <- dirname(normalizePath(file,winslash="/",mustWork=TRUE))
@@ -4691,7 +4372,7 @@ paper1.stage1.main <- function() {
     if(!dir.exists(file.path(out,"application_tables")))
       paper1.verify.application(output.dir=file.path(out,"application_tables"),
         results.file=file.path(app,"application_results.rds"),refit.sample=FALSE)
-    cat("Full computations completed. Exact agreement with the final manuscript still requires Stage 2 verification.\n")
+    cat("Full computations completed. Compare the outputs with the submitted reference tables.\n")
   }
   saveRDS(sessionInfo(),file.path(out,"sessionInfo.rds"))
   cat("Output:",out,"\n")

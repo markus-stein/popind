@@ -47,10 +47,13 @@ mmc1.pdf
 *.CSV
 !reference/paper1_current_20261119/application/LBW_public_summary.rds
 !reference/paper2_appendix_20261120/tables/paper2_public_summary.rds
-!DEPENDENCIES.csv
 !inputs/reference_4x2_10x2/tables/simulation_summary_betaN.csv
-!popind/inst/dictionaries/sources.csv
-!popind/inst/dictionaries/variables.csv
 !reference/paper1_current_20261119/application/all_lbw_importance_diagnostics.csv
 !reference/paper1_current_20261119/application/LBW_main_comparison_including_wMCEM.csv
-!verification/software_versions.csv
+
+# Approved original synthetic source panels for submitted Figures 1--4.
+!reference/paper1_current_20261119/simulation/figures/supp_boxplot_2x4_*.pdf
+!reference/paper1_current_20261119/simulation/figures/supp_boxplot_2x10_*.pdf
+!reference/paper1_current_20261119/simulation/figures/b1_*_betaX_historical_extension_full.pdf
+!reference/paper1_current_20261119/simulation/figures/b2_*_betaX_historical_extension_full.pdf
+!reference/software_versions.csv

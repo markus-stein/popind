@@ -317,9 +317,12 @@ directory. Local record-containing outputs are for lawful local use; they are
 not files to upload to this website.
 
 ```{r reconstruct-lbw, eval=FALSE}
-root <- normalizePath(Sys.getenv("PAPER1_RESEARCH_ROOT", "../.."), mustWork=TRUE)
+# Run in a clean R console with the repository root as working directory.
+root <- normalizePath(".", mustWork=TRUE)
 source(file.path(root, "paper1.R"))
 paper1.setup(root)
+o <- readRDS(file.path(root, "reference", "paper1_current_20261119",
+  "application", "LBW_public_summary.rds"))$samples$LBW$observed
 raw_zip <- paper1.acquire.sinasc(root)  # reuses an archive or downloads officially
 applications <- paper1.application.samples(raw_zip)
 stopifnot(identical(names(applications), "LBW"),
@@ -376,8 +379,8 @@ the manual catalogue route above; never disable certificate verification.
 The saved LBW sample seed is read directly below. Binomial/multinomial
 proposal seeds are 2026091801/2026091802, with 10,000 accepted tables.
 wMCEM generated no new tables. Expensive research calls are disabled here.
-Set `PAPER1_RESEARCH_ROOT` to this complete candidate directory, which contains
-`paper1.R` and its dependencies. The script alone is insufficient. See the
+Run from the complete repository root, containing `paper1.R` and its
+dependencies. No private research-directory environment variable is needed. See the
 [root instructions](../README.md) for full and fast execution.
 
 ```{r provenance}

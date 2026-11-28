@@ -75,19 +75,18 @@ cell targets. This does not add target-estimation uncertainty. Some scenarios
 have no finite intervals; the saved status and denominators distinguish these
 from zero coverage.
 
-The code below is the original full-study entry point. It is disabled in
-this tutorial. The output directory must be new.
+The command below is the public full-analysis entry point, run from the
+repository root. It includes simulations and LBW; it is disabled during rendering.
 
 ```{r full-study, eval=FALSE}
-root <- normalizePath(Sys.getenv("PAPER1_RESEARCH_ROOT"),mustWork=TRUE)
-source(file.path(root,"paper1.R"))
-paper1.run.full(root=root,output.dir="production_new",authorize=TRUE)
+# Terminal command from the repository root; computationally expensive:
+# Rscript --vanilla paper1.R
 ```
 
 ## Read and interpret the results
 
-Supply the transferred current summary as `simulation_summary_betaN.csv` in
-`input_dir` (the stable review's `inputs/reference_4x2_10x2/tables`). This is
+The distributed `simulation_summary_betaN.csv` is read from
+`input_dir` (`inputs/reference_4x2_10x2/tables`). This is
 the completed 4×2/10×2 record, not the earlier preliminary replay snapshot.
 The tables display the recorded finite-estimate and interval counts and compare the slopes with
 the coefficient fitted to the complete finite population, $\widehat{\beta}_N$.
@@ -136,9 +135,11 @@ finite-population reference is not, by itself, evidence of numerical error.
 The examples above call existing exported package functions. The copied
 research script contains the corrected research implementations, including
 MCEM and its Louis information. Package and research-function availability
-must not be conflated. The full research directory is required by
-`PAPER1_RESEARCH_ROOT`; downloading `paper1.R` alone does not supply its saved
-inputs. No production simulation is launched while rendering this page.
+must not be conflated. Download the complete repository and run commands from
+its root; `paper1.R` alone does not supply the bundled functions or fast-mode
+references. No production simulation is launched while rendering this page.
+The [submitted figure panels](../reference/paper1_current_20261119/simulation/figures/README.md)
+are retained separately from the additional combined X/Z presentation assets.
 
 
 Original tutorial prose: [CC BY 4.0](../LICENSE-DOCUMENTATION.md).

@@ -480,25 +480,25 @@ sandwich, conditional on the estimated cell targets. This does not add
 target-estimation uncertainty. Some scenarios have no finite intervals;
 the saved status and denominators distinguish these from zero
 coverage.</p>
-<p>The code below is the original full-study entry point. It is disabled
-in this tutorial. The output directory must be new.</p>
-<pre class="r"><code>root &lt;- normalizePath(Sys.getenv(&quot;PAPER1_RESEARCH_ROOT&quot;),mustWork=TRUE)
-source(file.path(root,&quot;paper1.R&quot;))
-paper1.run.full(root=root,output.dir=&quot;production_new&quot;,authorize=TRUE)</code></pre>
+<p>The command below is the public full-analysis entry point, run from
+the repository root. It includes simulations and LBW; it is disabled
+during rendering.</p>
+<pre class="r"><code># Terminal command from the repository root; computationally expensive:
+# Rscript --vanilla paper1.R</code></pre>
 </div>
 <div id="read-and-interpret-the-results" class="section level2">
 <h2>Read and interpret the results</h2>
-<p>Supply the transferred current summary as
-<code>simulation_summary_betaN.csv</code> in <code>input_dir</code> (the
-stable review’s <code>inputs/reference_4x2_10x2/tables</code>). This is
-the completed 4×2/10×2 record, not the earlier preliminary replay
-snapshot. The tables display the recorded finite-estimate and interval
-counts and compare the slopes with the coefficient fitted to the
-complete finite population, <span class="math inline">\(\widehat{\beta}_N\)</span>. Bias and RMSE use
-finite estimates. MCEM coverage uses available Wald intervals. Failures
-and unavailable intervals are not treated as zero effects or zero
-coverage. This summary does not record all attempted-candidate counts or
-separate failure classifications; those remain in the research
+<p>The distributed <code>simulation_summary_betaN.csv</code> is read
+from <code>input_dir</code>
+(<code>inputs/reference_4x2_10x2/tables</code>). This is the completed
+4×2/10×2 record, not the earlier preliminary replay snapshot. The tables
+display the recorded finite-estimate and interval counts and compare the
+slopes with the coefficient fitted to the complete finite population,
+<span class="math inline">\(\widehat{\beta}_N\)</span>. Bias and RMSE
+use finite estimates. MCEM coverage uses available Wald intervals.
+Failures and unavailable intervals are not treated as zero effects or
+zero coverage. This summary does not record all attempted-candidate
+counts or separate failure classifications; those remain in the research
 records.</p>
 <pre class="r"><code>path &lt;- file.path(path.expand(params$input_dir),&quot;simulation_summary_betaN.csv&quot;)
 if (file.exists(path)) {
@@ -1800,10 +1800,12 @@ itself, evidence of numerical error.</p>
 <p>The examples above call existing exported package functions. The
 copied research script contains the corrected research implementations,
 including MCEM and its Louis information. Package and research-function
-availability must not be conflated. The full research directory is
-required by <code>PAPER1_RESEARCH_ROOT</code>; downloading
-<code>paper1.R</code> alone does not supply its saved inputs. No
-production simulation is launched while rendering this page.</p>
+availability must not be conflated. Download the complete repository and
+run commands from its root; <code>paper1.R</code> alone does not supply
+the bundled functions or fast-mode references. No production simulation
+is launched while rendering this page. The <a href="../reference/paper1_current_20261119/simulation/figures/README.md">submitted
+figure panels</a> are retained separately from the additional combined
+X/Z presentation assets.</p>
 <p>Original tutorial prose: <a href="../LICENSE-DOCUMENTATION.md">CC BY
 4.0</a>. Author-owned R code: <a href="../LICENSE">GPL-3.0-or-later</a>.
 Third-party source data and embedded software retain their <a href="../LICENSING_AND_ATTRIBUTION.md">original terms and
