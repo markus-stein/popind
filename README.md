@@ -12,18 +12,24 @@
 
 The articles are unpublished manuscripts; no journal, DOI or publication date is asserted here. The definitive methodological and numerical reference is the thesis submitted on 24 November 2026.
 
-### Estimated Likelihood and Survey Calibration for Combining Case-Control and Ecological Data
+### Simulations & LBW
 
-- [Simulation tutorial](simulation-LBW/simulations.html) · [R Markdown source](simulation-LBW/simulations.Rmd).
-- [Low birth weight tutorial](simulation-LBW/low-birth-weight.html) · [R Markdown source](simulation-LBW/low-birth-weight.Rmd).
-- Authoritative analysis entry point: [paper1.R](paper1.R); [section guide and submitted reference tables](simulation-LBW/README.md).
+*Estimated Likelihood and Survey Calibration for Combining Case-Control and Ecological Data*
 
-### Combining Case-Control and Population Data: An Application to Zika-Associated Microcephaly in Brazil
+- [Browse the research materials](https://github.com/markus-stein/popind/tree/main/simulation-LBW): simulations, low birth weight and reproduction instructions.
+- [Simulation tutorial](https://markus-stein.github.io/popind/simulation-LBW/simulations.html) · [R Markdown source](simulation-LBW/simulations.Rmd).
+- [Low birth weight tutorial](https://markus-stein.github.io/popind/simulation-LBW/low-birth-weight.html) · [R Markdown source](simulation-LBW/low-birth-weight.Rmd).
+- [paper1.R](paper1.R) implements the methods, simulation studies and LBW application, using the preserved [original research functions](R/functions_01.R). See the [section guide and submitted reference tables](simulation-LBW/README.md).
 
-- [Zika and microcephaly tutorial](microcephaly-ZIKV/zika.html) · [R Markdown source](microcephaly-ZIKV/zika.Rmd).
-- Authoritative analysis entry point: [paper2.R](paper2.R); [section guide and reference results](microcephaly-ZIKV/README.md).
+### Microcephaly & ZIKV
 
-The repository includes rendered HTML and executable Rmd sources. After downloading, open [index.html](index.html) in a browser to read the tutorials locally. Public GitHub Pages deployment has not been verified.
+*Combining Case-Control and Population Data: An Application to Zika-Associated Microcephaly in Brazil*
+
+- Start with the [Zika and microcephaly tutorial](https://markus-stein.github.io/popind/microcephaly-ZIKV/zika.html) · [R Markdown source](microcephaly-ZIKV/zika.Rmd).
+- The tutorial follows original-data acquisition, preparation, statistical analysis and interpretation under all six population-information configurations. It reuses the existing functions and presents the reproduced results without rerunning expensive fits during rendering.
+- [Browse the supporting materials](https://github.com/markus-stein/popind/tree/main/microcephaly-ZIKV). [paper2.R](paper2.R) remains the authoritative full-analysis entry point; see the [section guide and reference results](microcephaly-ZIKV/README.md).
+
+The tutorial links above use the repository's GitHub Pages paths; public deployment has not been checked here. The same rendered HTML and Rmd sources are included in the repository. After downloading, open [index.html](index.html) in a browser to read the tutorials locally.
 
 <a id="start-here"></a>
 
@@ -36,7 +42,7 @@ git clone https://github.com/markus-stein/popind.git
 cd popind
 ```
 
-Access to the currently private repository requires permission. Open `popind.Rproj` in RStudio; it uses UTF-8 and does not restore or save the workspace automatically. Keep the directory structure intact: the scripts alone are insufficient.
+Access requires permission while the repository is private. Open `popind.Rproj` in RStudio; it uses UTF-8 and does not restore or save the workspace automatically. Keep the directory structure intact: the scripts alone are insufficient.
 
 In R, install compatible versions of the required packages before running:
 
@@ -84,7 +90,9 @@ Rscript --vanilla render_site.R
 
 <a id="verification-limits-and-data-protection"></a>
 
-**Computational limits:** source-data reconstruction, small estimator examples and saved-result reproduction have been tested. Full production simulation and application reproduction remains unverified. The final 2×2×2 replication-level objects have not been recovered, so fast mode preserves their submitted tables and figures. Paper 2 Table B1's restricted-support counting source remains unresolved; its counts must not be regenerated from `table_counts`. The submitted LBW wMCEM interval endpoint is −0.6728; the unchanged computational value is −0.672850117057263. These differences are retained, not forced into agreement.
+**Verified applications:** the 27–28 November 2026 runs reconstructed the original data and executed the production Paper 2 and LBW workflows in R 4.3.1 using the recorded analysis-package versions. All 78 Paper 2 appendix-table ORs and confidence intervals matched the submitted-reference summaries exactly. The nine successful LBW methods reproduced their saved coefficients and SEs exactly; MCrake reproduced the documented infeasibility. This agreement reproduces the reported calculations; it does not establish Monte Carlo accuracy. Rendering still uses the distributed reference objects, not these local generated files.
+
+**Remaining limits:** the full simulation study has not been rerun. The final 2×2×2 replication-level objects have not been recovered, so fast mode preserves their submitted tables and figures. Paper 2 Table B1's restricted-support counting source remains unresolved; its counts must not be regenerated from `table_counts`. The submitted LBW wMCEM interval endpoint is −0.6728; the unchanged computational value is −0.672850117057263. These differences are retained, not forced into agreement. See the [simulation](simulation-LBW/simulations.Rmd), [LBW](simulation-LBW/low-birth-weight.Rmd) and [Zika](microcephaly-ZIKV/zika.Rmd) tutorials for method-specific numerical limitations.
 
 `R/` contains the original research functions. `paper1.R` and `paper2.R` are the analysis entry points. `R_codex/` contains only the shared execution helpers, required Paper 2 support/extension code and table builder. The bundled `popind/` development package supplies the functions used by the tutorials and Paper 2; no package installation is required.
 

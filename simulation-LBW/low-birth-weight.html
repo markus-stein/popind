@@ -359,8 +359,8 @@ display: none;
 <a href="low-birth-weight.html">Low birth weight tutorial</a>
 <a href="low-birth-weight.Rmd">R Markdown source (.Rmd)</a>
 <a href="../paper1.R">R analysis script (.R)</a>
-<a href="../README.md#start-here">Data acquisition and reproducibility</a>
-<a href="../README.md#verification-limits-and-data-protection">Computational verification limitations</a>
+<a href="https://github.com/markus-stein/popind/blob/main/README.md#start-here">Data acquisition and reproducibility</a>
+<a href="https://github.com/markus-stein/popind/blob/main/README.md#verification-limits-and-data-protection">Computational verification limitations</a>
 </div>
 
 <div id="header">
@@ -402,7 +402,8 @@ verification versus full reproduction</a></li>
 </ul>
 </div>
 
-<p><a href="../index.html">Project home</a> · <a href="simulations.html">Simulation tutorial</a> · <a href="../DATA_SOURCES.md">Data acquisition instructions</a></p>
+<p><a href="../index.html">Project home</a> · <a href="simulations.html">Simulation tutorial</a> · <a href="https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md">Data
+acquisition instructions</a></p>
 <div id="combining-a-casecontrol-sample-with-population-information" class="section level1">
 <h1>Combining a case–control sample with population information</h1>
 <p>This application uses singleton live births in Rio Grande do Sul,
@@ -1329,8 +1330,8 @@ for the tutorials. Rendering installs no software and downloads no
 national data. The disabled full-reconstruction recipe downloads the ZIP
 if needed. Installing popind is not required by paper1.R; package
 interfaces shown elsewhere on this page use the existing source-loaded
-package for teaching. The root <a href="../README.md">README</a> records
-versions and rendering commands.</p>
+package for teaching. The root <a href="https://github.com/markus-stein/popind/blob/main/README.md">README</a>
+records versions and rendering commands.</p>
 </div>
 <div id="population-restrictions-coding-and-fixed-samples" class="section level3">
 <h3>Population restrictions, coding and fixed samples</h3>
@@ -1457,15 +1458,18 @@ checkpoint.</p>
 <h3>Saved-result verification versus full reproduction</h3>
 <p>The public summary and matching CSV references reproduce the
 displayed coefficients, SEs and diagnostic tables without any national
-import. The checks above and below compare existing inputs/values; they
-do not validate a fresh full application run. Raw reconstruction and the
-original sample were checked on 25 November; expensive estimator fits
-have not been rerun end to end for this release. Agreement of a new draw
-depends on the exact release, RNG conventions and coding; a mismatch
-must be reported, not fixed by drawing another sample. The historical
-recovered-binomial bank is excluded because its bundle embeds individual
-rows. A fresh run must not be described as an exact replay of that
-unavailable bank without checking its generated tables.</p>
+import. Rendering checks the saved inputs and results; it does not run
+the full application. Separately, the fresh production application
+completed on 28 November 2026 in R 4.3.1. Reconstruction recovered the
+original population and 250/250 sample; all nine successful methods
+reproduced the saved coefficients and SEs exactly. MCrake reproduced the
+documented calibration infeasibility. The full simulation study was not
+rerun. Agreement depends on the exact release, RNG conventions and
+coding; a mismatch must be reported, not fixed by drawing another
+sample. The historical recovered-binomial bank remains excluded because
+its bundle embeds individual rows. Agreement of fitted values alone does
+not establish byte-for-byte identity of that bank or Monte Carlo
+accuracy.</p>
 <p><code>Rscript paper1.R</code> now defaults to full reproduction,
 including the expensive simulation study and raw-data LBW
 reconstruction. It does not require historical samples, fits or proposal
@@ -1485,8 +1489,8 @@ Binomial/multinomial proposal seeds are 2026091801/2026091802, with
 10,000 accepted tables. wMCEM generated no new tables. Expensive
 research calls are disabled here. Run from the complete repository root,
 containing <code>paper1.R</code> and its dependencies. No private
-research-directory environment variable is needed. See the <a href="../README.md">root instructions</a> for full and fast
-execution.</p>
+research-directory environment variable is needed. See the <a href="https://github.com/markus-stein/popind/blob/main/README.md">root
+instructions</a> for full and fast execution.</p>
 <pre class="r"><code>a$seed</code></pre>
 <pre><code>## [1] 20260916</code></pre>
 <pre class="r"><code>a$RNG</code></pre>
@@ -1519,12 +1523,12 @@ a much larger table. Rendering requires only the distributed grouped LBW
 summary, matching CSV references and existing packages; it never imports
 national data or installs software. The frozen individual-record input
 and mixed fitted bundles remain excluded. National SINASC archives
-remain external inputs; see <a href="../DATA_SOURCES.md">DATA_SOURCES.md</a> for their sources and
-redistribution questions.</p>
-<p>Original tutorial prose: <a href="../LICENSE-DOCUMENTATION.md">CC BY
-4.0</a>. Author-owned R code: <a href="../LICENSE">GPL-3.0-or-later</a>.
-Third-party source data and embedded software retain their <a href="../LICENSING_AND_ATTRIBUTION.md">original terms and
-attribution</a>.</p>
+remain external inputs; see <a href="https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md">DATA_SOURCES.md</a>
+for their sources and redistribution questions.</p>
+<p>Original tutorial prose: <a href="https://github.com/markus-stein/popind/blob/main/LICENSE-DOCUMENTATION.md">CC
+BY 4.0</a>. Author-owned R code: <a href="../LICENSE">GPL-3.0-or-later</a>. Third-party source data and
+embedded software retain their <a href="https://github.com/markus-stein/popind/blob/main/LICENSING_AND_ATTRIBUTION.md">original
+terms and attribution</a>.</p>
 </div>
 </div>
 </div>
@@ -1535,10 +1539,10 @@ attribution</a>.</p>
 <p class="footer-licences">Original R code, executable examples and CSS: <a rel="license" href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-or-later</a>.<br>
 Original documentation and favicon: <a rel="license" href="https://creativecommons.org/licenses/by/4.0/"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAAAfCAMAAABUFvrSAAAAAXNSR0IB2cksfwAAAARnQU1BAACxjnz7UZMAAAAgY0hSTQAAeiUAAICDAAD5/wAAgOkAAHUwAADqYAAAOpgAABdvkl/FRgAAAW5QTFRFAAAAAAAA////////////7+/v39/f1tXV09bS0tXS0tXR0dTR0dTQ0NTQ0NPPz9PPztLOztHNzdHNzdHMz8/PzdDMzNDMzNDLzM/Ly8/Ly8/Ky87Kys3Jyc3Jyc3IyMzIyMzHx8vHxsrGxsrFxcnFxcnExMnExMjDw8jDxMfDw8fCwsfCwcXAwMXAwMW/wMS/v8S+v8O+vsO+vsK9vcK9vcK8v7+/vMG8vMG7vMC8u8C7u8C6ur+6ur+5ub65ub64uL23t7y2tru1tbq0tLqztLmzs7iysrixsrexsbewsbawsLavsLWvr7Wur7SusLOvrrStrrOtr7KvrbOsrLKrr6+vq7Gqn6OenqCdn5+flpmWk5iTkZSRkZORj4+PiYyJhIaEhIWEgoWCgICAfX98fH98eXx5cHJvcHBwYGBgXV5dUFFQUFBQQ0RDQEBAPj8+NTY1MjMxMDAwKSkpKCkoICAgGxsbEBAQDg4ODQ4N2y3MbAAAAAR0Uk5T/wAKDnDBpeYAAALVSURBVHjatZX9V9JgFMdvNQh1Tme2zU1othSl5WsQZoqIrxmmqaUpqS2JKczibfLfd5+hHCYybB6/B859ftg+5+57Xx54Ag+iR/hPxGPRSXVYkf2SwHGC2C8rQXUiOhdPLK992tze3vn6/wKLOxseCykBkWXoNp+vrYNh+wJKaDQ8S8jJze0dl2TkvgkOSCx9kqsAqpI7prtFeUh9i+SV9eRWY8rpAqAKaWdwDLkyz6TKUFP5kOECg2p4Lr60ut6Q8kERwMhkDIDigRM4OhaUOfocT6auRSKabuLxfORZYGg0GltAM26k/O0Ssl4K5c3C5YEDeDI0wBOuqXmoqvYRXRzh5NDEzHwCU7aDi6DjMwDkQSg6gFVFYpCb91I1efKYMyMqahhT/rhh8yIN2adVMCoL6ebg4RdsCrmYrp182B0Ijs/EF1eTW/XgAtRl4IVCc7Ai0mUweymbPCaU6T5FfRdLrNi9AINC6QA6iQY0B8s9JwCanUvsg2NWDk3Nohd2cIZCAYrEjAPY35UDE42IZA1Dq4Yf+IoJOaafeLG0tuEOLNEV0BEIRMauFXTysZUOcXD0/fziWtKdFUI7AKaYh5I3UtrPY3vslvYtL9oERY1iwyG4oXgALYvH+wAiFGX5XAvWF/i4l41gbDfKod3cgu0DksEBuYsVnt6ShlaQ0GCF00g7F++qaleBZFOhpcbiEXIRIK9n8q2WkL/rHEyq1m67hhWoErabPzj+odpubtam3JNCL24fkNdTcwvLZPLcLPpX1kh7HUbaJRiX0N5tSyjFBoYncPDIEnIFhlOJOUNy3RryWmtT+gn31G+hs37RezQT4A/Nn8K99YvrPLtxNdHPv0MzVeeDHFqTBWav/jJNMXxzLlBXP+oubkgsnbq+/g9pVnLy4Xptwl3094vY00W3+3ztNMP2fb4AB9mMaK2Lo2lJ4HlBmj4iWLcZP7wePwz20T8rQcP0CuFIbQAAAABJRU5ErkJggg==" alt="Creative Commons Attribution 4.0 International" width="88" height="31">CC BY 4.0</a>.</p>
 <nav class="footer-links" aria-label="Project resources">
-<a href="../CITATION.cff">Citation information</a>
+<a href="https://github.com/markus-stein/popind/blob/main/CITATION.cff">Citation information</a>
 <a href="mailto:markus.stein@ufrgs.br">Contact</a>
 <a href="https://github.com/markus-stein/popind">GitHub</a>
-<a href="../LICENSING_AND_ATTRIBUTION.md">Licensing and attribution</a>
+<a href="https://github.com/markus-stein/popind/blob/main/LICENSING_AND_ATTRIBUTION.md">Licensing and attribution</a>
 </nav>
 </footer>
 

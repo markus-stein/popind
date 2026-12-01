@@ -8,27 +8,31 @@ params:
   provenance_dir: "../reference/paper2_appendix_20261120/tables"
 ---
 
-[Project home](../index.html) · [R analysis script (.R)](../paper2.R) · [Data acquisition and reproducibility](../README.md#start-here)
+[Project home](../index.html) · [R analysis script (.R)](../paper2.R) · [Data acquisition and reproducibility](https://github.com/markus-stein/popind/blob/main/README.md#start-here)
 
-# Supporting Information {#supporting-information}
+# Reproducing the Pernambuco Zika application {#supporting-information}
 
-**R functions tutorial: Pernambuco Zika application.** This companion explains
-the required data structures, short executable calls and saved-result workflow
-for the comparisons completed on 20 November 2026. It covers joint, separate
-and maternal-age-only population information, each with $N_{1++}=89$ followed
-by $N_{1++}=31$. Tables are generated from fitted objects, not transcribed.
-The source is available as [zika.Rmd](zika.Rmd), with
-[rendering and input instructions](../README.md).
+This R Markdown tutorial follows the application from acquisition of the
+original data through sample preparation, construction of population margins,
+statistical analysis and interpretation. It reuses the existing research
+functions and explains their inputs and returned objects. The comparisons cover
+joint, separate and maternal-age-only population information, each with
+$N_{1++}=89$ followed by $N_{1++}=31$.
 
-This tutorial accompanies the research article and provides a record-free saved
-summary for rebuilding the reported tables. The repository contains the R Markdown
-source and supporting analysis code. Public website deployment has not been verified.
-Original PDFs and individual-level transcriptions are not public inputs. See the
-[root instructions](../README.md), [downloads](../README.md) and
-[data-source notes](../DATA_SOURCES.md). No full production run is required
-to read this tutorial.
+Read the tutorial online or open its HTML file locally. To execute the full
+application, download the complete repository and use [paper2.R](../paper2.R)
+from its root. The [R Markdown source](zika.Rmd) is also runnable through the
+existing renderer. See the [execution instructions](https://github.com/markus-stein/popind/blob/main/README.md) and
+[original-data acquisition guide](https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md) for dependencies and
+both automatic and manual download procedures.
 
-
+The displayed tables are generated from the existing validated numerical
+objects, not transcribed. Rendering runs the short deterministic example and
+loads the expensive fits from the distributed summary. It does not repeat the
+full application. The 27 November 2026 production run reproduced all 78
+submitted-reference table ORs and confidence intervals exactly, with the
+recorded numerical limitations retained. Raw archives, the supplementary PDF
+and individual-level transcriptions are obtained separately from their sources.
 
 ```{r setup, include=FALSE}
 input_dir <- path.expand(params$input_dir)
@@ -128,7 +132,7 @@ The 78-row provenance mapping selects the current comparison without
 modifying any saved estimates. The short package
 fit below is executable. The full scenario comparisons are loaded from the
 bundle, so rendering does not import SINASC or launch research fits.
-# Paper 2: congenital Zika infection and microcephaly
+# The Pernambuco application
 
 ## Reconstructing the original data
 
@@ -180,7 +184,8 @@ age totals (4,771; 3,691; 1,130) and 89 Q02 records. The 31/89 population
 case totals remain assumptions, and the four ZIKV-positive totals remain
 hypothetical sensitivity settings. No assumed ZIKV total is used for age only.
 Raw inputs, extracted records and generated outputs stay local and Git-ignored.
-Full expensive execution remains unverified; an HTTPS failure must be handled
+Fresh production execution was verified on 27 November 2026 using the recorded
+R 4.3.1 environment and original archives. An HTTPS failure must be handled
 using the same manually obtained originals, not by changing inputs.
 
 ## Study population and population information
@@ -413,7 +418,7 @@ Survey calibration may fail for different reasons, such as infeasible constraint
 
 ## Reproducibility and validation
 
-Research validation includes small-table enumeration, comparisons of exact and IS calculations, checks of proposal weights and compatibility constraints, and the short deterministic fit in Section 4. These checks support the implementations under the tested conditions; they do not establish accuracy for every Monte Carlo run or inferential validity for every result.
+Research validation includes small-table enumeration, comparisons of exact and IS calculations, checks of proposal weights and compatibility constraints, and the short deterministic fit under [complete joint margins](#complete-joint-margins). These checks support the implementations under the tested conditions; they do not establish accuracy for every Monte Carlo run or inferential validity for every result.
 
 Empty population cells use the convention $0\log(0)=0$. The research adapter omits empty profiles when passing tables to `lt()`, but not every fitter accepts zero profile totals. Absolute log-likelihoods from normalised importance-weighted averages and unnormalised sums should not be compared without accounting for parameter-independent scaling.
 
@@ -436,7 +441,7 @@ individual observations, record-level SINASC vectors, fitted model frames or
 importance banks. `input_dir` and `extension_dir` remain accepted parameters for
 the existing renderer interface but are not required to load those archives.
 Source attribution, annex-specific rights and original-source reconstruction are
-documented in [DATA_SOURCES.md](../DATA_SOURCES.md).
+documented in [DATA_SOURCES.md](https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md).
 
 ## Available functions and computational requirements
 
@@ -593,11 +598,14 @@ for(N1 in c(89,31)) {
 }
 ```
 
-These comparisons use the verified results selected on 20 November 2026.
-They preserve the saved estimates, inference status and computational diagnostics;
-rendering this tutorial does not repeat or establish full computational reproduction.
+These comparisons use the validated results selected on 20 November 2026.
+The fresh production run on 27 November reproduced the saved coefficients,
+ZIKV standard errors and log-likelihoods, including the corrected wMCEM and
+separate-margin Wakeb results. This numerical agreement does not establish
+Monte Carlo accuracy. Rendering preserves those results and diagnostics without
+repeating the production calculations.
 
 
-Original tutorial prose: [CC BY 4.0](../LICENSE-DOCUMENTATION.md).
+Original tutorial prose: [CC BY 4.0](https://github.com/markus-stein/popind/blob/main/LICENSE-DOCUMENTATION.md).
 Author-owned R code: [GPL-3.0-or-later](../LICENSE). Third-party source data
-and embedded software retain their [original terms and attribution](../LICENSING_AND_ATTRIBUTION.md).
+and embedded software retain their [original terms and attribution](https://github.com/markus-stein/popind/blob/main/LICENSING_AND_ATTRIBUTION.md).

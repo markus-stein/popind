@@ -6,7 +6,14 @@ params:
   input_dir: "../inputs/reference_4x2_10x2/tables"
 ---
 
-[Project home](../index.html) · [Low birth weight tutorial](low-birth-weight.html) · [Data acquisition instructions](../DATA_SOURCES.md)
+[Project home](../index.html) · [Low birth weight tutorial](low-birth-weight.html) · [Data acquisition instructions](https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md)
+
+This tutorial introduces the methods and then follows the existing simulation
+study, using [paper1.R](../paper1.R) and the preserved
+[original research functions](../R/functions_01.R). The
+[low birth weight tutorial](low-birth-weight.html) applies the same framework to
+Brazilian birth data. Full production simulations are expensive and are not
+started when either tutorial is rendered.
 
 ## A small example of the likelihood calculation
 
@@ -138,10 +145,10 @@ MCEM and its Louis information. Package and research-function availability
 must not be conflated. Download the complete repository and run commands from
 its root; `paper1.R` alone does not supply the bundled functions or fast-mode
 references. No production simulation is launched while rendering this page.
-The [submitted figure panels](../reference/paper1_current_20261119/simulation/figures/README.md)
+The [submitted figure panels](https://github.com/markus-stein/popind/blob/main/reference/paper1_current_20261119/simulation/figures/README.md)
 are retained separately from the additional combined X/Z presentation assets.
 
 
-Original tutorial prose: [CC BY 4.0](../LICENSE-DOCUMENTATION.md).
+Original tutorial prose: [CC BY 4.0](https://github.com/markus-stein/popind/blob/main/LICENSE-DOCUMENTATION.md).
 Author-owned R code: [GPL-3.0-or-later](../LICENSE). Third-party source data
-and embedded software retain their [original terms and attribution](../LICENSING_AND_ATTRIBUTION.md).
+and embedded software retain their [original terms and attribution](https://github.com/markus-stein/popind/blob/main/LICENSING_AND_ATTRIBUTION.md).

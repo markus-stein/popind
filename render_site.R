@@ -57,8 +57,8 @@ for(i in selected){
                  '<a href="zika.html">Zika and microcephaly tutorial</a>',
     sprintf('<a href="%s">R Markdown source (.Rmd)</a>',basename(source)),
     sprintf('<a href="../%s">R analysis script (.R)</a>',if(paper1) "paper1.R" else "paper2.R"),
-    '<a href="../README.md#start-here">Data acquisition and reproducibility</a>',
-    '<a href="../README.md#verification-limits-and-data-protection">Computational verification limitations</a>',
+    '<a href="https://github.com/markus-stein/popind/blob/main/README.md#start-here">Data acquisition and reproducibility</a>',
+    '<a href="https://github.com/markus-stein/popind/blob/main/README.md#verification-limits-and-data-protection">Computational verification limitations</a>',
     '</div>'),nav)
   format <- rmarkdown::html_document(toc=TRUE,code_folding="none",
     css=file.path(root,"site.css"),includes=rmarkdown::includes(before_body=nav,after_body=foot,in_header=head))
