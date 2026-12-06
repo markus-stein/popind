@@ -47,7 +47,7 @@ paper2_acquire_input <- function(root,kind=c("sinasc","annex"),file=NULL,downloa
   partial <- paste0(target,".part")
   if(file.exists(partial)) stop("Incomplete download requires inspection: ",partial,guidance)
   old <- options(timeout=max(3600,getOption("timeout",60)));on.exit(options(old),add=TRUE)
-  status <- tryCatch(utils::download.file(url,partial,mode="wb",method="libcurl"),error=function(e) {
+  status <- tryCatch(stage1_download(url,partial),error=function(e) {
     if(file.exists(partial) && file.info(partial)$size==0) unlink(partial)
     stop("Original-source download failed: ",conditionMessage(e),guidance)
   })
@@ -125,23 +125,23 @@ paper2_read_annex <- function(file) {
 
 .stage1_file <- sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1])
 .stage1_root <- dirname(normalizePath(.stage1_file,winslash="/",mustWork=TRUE))
-source(file.path(.stage1_root,"R_codex","reproducibility_io.R"),local=.GlobalEnv)
+source(file.path(.stage1_root,"R","reproducibility_io.R"),local=.GlobalEnv)
 .stage1_opts <- stage1_options(commandArgs(TRUE))
 if(isTRUE(.stage1_opts$help)) {
-  cat("Paper 2: Rscript --vanilla paper2.R [--mode=full|fast|check] [--output=NEW_DIR] [--sinasc2016=ZIP] [--annex=PDF] [--resume]\n",
+  cat("Paper 2: Rscript --vanilla application_paper.R [--mode=full|fast|check] [--output=NEW_DIR] [--sinasc2016=ZIP] [--annex=PDF] [--resume]\n",
       "Default full: acquire original data, execute existing analyses/corrected methods and build appendix tables. Computationally expensive.\n",
       "fast: November 20 saved-result verification; check: software/source dependencies only.\n")
   quit(save="no",status=0L)
 }
 if(is.null(.stage1_opts$mode)) .stage1_opts$mode <- "full"
 if(!.stage1_opts$mode %in% c("fast","full","check")) stop("Unknown mode")
-stage1_packages(c("MASS","matrixStats","survey","pkgload"))
+stage1_packages(c("MASS","matrixStats","survey","pkgload","curl"))
 if(.stage1_opts$mode!="fast") stage1_packages("pdftools")
-stage1_files(c(file.path(.stage1_root,"popind","DESCRIPTION"),
-  file.path(.stage1_root,"paper1.R"),
+stage1_files(c(file.path(.stage1_root,"R","popind","DESCRIPTION"),
+  file.path(.stage1_root,"methods_paper.R"),
   file.path(.stage1_root,"R","functions_01.R"),
-  file.path(.stage1_root,"R_codex","paper2_methods","run_existing_methods.R"),
-  file.path(.stage1_root,"R_codex","paper2_tables","build_tables.R")))
+  file.path(.stage1_root,"R","run_existing_methods.R"),
+  file.path(.stage1_root,"R","build_tables.R")))
 if(.stage1_opts$mode=="check") {
   cat("Paper 2 dependency/path preflight passed. No analysis executed.\n")
   quit(save="no",status=0L)
@@ -223,7 +223,7 @@ paper2_case_control_glm <- function(data) {
 
 # FINAL PAPER 2 ANALYSIS
 # Versioned repository root is inferred from this entry-point file.
-# Run from a fresh session (any working directory): Rscript --vanilla paper2.R
+# Run from a fresh session (any working directory): Rscript --vanilla application_paper.R
 # Expected runtime on the configured R 4.3.1 environment: about 70-90 minutes.
 # Original inputs are acquired/reused; no package installation is performed.
 # Inputs: original SINASC_2016_csv.zip and supplementary PDF, local popind source, and the unchanged
@@ -241,7 +241,7 @@ paper2_case_control_glm <- function(data) {
 # Optional checkpoint commands --true-extension / --true-extension-resume remain
 # available for reproducing/resuming the already completed scenario block.
 # Resume a particular saved run without importing SINASC or repeating saved fits:
-# Rscript --vanilla paper2.R --true-extension-resume --resume-dir="path/to/existing/run"
+# Rscript --vanilla application_paper.R --true-extension-resume --resume-dir="path/to/existing/run"
 # Resume verifies the checkpoint's reference bundle, data, profile order and settings.
 # Isolated computational extension: do not rerun the completed comparison.
 if(any(c("--true-extension","--true-extension-resume") %in% commandArgs(trailingOnly=TRUE))) {
@@ -282,7 +282,7 @@ if(length(paper2_file_arg)) {
     if(is.null(frame$ofile)) "" else frame$ofile,character(1))
   paper2_source_files <- paper2_source_files[nzchar(paper2_source_files)]
   if(!length(paper2_source_files))
-    stop("Run with Rscript or source paper2.R by an explicit path.")
+    stop("Run with Rscript or source application_paper.R by an explicit path.")
   paper2_script_path <- tail(paper2_source_files,1L)
 }
 paper2_script_path <- normalizePath(paper2_script_path,winslash="/",mustWork=TRUE)
@@ -315,9 +315,9 @@ if(paper2_joint89_only)
   cat("Scoped run: fixed joint N_ZA margins, N1=89 only; other Paper 2 analyses are skipped.\n")
 if(paper2_joint31_only)
   cat("Scoped run: fixed joint N_ZA margins, N1=n1=31 only; other Paper 2 analyses are skipped.\n")
-paper2_package_dir_candidate <- file.path(paper2_dir,"popind")
+paper2_package_dir_candidate <- file.path(paper2_dir,"R","popind")
 if(!file.exists(file.path(paper2_package_dir_candidate,"DESCRIPTION")))
-  stop("The local popind package source was not found beside paper2.R: ",
+  stop("The local popind package source was not found under R/popind: ",
        paper2_package_dir_candidate,call.=FALSE)
 paper2_package_dir <- normalizePath(paper2_package_dir_candidate,
                                     winslash="/",mustWork=TRUE)
@@ -2278,7 +2278,7 @@ print(survey_results,digits=10,row.names=FALSE)
 }
 
 # Local run command (from any working directory):
-# Public entry point: Rscript --vanilla paper2.R --mode=full --sinasc2016=<existing-ZIP>
+# Public entry point: Rscript --vanilla application_paper.R --mode=full --sinasc2016=<existing-ZIP>
 
 # 5. Checkpoint the completed joint methods and N1=31 true likelihoods.
 if(paper2_complete) {
@@ -2302,11 +2302,11 @@ if(paper2_complete) {
 
 # 6. Scenario calculations, validation and final output tables.
 # Final scenario implementation: true likelihood and eMLEb for all information settings.
-# Rscript paper2.R --true-extension validates bounded examples and then runs
+# Rscript application_paper.R --true-extension validates bounded examples and then runs
 # the extension only, loading the completed data/results without a SINASC import.
 paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
   root <- dirname(normalizePath(file,winslash="/",mustWork=TRUE))
-  pkgload::load_all(file.path(root,"popind"),quiet=TRUE)
+  pkgload::load_all(file.path(root,"R","popind"),quiet=TRUE)
   out <- file.path(root,"results",paste0("paper2_true_extension_",format(Sys.time(),"%Y%m%d_%H%M%S")))
   resume <- "--true-extension-resume" %in% commandArgs(trailingOnly=TRUE)
   if(resume) {

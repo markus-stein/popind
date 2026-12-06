@@ -9,11 +9,13 @@ params:
 [Project home](../index.html) · [Low birth weight tutorial](low-birth-weight.html) · [Data acquisition instructions](https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md)
 
 This tutorial introduces the methods and then follows the existing simulation
-study, using [paper1.R](../paper1.R) and the preserved
+study, using [methods_paper.R](../methods_paper.R) and the preserved
 [original research functions](../R/functions_01.R). The
 [low birth weight tutorial](low-birth-weight.html) applies the same framework to
 Brazilian birth data. Full production simulations are expensive and are not
 started when either tutorial is rendered.
+
+The production count remains 1,000. For a reduced run, set `options(paper1.nsim=2)` before `source("simulation-LBW/simulations.R")`. The first checkpoint uses at most the requested count; seeds, sampling settings and acceptance rules are unchanged.
 
 ## A small example of the likelihood calculation
 
@@ -58,7 +60,7 @@ log-likelihood levels can differ by a normalising constant.
 
 ## How the study is run
 
-The unchanged research script [paper1.R](../paper1.R) defines the production
+The unchanged research script [methods_paper.R](../methods_paper.R) defines the production
 design. It draws repeated samples within outcome strata of fixed finite
 populations. Its 32 settings cover uniform and non-uniform covariate
 margins for the four- and ten-profile designs and binary covariate pairs
@@ -87,7 +89,7 @@ repository root. It includes simulations and LBW; it is disabled during renderin
 
 ```{r full-study, eval=FALSE}
 # Terminal command from the repository root; computationally expensive:
-# Rscript --vanilla paper1.R
+# Rscript --vanilla methods_paper.R
 ```
 
 ## Read and interpret the results
@@ -143,7 +145,7 @@ The examples above call existing exported package functions. The copied
 research script contains the corrected research implementations, including
 MCEM and its Louis information. Package and research-function availability
 must not be conflated. Download the complete repository and run commands from
-its root; `paper1.R` alone does not supply the bundled functions or fast-mode
+its root; `methods_paper.R` alone does not supply the bundled functions or fast-mode
 references. No production simulation is launched while rendering this page.
 The [submitted figure panels](https://github.com/markus-stein/popind/blob/main/reference/paper1_current_20261119/simulation/figures/README.md)
 are retained separately from the additional combined X/Z presentation assets.

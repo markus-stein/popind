@@ -10,14 +10,14 @@ These licences apply only to the original software and documentation expressly i
 ## Author-owned R code: GPL-3.0-or-later
 
 Copyright Markus Stein, for the original code contributions owned by him.
-Author-owned R code in paper1.R, paper2.R, R/, R_codex/,
-popind/R/, render_site.R and executable tutorial examples is free
+Author-owned R code in methods_paper.R, application_paper.R, R/,
+R/popind/R/, render_site.R and executable tutorial examples is free
 software: you may redistribute it and/or modify it under the GNU General Public
 License as published by the Free Software Foundation, either version 3 of the
 License, or (at your option) any later version. It is distributed without any
 warranty, including the implied warranties of merchantability or fitness for a
 particular purpose. See [LICENSE](LICENSE) for the complete GPL version 3 text.
-The publication copy of popind/DESCRIPTION states License: GPL (>= 3).
+The publication copy of R/popind/DESCRIPTION states License: GPL (>= 3).
 Original source notices and credits are retained; this grant covers only
 contributions for which the author can grant rights.
 

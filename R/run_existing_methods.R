@@ -1,8 +1,8 @@
 # Separate, scoped Paper 2 comparison. Parked Paper 1 and all inputs are read-only.
-# Rscript --vanilla run_existing_methods.R <paper1.R> <paper2.R> <final.rds> <new-output-dir> <wmcem|wake>
+# Rscript --vanilla run_existing_methods.R <methods_paper.R> <application_paper.R> <final.rds> <new-output-dir> <wmcem|wake>
 # No sampler is called. Repeated calls resume only this output's completed keys.
 args <- commandArgs(trailingOnly=TRUE)
-if(length(args)!=5L) stop("Supply paper1.R, paper2.R, final results RDS, output directory, method")
+if(length(args)!=5L) stop("Supply methods_paper.R, application_paper.R, final results RDS, output directory, method")
 files <- normalizePath(args[1:3],winslash="/",mustWork=TRUE)
 out <- normalizePath(args[4],winslash="/",mustWork=FALSE)
 stage <- match.arg(args[5],c("wmcem","wake"))
@@ -19,8 +19,7 @@ x <- as.matrix(expand.grid(zika_positive=0:1,age_score=1:3))
 stopifnot(identical(as.integer(n),c(34L,0L,20L,0L,8L,0L,9L,10L,6L,3L,3L,0L)))
 # Load definitions only, never source or execute a research workflow.
 p1 <- new.env(parent=.GlobalEnv)
-for(e in as.list(parse(files[1]))) if(is.call(e) && identical(e[[1]],as.name("<-")) &&
-  is.symbol(e[[2]]) && is.call(e[[3]]) && identical(e[[3]][[1]],as.name("function"))) eval(e,p1)
+source(files[1], local=p1)
 p1$nyx <- n;p1$parp <- rep(NA_real_,3L)
 original.lt <- p1$lt;original.ell <- p1$ell.table
 stopifnot(all(c("MCEM2way_cc","fit.wMCEM","paper1.mcem.information") %in% ls(p1)))

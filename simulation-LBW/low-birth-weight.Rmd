@@ -48,6 +48,8 @@ individual-record table and no TLBW data. It supports the executable tutorial
 without access to the excluded internal fitted bundles. National microdata are
 obtained separately from their original source for full reconstruction.
 
+SINASC acquisition uses the R `curl` package with certificate and hostname verification. A clean Windows session selects its OpenSSL backend. Original-file checksum checks and manual acquisition instructions remain unchanged.
+
 ## Inspect the inputs
 
 The public summary contains the 27 grouped profiles, the fixed sample cell
@@ -152,12 +154,12 @@ safeguard and is not a drop-in reproduction of that recovered call.
 `p1_lbw` contains proposal tuning probabilities, not observed case risks.
 No Wake-centred proposal is silently substituted for the documented main run.
 
-The exact research calls are retained in [paper1.R](../paper1.R), including
+The exact research calls are retained in [methods_paper.R](../methods_paper.R), including
 `paper1.fit.applications()`, `fit.wMCEM()`, `MCEM2way_cc()` and
 `paper1.mcem.information()`. The corrected MCEM and its inference are
 research-script functions, not exported `popind` functions. Original
 implementations remain under the thesis `R` directory; subsequent
-implementations and consolidation remain under `R_codex`.
+implementations and consolidation remain under `R`.
 
 ## Results from the frozen LBW sample
 
@@ -277,12 +279,12 @@ For manual download, open the catalogue, select **Nascidos Vivos — 2024**
 or resave the CSV. Consult the source terms for local use and redistribution. The eight excluded record-containing bundles are not required
 to render this tutorial and must not be added to a public repository.
 
-Download the complete approved project tree, not only `paper1.R`. R 4.3.1
+Download the complete approved project tree, not only `methods_paper.R`. R 4.3.1
 was used for the recorded analysis. Install the documented dependencies yourself:
 MASS, matrixStats, survey and gmp for the research workflow; pkgload, rmarkdown,
 knitr and Pandoc for the tutorials. Rendering installs no software and downloads
 no national data. The disabled full-reconstruction recipe downloads the ZIP if
-needed. Installing popind is not required by paper1.R; package interfaces shown
+needed. Installing popind is not required by methods_paper.R; package interfaces shown
 elsewhere on this page use the existing source-loaded package for teaching.
 The root [README](https://github.com/markus-stein/popind/blob/main/README.md) records versions and rendering commands.
 
@@ -319,7 +321,7 @@ not files to upload to this website.
 ```{r reconstruct-lbw, eval=FALSE}
 # Run in a clean R console with the repository root as working directory.
 root <- normalizePath(".", mustWork=TRUE)
-source(file.path(root, "paper1.R"))
+source(file.path(root, "methods_paper.R"))
 paper1.setup(root)
 o <- readRDS(file.path(root, "reference", "paper1_current_20261119",
   "application", "LBW_public_summary.rds"))$samples$LBW$observed
@@ -344,7 +346,7 @@ paper1.verify.application(
 | `paper1.fit.applications(applications, output.dir, resume)` | Reconstructed list, new directory | Existing estimator fits, warnings, timings and application checkpoints/results |
 | `paper1.verify.application(input.dir, output.dir, results.file, refit.sample)` | Current results.file (sample inputs and new fits); no historical input directory | Existing numerical checks, diagnostics and LaTeX tables |
 
-These are research-script functions in `paper1.R`, not exported `popind`
+These are research-script functions in `methods_paper.R`, not exported `popind`
 functions. `paper1.setup(root)` resolves the original sampler reference under
 `R/functions_01.R`. The estimator settings and sample seeds are unchanged.
 The existing routines generate local CSV/RDS/LaTeX outputs; no new exporter or
@@ -365,7 +367,7 @@ another sample. The historical recovered-binomial bank remains excluded because
 its bundle embeds individual rows. Agreement of fitted values alone does not
 establish byte-for-byte identity of that bank or Monte Carlo accuracy.
 
-`Rscript paper1.R` now defaults to full reproduction, including the expensive
+`Rscript methods_paper.R` now defaults to full reproduction, including the expensive
 simulation study and raw-data LBW reconstruction. It does not require historical
 samples, fits or proposal banks. Use `--mode=check` for software/source checks,
 or `--mode=fast` to rebuild outputs from the distributed saved summaries. Fast
@@ -381,7 +383,7 @@ the manual catalogue route above; never disable certificate verification.
 The saved LBW sample seed is read directly below. Binomial/multinomial
 proposal seeds are 2026091801/2026091802, with 10,000 accepted tables.
 wMCEM generated no new tables. Expensive research calls are disabled here.
-Run from the complete repository root, containing `paper1.R` and its
+Run from the complete repository root, containing `methods_paper.R` and its
 dependencies. No private research-directory environment variable is needed. See the
 [root instructions](https://github.com/markus-stein/popind/blob/main/README.md) for full and fast execution.
 
@@ -393,9 +395,9 @@ saved$provenance
 
 ```{r research-workflow, eval=FALSE}
 # Terminal commands, from the downloaded project root:
-# Rscript paper1.R --mode=check
-# Rscript paper1.R --mode=fast --output=generated/paper1_saved_new
-# Rscript paper1.R  # full study: computationally expensive; explicitly choose to run
+# Rscript methods_paper.R --mode=check
+# Rscript methods_paper.R --mode=fast --output=generated/paper1_saved_new
+# Rscript methods_paper.R  # full study: computationally expensive; explicitly choose to run
 ```
 
 For your own application, first align profile coding, outcome order and

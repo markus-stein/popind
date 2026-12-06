@@ -6,11 +6,11 @@ Start with the **[Zika and microcephaly tutorial](https://markus-stein.github.io
 
 The tutorial covers joint margins, separate margins and maternal-age margin only, each with population case totals 89 and 31. It distinguishes observed age margins from hypothetical ZIKV sensitivity margins and reuses existing research functions rather than implementing alternative estimators.
 
-- [paper2.R](../paper2.R): authoritative full-analysis script called from the repository root.
+- [application_paper.R](../application_paper.R): authoritative full-analysis script called from the repository root.
 - [Data acquisition](../DATA_SOURCES.md).
 - [Reference results](../reference/paper2_appendix_20261120/tables/paper2_public_summary.rds).
 - [Execution instructions and computational limits](../README.md).
 
-Use `Rscript --vanilla paper2.R --mode=check` for dependency checks; `--mode=fast` regenerates tables from saved results. `Rscript --vanilla paper2.R` acquires/reuses the original data and executes all six configurations, including expensive fits. The tutorial explains both automatic and manual acquisition and the existing functions' inputs and outputs.
+Use `Rscript --vanilla application_paper.R --mode=check` for dependency checks; `--mode=fast` regenerates tables from saved results. `Rscript --vanilla application_paper.R` acquires/reuses the original data and executes all six configurations, including expensive fits. The tutorial explains both automatic and manual acquisition and the existing functions' inputs and outputs.
 
 Rendering uses the distributed numerical summary and one short deterministic fit. It does not run the production analysis. The full application was reproduced on 27 November 2026: all 78 table ORs and confidence intervals matched the submitted-reference summaries exactly. The documented importance-sampling limitations remain. Open [index.html](../index.html) to read the HTML tutorial locally; GitHub Pages deployment is independent of analytical reproduction.

@@ -1,7 +1,7 @@
 # Original data sources
 
 Run commands from the repository root. Both entry points reuse local original
-files, otherwise attempt the official download. Downloaded data and generated
+files, otherwise attempt the official download with the R `curl` package. Downloaded data and generated
 records stay in Git-ignored directories. Do not change record order or substitute
 a different release when an identity check fails. The scripts do not install
 packages, disable certificate checks or require Python.
@@ -19,7 +19,7 @@ For manual acquisition, open the catalogue, select **Nascidos Vivos — 2024**
 Place it at the filename above, or supply `--sinasc2024=ZIP` / `SINASC_2024_ZIP`.
 An explicitly supplied missing or mismatching archive stops the run.
 
-`paper1.R` reconstructs 108,733 eligible singleton births, including 9,187 LBW
+`methods_paper.R` reconstructs 108,733 eligible singleton births, including 9,187 LBW
 cases. The fixed sample has 250 cases and 250 controls, seed 20260916,
 Mersenne-Twister / Inversion / Rejection. The script preserves the original
 selection criteria, record order, covariate coding and sampling procedure.
@@ -35,7 +35,7 @@ For manual acquisition, select **Nascidos Vivos — 2016** (the release updated
 8 May 2026) in the catalogue and retain the original ZIP unchanged. Alternatively
 supply `--sinasc2016=ZIP` / `SINASC_2016_ZIP`.
 
-`paper2.R` retains the eight study maternity units, Pernambuco residents and
+`application_paper.R` retains the eight study maternity units, Pernambuco residents and
 births on 15 January–2 May 2016. It checks 9,592 births, maternal-age margins
 (4,771; 3,691; 1,130) and 89 Q02 records. Q02 is a sensitivity anchor, not a
 verified clinical case count. The assumed population case totals 31/89 and
@@ -63,9 +63,12 @@ transcription fallback.
 
 ## Access and redistribution
 
-On some Windows installations R HTTPS downloads fail with an SSL/Schannel error;
-the publisher annex URL can return HTTP 403. The scripts print manual acquisition
-instructions. Use the same original files and check their identities; do not
+On Windows, a clean R session selects the `curl` package's OpenSSL backend for
+HTTPS acquisition. Certificate and hostname verification remain enabled; the
+recorded checksums are still required. No Python or system-certificate changes
+are needed. The publisher can restrict automatic annex access (HTTP 403); use
+the existing publication link and manual Supplementary webappendix instructions
+above. The scripts print the same manual acquisition instructions on failure. Use the same original files and check their identities; do not
 bypass access restrictions or disable TLS verification. Incomplete `.part` files
 are retained for inspection and are not silently overwritten.
 

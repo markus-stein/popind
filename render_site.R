@@ -18,7 +18,7 @@ if(!nzchar(Sys.getenv("RSTUDIO_PANDOC"))){
   if(file.exists(file.path(bundled,"pandoc.exe"))) Sys.setenv(RSTUDIO_PANDOC=bundled)
 }
 if(!rmarkdown::pandoc_available()) stop("Pandoc unavailable. Set RSTUDIO_PANDOC to its directory.")
-package_source <- Sys.getenv("POPIND_SOURCE",file.path(root,"popind"))
+package_source <- Sys.getenv("POPIND_SOURCE",file.path(root,"R","popind"))
 if(nzchar(package_source)) pkgload::load_all(package_source,quiet=TRUE,export_all=FALSE)
 if(!requireNamespace("popind",quietly=TRUE)) stop("Install popind or set POPIND_SOURCE.")
 cat("Pandoc",as.character(rmarkdown::pandoc_version()),"\n")
@@ -48,15 +48,15 @@ for(i in selected){
     '<nav class="site-nav" aria-label="Main navigation">',
     '<a class="site-name" href="../index.html">popind</a>',
     '<a href="../index.html">Home</a>',
-    '<a href="../simulation-LBW/simulations.html">Simulations &amp; LBW</a>',
-    '<a href="../microcephaly-ZIKV/zika.html">Microcephaly &amp; ZIKV</a>',
+    '<a href="../simulation-LBW/index.html">Simulations &amp; LBW</a>',
+    '<a href="../microcephaly-ZIKV/index.html">Microcephaly &amp; ZIKV</a>',
     '</nav>',
     '<div class="paper-links" aria-label="Tutorial resources">',
-    if(paper1) c('<a href="simulations.html">Simulation tutorial</a>',
-                 '<a href="low-birth-weight.html">Low birth weight tutorial</a>') else
+    if(paper1) c('<a href="simulations.R">Simulation studies (.R)</a>',
+                 '<a href="low-birth-weight.R">Low birth weight application (.R)</a>') else
                  '<a href="zika.html">Zika and microcephaly tutorial</a>',
     sprintf('<a href="%s">R Markdown source (.Rmd)</a>',basename(source)),
-    sprintf('<a href="../%s">R analysis script (.R)</a>',if(paper1) "paper1.R" else "paper2.R"),
+    sprintf('<a href="../%s">R analysis script (.R)</a>',if(paper1) "methods_paper.R" else "application_paper.R"),
     '<a href="https://github.com/markus-stein/popind/blob/main/README.md#start-here">Data acquisition and reproducibility</a>',
     '<a href="https://github.com/markus-stein/popind/blob/main/README.md#verification-limits-and-data-protection">Computational verification limitations</a>',
     '</div>'),nav)

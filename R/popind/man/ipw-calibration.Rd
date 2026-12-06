@@ -17,5 +17,5 @@ Existing limitations are preserved: the outcome is binary; \code{calib.X} suppor
 
 \code{svy2JK} reads the free variable \code{parp} for simulation coverage. Its legacy two-variable path requires the original column names \code{x} and \code{z}; its wider model-matrix branch is retained unchanged. Coverage is not an application confidence interval, and this wrapper does not return full fit objects or add convergence or separation diagnostics.
 
-Internal helpers \code{deriv.ell}, \code{dell.dp}, \code{d2lw_dp2} and the existing Step 1 derivative functions retain their original calculations. No specialised fitting wrappers are added. Source-equivalence tests require the read-only canonical \code{paper1.R} identified by \code{POPIND_SOURCE_FILE}.
+Internal helpers \code{deriv.ell}, \code{dell.dp}, \code{d2lw_dp2} and the existing Step 1 derivative functions retain their original calculations. No specialised fitting wrappers are added. Source-equivalence tests require the read-only canonical \code{methods_paper.R} identified by \code{POPIND_SOURCE_FILE}.
 }

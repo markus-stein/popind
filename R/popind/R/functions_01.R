@@ -44,7 +44,7 @@ all2xJ <- function(seqs, N1_=NULL){
   }
 }
 
-# canonical paper1.R:2656 -- N1j.IS
+# canonical R/importance_sampling.R -- N1j.IS
 N1j.IS <- function(s, N1_, N_jk, nij, p1.j, distr=c("binomial","gaussian","multinomial"), 
                    param=NULL, cov_param=NULL, pop.not.sampled=FALSE,
                    max.zero.rounds=3){

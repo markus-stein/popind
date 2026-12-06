@@ -8,7 +8,7 @@
 **Affiliations:** Department of Statistics, Institute of Mathematics and Statistics; Graduate Program in Epidemiology, Federal University of Rio Grande do Sul (UFRGS), Porto Alegre, Brazil.  
 **Contact:** [markus.stein@ufrgs.br](mailto:markus.stein@ufrgs.br).
 
-## Articles and supporting tutorials
+## Articles and research materials
 
 The articles are unpublished manuscripts; no journal, DOI or publication date is asserted here. The definitive methodological and numerical reference is the thesis submitted on 24 November 2026.
 
@@ -16,18 +16,22 @@ The articles are unpublished manuscripts; no journal, DOI or publication date is
 
 *Estimated Likelihood and Survey Calibration for Combining Case-Control and Ecological Data*
 
+This paper provides the reproducible statistical code, simulation studies and LBW application.
+
 - [Browse the research materials](https://github.com/markus-stein/popind/tree/main/simulation-LBW): simulations, low birth weight and reproduction instructions.
-- [Simulation tutorial](https://markus-stein.github.io/popind/simulation-LBW/simulations.html) · [R Markdown source](simulation-LBW/simulations.Rmd).
-- [Low birth weight tutorial](https://markus-stein.github.io/popind/simulation-LBW/low-birth-weight.html) · [R Markdown source](simulation-LBW/low-birth-weight.Rmd).
-- [paper1.R](paper1.R) implements the methods, simulation studies and LBW application, using the preserved [original research functions](R/functions_01.R). See the [section guide and submitted reference tables](simulation-LBW/README.md).
+- [Simulation studies (.R)](simulation-LBW/simulations.R) · [Simulation results](https://markus-stein.github.io/popind/simulation-LBW/simulations.html) · [R Markdown source](simulation-LBW/simulations.Rmd).
+- [Low birth weight application (.R)](simulation-LBW/low-birth-weight.R) · [LBW results](https://markus-stein.github.io/popind/simulation-LBW/low-birth-weight.html) · [R Markdown source](simulation-LBW/low-birth-weight.Rmd).
+- [methods_paper.R](methods_paper.R) loads the shared methods and runs the complete study, using the preserved [original research functions](R/functions_01.R). See the [section guide and submitted reference tables](simulation-LBW/README.md).
 
 ### Microcephaly & ZIKV
 
 *Combining Case-Control and Population Data: An Application to Zika-Associated Microcephaly in Brazil*
 
+This paper is presented as a guided epidemiological application, from original-data acquisition to analysis and interpretation.
+
 - Start with the [Zika and microcephaly tutorial](https://markus-stein.github.io/popind/microcephaly-ZIKV/zika.html) · [R Markdown source](microcephaly-ZIKV/zika.Rmd).
 - The tutorial follows original-data acquisition, preparation, statistical analysis and interpretation under all six population-information configurations. It reuses the existing functions and presents the reproduced results without rerunning expensive fits during rendering.
-- [Browse the supporting materials](https://github.com/markus-stein/popind/tree/main/microcephaly-ZIKV). [paper2.R](paper2.R) remains the authoritative full-analysis entry point; see the [section guide and reference results](microcephaly-ZIKV/README.md).
+- [Browse the supporting materials](https://github.com/markus-stein/popind/tree/main/microcephaly-ZIKV). [application_paper.R](application_paper.R) remains the authoritative full-analysis entry point; see the [section guide and reference results](microcephaly-ZIKV/README.md).
 
 The tutorial links above use the repository's GitHub Pages paths; public deployment has not been checked here. The same rendered HTML and Rmd sources are included in the repository. After downloading, open [index.html](index.html) in a browser to read the tutorials locally.
 
@@ -47,7 +51,7 @@ Access requires permission while the repository is private. Open `popind.Rproj` 
 In R, install compatible versions of the required packages before running:
 
 ```r
-install.packages(c("MASS", "matrixStats", "survey", "gmp", "pkgload", "pdftools"))
+install.packages(c("MASS", "matrixStats", "survey", "gmp", "pkgload", "pdftools", "curl"))
 # For rendering the tutorials:
 install.packages(c("rmarkdown", "knitr"))
 ```
@@ -69,18 +73,22 @@ Run commands from the repository root in a terminal:
 | `full` | Acquire/reuse original data and execute the existing statistical workflows. Computationally expensive; the default for both scripts. |
 
 ```sh
-Rscript --vanilla paper1.R --mode=check
-Rscript --vanilla paper2.R --mode=check
-Rscript --vanilla paper1.R --mode=fast --output=generated/paper1_fast_new
-Rscript --vanilla paper2.R --mode=fast --output=generated/paper2_fast_new
+Rscript --vanilla methods_paper.R --mode=check
+Rscript --vanilla application_paper.R --mode=check
+Rscript --vanilla methods_paper.R --mode=fast --output=generated/paper1_fast_new
+Rscript --vanilla application_paper.R --mode=fast --output=generated/paper2_fast_new
 ```
 
 Start full reproduction only when ready for lengthy computations:
 
 ```sh
-Rscript --vanilla paper1.R
-Rscript --vanilla paper2.R
+Rscript --vanilla methods_paper.R
+Rscript --vanilla application_paper.R
 ```
+
+The production simulation count remains **1,000**. For a smaller run, use `--nsim=2` with `methods_paper.R`, or in R set `options(paper1.nsim=2)` before `source("simulation-LBW/simulations.R")`. The first timing checkpoint respects the requested count. Model settings, seeds, sampling and acceptance rules are unchanged; reduced runs are not substitutes for the submitted simulation results. Use a new output directory when changing the count.
+
+SINASC downloads use the R `curl` package with certificate and hostname verification. On Windows, a clean session selects its OpenSSL backend to avoid the observed Schannel failure; Python is not required. If `curl` was already initialised with another backend, restart a clean R session before acquisition. Publisher restrictions may still prevent automatic access to the Zika supplement: follow the existing manual instructions in [DATA_SOURCES.md](DATA_SOURCES.md).
 
 Outputs are generated under `generated/`. Choose new output directories; see `--help` for input-path and resume options. To rebuild the tutorials from saved results without running the full analyses:
 
@@ -94,7 +102,7 @@ Rscript --vanilla render_site.R
 
 **Remaining limits:** the full simulation study has not been rerun. The final 2×2×2 replication-level objects have not been recovered, so fast mode preserves their submitted tables and figures. Paper 2 Table B1's restricted-support counting source remains unresolved; its counts must not be regenerated from `table_counts`. The submitted LBW wMCEM interval endpoint is −0.6728; the unchanged computational value is −0.672850117057263. These differences are retained, not forced into agreement. See the [simulation](simulation-LBW/simulations.Rmd), [LBW](simulation-LBW/low-birth-weight.Rmd) and [Zika](microcephaly-ZIKV/zika.Rmd) tutorials for method-specific numerical limitations.
 
-`R/` contains the original research functions. `paper1.R` and `paper2.R` are the analysis entry points. `R_codex/` contains only the shared execution helpers, required Paper 2 support/extension code and table builder. The bundled `popind/` development package supplies the functions used by the tutorials and Paper 2; no package installation is required.
+`R/` contains the shared research functions, simulation settings, data preparation and table-building code. Run [simulations.R](simulation-LBW/simulations.R) or [low-birth-weight.R](simulation-LBW/low-birth-weight.R) independently from the RStudio project root. `methods_paper.R` and `application_paper.R` are the analysis entry points. The bundled `R/popind/` development package supplies the functions used by the tutorials and Paper 2; no package installation is required.
 
 
 ## Citation

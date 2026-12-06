@@ -351,13 +351,13 @@ display: none;
 <nav class="site-nav" aria-label="Main navigation">
 <a class="site-name" href="../index.html">popind</a>
 <a href="../index.html">Home</a>
-<a href="../simulation-LBW/simulations.html">Simulations &amp; LBW</a>
-<a href="../microcephaly-ZIKV/zika.html">Microcephaly &amp; ZIKV</a>
+<a href="../simulation-LBW/index.html">Simulations &amp; LBW</a>
+<a href="../microcephaly-ZIKV/index.html">Microcephaly &amp; ZIKV</a>
 </nav>
 <div class="paper-links" aria-label="Tutorial resources">
 <a href="zika.html">Zika and microcephaly tutorial</a>
 <a href="zika.Rmd">R Markdown source (.Rmd)</a>
-<a href="../paper2.R">R analysis script (.R)</a>
+<a href="../application_paper.R">R analysis script (.R)</a>
 <a href="https://github.com/markus-stein/popind/blob/main/README.md#start-here">Data acquisition and reproducibility</a>
 <a href="https://github.com/markus-stein/popind/blob/main/README.md#verification-limits-and-data-protection">Computational verification limitations</a>
 </div>
@@ -369,6 +369,8 @@ display: none;
 <h1 class="title toc-ignore">Microcephaly &amp; ZIKV</h1>
 
 </div>
+<p>SINASC acquisition uses the R <code>curl</code> package with certificate and hostname verification. In a clean Windows session its OpenSSL backend avoids the observed Schannel failure. Original-file checksum checks and manual acquisition instructions remain in force.</p><p>Automatic access to the original supplementary PDF may be restricted by the publisher. Follow the existing official publication link and manual acquisition instructions; the PDF is not redistributed here.</p>
+
 
 <div id="TOC">
 <ul>
@@ -424,7 +426,7 @@ limitations</a></li>
 </ul>
 </div>
 
-<p><a href="../index.html">Project home</a> · <a href="../paper2.R">R
+<p><a href="../index.html">Project home</a> · <a href="../application_paper.R">R
 analysis script (.R)</a> · <a href="https://github.com/markus-stein/popind/blob/main/README.md#start-here">Data
 acquisition and reproducibility</a></p>
 <div id="supporting-information" class="section level1">
@@ -437,7 +439,7 @@ comparisons cover joint, separate and maternal-age-only population
 information, each with <span class="math inline">\(N_{1++}=89\)</span>
 followed by <span class="math inline">\(N_{1++}=31\)</span>.</p>
 <p>Read the tutorial online or open its HTML file locally. To execute
-the full application, download the complete repository and use <a href="../paper2.R">paper2.R</a> from its root. The <a href="zika.Rmd">R
+the full application, download the complete repository and use <a href="../application_paper.R">application_paper.R</a> from its root. The <a href="zika.Rmd">R
 Markdown source</a> is also runnable through the existing renderer. See
 the <a href="https://github.com/markus-stein/popind/blob/main/README.md">execution
 instructions</a> and <a href="https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md">original-data
@@ -452,7 +454,7 @@ confidence intervals exactly, with the recorded numerical limitations
 retained. Raw archives, the supplementary PDF and individual-level
 transcriptions are obtained separately from their sources.</p>
 <p>The original saved bundle comes from the research script
-<code>paper2.R</code>; the November 20 checkpoint supplies corrected
+<code>application_paper.R</code>; the November 20 checkpoint supplies corrected
 wMCEM and separate-margin Wakeb. The 78-row provenance mapping selects
 the current comparison without modifying any saved estimates. The short
 package fit below is executable. The full scenario comparisons are
@@ -460,7 +462,7 @@ loaded from the bundle, so rendering does not import SINASC or launch
 research fits. # The Pernambuco application</p>
 <div id="reconstructing-the-original-data" class="section level2">
 <h2>Reconstructing the original data</h2>
-<p>The authoritative <code>paper2.R</code> now defaults to fresh
+<p>The authoritative <code>application_paper.R</code> now defaults to fresh
 reproduction. It downloads or reuses the original SINASC 2016 ZIP and
 the supplementary webappendix accompanying <a href="https://doi.org/10.1016/S1473-3099(16)30318-8">de Araújo et
 al. (2016)</a>. No historical fit or importance-sampling bank supplies a
@@ -496,10 +498,10 @@ national imports happen only when deliberately requested. Installing
 responsibility. Neither package installation nor Python is part of the
 production script.</p>
 <pre class="r"><code># Terminal commands from the complete downloaded project:
-# Rscript paper2.R --mode=check
-# Rscript paper2.R --mode=fast --output=generated/paper2_saved_new
-# Rscript paper2.R  # full analysis; computationally expensive
-# Rscript --vanilla paper2.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip --annex=inputs/raw/de_araujo_2016_mmc1.pdf</code></pre>
+# Rscript application_paper.R --mode=check
+# Rscript application_paper.R --mode=fast --output=generated/paper2_saved_new
+# Rscript application_paper.R  # full analysis; computationally expensive
+# Rscript --vanilla application_paper.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip --annex=inputs/raw/de_araujo_2016_mmc1.pdf</code></pre>
 <p>The SINASC reader retains the established eight maternity units,
 Pernambuco residents and births on 15 January–2 May 2016. It checks
 9,592 live births, age totals (4,771; 3,691; 1,130) and 89 Q02 records.
@@ -2273,7 +2275,7 @@ allocation is an interface device, not a Monte Carlo sample.</p>
 package exports. Corrected wMCEM uses the parked Paper 1
 <code>MCEM2way_cc()</code>, <code>fit.wMCEM()</code> and
 <code>paper1.mcem.information()</code>, loaded as definitions by
-<code>R_codex/paper2_methods/run_existing_methods.R</code>, with the
+<code>R/run_existing_methods.R</code>, with the
 established empty-profile adapters. Do not source that driver or the
 complete research script during rendering. The analysis entry point
 invokes the bundled corrected-extension driver after the base analysis.
@@ -2378,7 +2380,7 @@ command-line arguments: the parked Paper 1 script, authoritative Paper 2
 script, original final-results RDS, a distinct output directory, and
 <code>wmcem</code> or <code>wake</code>. It loads definitions, applies
 the existing empty-profile adapters and preserves the saved bank. These
-calls are handled by <code>paper2.R</code>; they are not rendering
+calls are handled by <code>application_paper.R</code>; they are not rendering
 steps. Full reproduction requires the complete repository, compatible
 package versions and locally acquired originals. The full entry point
 reconstructs the inputs; saved summaries verify reported outputs.</p>

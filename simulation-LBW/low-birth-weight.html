@@ -351,14 +351,14 @@ display: none;
 <nav class="site-nav" aria-label="Main navigation">
 <a class="site-name" href="../index.html">popind</a>
 <a href="../index.html">Home</a>
-<a href="../simulation-LBW/simulations.html">Simulations &amp; LBW</a>
-<a href="../microcephaly-ZIKV/zika.html">Microcephaly &amp; ZIKV</a>
+<a href="../simulation-LBW/index.html">Simulations &amp; LBW</a>
+<a href="../microcephaly-ZIKV/index.html">Microcephaly &amp; ZIKV</a>
 </nav>
 <div class="paper-links" aria-label="Tutorial resources">
-<a href="simulations.html">Simulation tutorial</a>
-<a href="low-birth-weight.html">Low birth weight tutorial</a>
+<a href="simulations.R">Simulation studies (.R)</a>
+<a href="low-birth-weight.R">Low birth weight application (.R)</a>
 <a href="low-birth-weight.Rmd">R Markdown source (.Rmd)</a>
-<a href="../paper1.R">R analysis script (.R)</a>
+<a href="../methods_paper.R">R analysis script (.R)</a>
 <a href="https://github.com/markus-stein/popind/blob/main/README.md#start-here">Data acquisition and reproducibility</a>
 <a href="https://github.com/markus-stein/popind/blob/main/README.md#verification-limits-and-data-protection">Computational verification limitations</a>
 </div>
@@ -371,6 +371,8 @@ display: none;
 weight</h1>
 
 </div>
+<p>SINASC acquisition uses the R <code>curl</code> package with certificate and hostname verification. In a clean Windows session its OpenSSL backend avoids the observed Schannel failure. Original-file checksum checks and manual acquisition instructions remain in force.</p>
+
 
 <div id="TOC">
 <ul>
@@ -402,7 +404,7 @@ verification versus full reproduction</a></li>
 </ul>
 </div>
 
-<p><a href="../index.html">Project home</a> · <a href="simulations.html">Simulation tutorial</a> · <a href="https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md">Data
+<p><a href="../index.html">Project home</a> · <a href="simulations.R">Simulation studies (.R)</a> · <a href="https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md">Data
 acquisition instructions</a></p>
 <div id="combining-a-casecontrol-sample-with-population-information" class="section level1">
 <h1>Combining a case–control sample with population information</h1>
@@ -574,13 +576,13 @@ The package wrapper has a rejection safeguard and is not a drop-in
 reproduction of that recovered call. <code>p1_lbw</code> contains
 proposal tuning probabilities, not observed case risks. No Wake-centred
 proposal is silently substituted for the documented main run.</p>
-<p>The exact research calls are retained in <a href="../paper1.R">paper1.R</a>, including
+<p>The exact research calls are retained in <a href="../methods_paper.R">methods_paper.R</a>, including
 <code>paper1.fit.applications()</code>, <code>fit.wMCEM()</code>,
 <code>MCEM2way_cc()</code> and <code>paper1.mcem.information()</code>.
 The corrected MCEM and its inference are research-script functions, not
 exported <code>popind</code> functions. Original implementations remain
 under the thesis <code>R</code> directory; subsequent implementations
-and consolidation remain under <code>R_codex</code>.</p>
+and consolidation remain under <code>R</code>.</p>
 </div>
 <div id="results-from-the-frozen-lbw-sample" class="section level2">
 <h2>Results from the frozen LBW sample</h2>
@@ -1323,12 +1325,12 @@ Consult the source terms for local use and redistribution. The eight
 excluded record-containing bundles are not required to render this
 tutorial and must not be added to a public repository.</p>
 <p>Download the complete approved project tree, not only
-<code>paper1.R</code>. R 4.3.1 was used for the recorded analysis.
+<code>methods_paper.R</code>. R 4.3.1 was used for the recorded analysis.
 Install the documented dependencies yourself: MASS, matrixStats, survey
 and gmp for the research workflow; pkgload, rmarkdown, knitr and Pandoc
 for the tutorials. Rendering installs no software and downloads no
 national data. The disabled full-reconstruction recipe downloads the ZIP
-if needed. Installing popind is not required by paper1.R; package
+if needed. Installing popind is not required by methods_paper.R; package
 interfaces shown elsewhere on this page use the existing source-loaded
 package for teaching. The root <a href="https://github.com/markus-stein/popind/blob/main/README.md">README</a>
 records versions and rendering commands.</p>
@@ -1393,7 +1395,7 @@ record-containing outputs are for lawful local use; they are not files
 to upload to this website.</p>
 <pre class="r"><code># Run in a clean R console with the repository root as working directory.
 root &lt;- normalizePath(&quot;.&quot;, mustWork=TRUE)
-source(file.path(root, &quot;paper1.R&quot;))
+source(file.path(root, &quot;methods_paper.R&quot;))
 paper1.setup(root)
 o &lt;- readRDS(file.path(root, &quot;reference&quot;, &quot;paper1_current_20261119&quot;,
   &quot;application&quot;, &quot;LBW_public_summary.rds&quot;))$samples$LBW$observed
@@ -1444,7 +1446,7 @@ input directory</td>
 </tr>
 </tbody>
 </table>
-<p>These are research-script functions in <code>paper1.R</code>, not
+<p>These are research-script functions in <code>methods_paper.R</code>, not
 exported <code>popind</code> functions. <code>paper1.setup(root)</code>
 resolves the original sampler reference under
 <code>R/functions_01.R</code>. The estimator settings and sample seeds
@@ -1470,7 +1472,7 @@ sample. The historical recovered-binomial bank remains excluded because
 its bundle embeds individual rows. Agreement of fitted values alone does
 not establish byte-for-byte identity of that bank or Monte Carlo
 accuracy.</p>
-<p><code>Rscript paper1.R</code> now defaults to full reproduction,
+<p><code>Rscript methods_paper.R</code> now defaults to full reproduction,
 including the expensive simulation study and raw-data LBW
 reconstruction. It does not require historical samples, fits or proposal
 banks. Use <code>--mode=check</code> for software/source checks, or
@@ -1488,7 +1490,7 @@ workflow</p>
 Binomial/multinomial proposal seeds are 2026091801/2026091802, with
 10,000 accepted tables. wMCEM generated no new tables. Expensive
 research calls are disabled here. Run from the complete repository root,
-containing <code>paper1.R</code> and its dependencies. No private
+containing <code>methods_paper.R</code> and its dependencies. No private
 research-directory environment variable is needed. See the <a href="https://github.com/markus-stein/popind/blob/main/README.md">root
 instructions</a> for full and fast execution.</p>
 <pre class="r"><code>a$seed</code></pre>
@@ -1511,9 +1513,9 @@ instructions</a> for full and fast execution.</p>
 ## $RNG
 ## [1] &quot;Mersenne-Twister&quot; &quot;Inversion&quot;        &quot;Rejection&quot;</code></pre>
 <pre class="r"><code># Terminal commands, from the downloaded project root:
-# Rscript paper1.R --mode=check
-# Rscript paper1.R --mode=fast --output=generated/paper1_saved_new
-# Rscript paper1.R  # full study: computationally expensive; explicitly choose to run</code></pre>
+# Rscript methods_paper.R --mode=check
+# Rscript methods_paper.R --mode=fast --output=generated/paper1_saved_new
+# Rscript methods_paper.R  # full study: computationally expensive; explicitly choose to run</code></pre>
 <p>For your own application, first align profile coding, outcome order
 and population/sample counts. Check unsupported profiles before
 calibration. Then document the proposal, seed, retained tables and

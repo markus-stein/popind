@@ -1,5 +1,17 @@
 # Shared execution helpers: paths, dependencies and output.
 # No estimator, sampler, likelihood or variance calculation is defined here.
+# Verified HTTPS acquisition only; no estimator or random-number operation.
+stage1_download <- function(url,file) {
+  if(.Platform$OS.type=="windows" && !isNamespaceLoaded("curl") &&
+     !nzchar(Sys.getenv("CURL_SSL_BACKEND")))
+    Sys.setenv(CURL_SSL_BACKEND="openssl")
+  if(!requireNamespace("curl",quietly=TRUE))
+    stop("Install the R package 'curl' before downloading original data")
+  curl::curl_download(url,file,quiet=TRUE,
+    handle=curl::new_handle(ssl_verifypeer=TRUE,ssl_verifyhost=2L))
+  invisible(0L)
+}
+
 stage1_options <- function(args) {
   answer <- list()
   for(a in args) {
@@ -53,9 +65,9 @@ stage1_paper2_finalize <- function(root,out,reference=FALSE) {
   final <- if(reference) public_path else file.path(out,"paper2_final_results.rds")
   methods <- file.path(out,"corrected_methods")
   if(!reference) {
-    driver <- file.path(root,"R_codex","paper2_methods","run_existing_methods.R")
+    driver <- file.path(root,"R","run_existing_methods.R")
     for(method in c("wmcem","wake")) stage1_call(driver,c(
-      file.path(root,"paper1.R"),file.path(root,"paper2.R"),final,methods,method))
+      file.path(root,"methods_paper.R"),file.path(root,"application_paper.R"),final,methods,method))
   }
   checkpoint <- file.path(methods,"completed_methods.rds")
   if(!is.null(public)) {final <- public_path;checkpoint <- public_path}
@@ -67,7 +79,7 @@ stage1_paper2_finalize <- function(root,out,reference=FALSE) {
       if(nrow(check)!=4L || !all(check$rows==check$expected_rows)) stop("Existing table checks are incomplete")
       cat("Completed appendix retained; no overwrite.\n")
     } else stop("Appendix directory already exists")
-  } else stage1_call(file.path(root,"R_codex","paper2_tables","build_tables.R"),
+  } else stage1_call(file.path(root,"R","build_tables.R"),
     c(final,checkpoint,appendix))
   if(reference) {
     # This is saved-object agreement, not a fresh inference validation.

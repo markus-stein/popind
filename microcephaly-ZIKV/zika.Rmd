@@ -8,7 +8,7 @@ params:
   provenance_dir: "../reference/paper2_appendix_20261120/tables"
 ---
 
-[Project home](../index.html) · [R analysis script (.R)](../paper2.R) · [Data acquisition and reproducibility](https://github.com/markus-stein/popind/blob/main/README.md#start-here)
+[Project home](../index.html) · [R analysis script (.R)](../application_paper.R) · [Data acquisition and reproducibility](https://github.com/markus-stein/popind/blob/main/README.md#start-here)
 
 # Reproducing the Pernambuco Zika application {#supporting-information}
 
@@ -20,7 +20,7 @@ joint, separate and maternal-age-only population information, each with
 $N_{1++}=89$ followed by $N_{1++}=31$.
 
 Read the tutorial online or open its HTML file locally. To execute the full
-application, download the complete repository and use [paper2.R](../paper2.R)
+application, download the complete repository and use [application_paper.R](../application_paper.R)
 from its root. The [R Markdown source](zika.Rmd) is also runnable through the
 existing renderer. See the [execution instructions](https://github.com/markus-stein/popind/blob/main/README.md) and
 [original-data acquisition guide](https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md) for dependencies and
@@ -126,7 +126,7 @@ stopifnot(!anyDuplicated(provenance$source_key),sum(current$method=="wMCEM")==18
 cat("Verified 78 mapped saved rows: 18 corrected wMCEM and 8 separate Wakeb rows.\n")
 ```
 
-The original saved bundle comes from the research script `paper2.R`; the
+The original saved bundle comes from the research script `application_paper.R`; the
 November 20 checkpoint supplies corrected wMCEM and separate-margin Wakeb.
 The 78-row provenance mapping selects the current comparison without
 modifying any saved estimates. The short package
@@ -134,9 +134,13 @@ fit below is executable. The full scenario comparisons are loaded from the
 bundle, so rendering does not import SINASC or launch research fits.
 # The Pernambuco application
 
+SINASC acquisition uses the R `curl` package with certificate and hostname verification. A clean Windows session selects its OpenSSL backend. Original-file checksum checks and manual acquisition instructions remain unchanged.
+
+Automatic access to the original supplementary PDF may be restricted by the publisher. Use the existing official publication link and manual acquisition instructions; the repository does not redistribute the PDF.
+
 ## Reconstructing the original data
 
-The authoritative `paper2.R` now defaults to fresh reproduction. It downloads or
+The authoritative `application_paper.R` now defaults to fresh reproduction. It downloads or
 reuses the original SINASC 2016 ZIP and the supplementary webappendix accompanying
 [de Araújo et al. (2016)](https://doi.org/10.1016/S1473-3099(16)30318-8).
 No historical fit or importance-sampling bank supplies a fresh estimate.
@@ -172,10 +176,10 @@ installation nor Python is part of the production script.
 
 ```{r original-data-recipe, eval=FALSE}
 # Terminal commands from the complete downloaded project:
-# Rscript paper2.R --mode=check
-# Rscript paper2.R --mode=fast --output=generated/paper2_saved_new
-# Rscript paper2.R  # full analysis; computationally expensive
-# Rscript --vanilla paper2.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip --annex=inputs/raw/de_araujo_2016_mmc1.pdf
+# Rscript application_paper.R --mode=check
+# Rscript application_paper.R --mode=fast --output=generated/paper2_saved_new
+# Rscript application_paper.R  # full analysis; computationally expensive
+# Rscript --vanilla application_paper.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip --annex=inputs/raw/de_araujo_2016_mmc1.pdf
 ```
 
 The SINASC reader retains the established eight maternity units, Pernambuco
@@ -455,7 +459,7 @@ device, not a Monte Carlo sample.
 `separate_margin_loglik()` and `run_n1_89_incomplete_is()` are research
 functions, not package exports. Corrected wMCEM uses the parked Paper 1
 `MCEM2way_cc()`, `fit.wMCEM()` and `paper1.mcem.information()`, loaded as
-definitions by `R_codex/paper2_methods/run_existing_methods.R`,
+definitions by `R/run_existing_methods.R`,
 with the established empty-profile adapters. Do not source that driver or
 the complete research script during rendering. The analysis entry point invokes the bundled corrected-extension driver
 after the base analysis. The tutorial renderer never invokes that full workflow.
@@ -488,7 +492,7 @@ The extension driver `run_existing_methods.R` accepts five command-line
 arguments: the parked Paper 1 script, authoritative Paper 2 script, original
 final-results RDS, a distinct output directory, and `wmcem` or `wake`.
 It loads definitions, applies the existing empty-profile adapters and preserves
-the saved bank. These calls are handled by `paper2.R`; they are not rendering steps.
+the saved bank. These calls are handled by `application_paper.R`; they are not rendering steps.
 Full reproduction requires the complete repository, compatible package versions
 and locally acquired originals. The full
 entry point reconstructs the inputs; saved summaries verify reported outputs.

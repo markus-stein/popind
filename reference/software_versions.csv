@@ -10,3 +10,4 @@ qpdf,1.3.5,local verification
 rmarkdown,2.29,local verification
 knitr,1.50,local verification
 Pandoc,3.1.1,observed during render_site.R; RStudio bundled launcher
+curl,6.2.2,HTTPS acquisition; OpenSSL backend with certificate and hostname verification
