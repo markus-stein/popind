@@ -44,9 +44,7 @@ paper1.acquire.sinasc <- function(root, archive=NULL, download=TRUE) {
   normalizePath(path,winslash="/",mustWork=TRUE)
 }
 
-# Original fixed-application helper from sinasc_2024_rs_feasibility.R
 read_population <- function() {
-  data_url <- "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2024_csv.zip"
   zip_file <- Sys.getenv("SINASC_2024_ZIP", "")
   if(!nzchar(zip_file) || !file.exists(zip_file)) stop("Set SINASC_2024_ZIP to the existing official 2024 ZIP")
   zip_md5 <- unname(tools::md5sum(zip_file))
@@ -67,37 +65,22 @@ read_population <- function() {
   classes <- ifelse(header %in% needed, "character", "NULL")
   dn <- read_csv(colClasses = classes, na.strings = "", strip.white = TRUE)
   dn <- dn[!is.na(dn$CODMUNRES) & substr(dn$CODMUNRES, 1, 2) == "43", ]
-  cat("Source:", data_url, "\nZIP MD5:", zip_md5, "\nRS residents:", nrow(dn), "\n")
   dn
 }
 
-# Original fixed-application helper from sinasc_2024_rs_feasibility.R
 as_number <- function(x) suppressWarnings(as.numeric(x))
 
-# Original fixed-application helper from sinasc_2024_rs_feasibility.R
 valid_count <- function(x) {
   z <- as_number(x)
   !is.na(z) & z >= 0 & z <= 98 & z == floor(z)
 }
 
-# Original fixed-application helper from sinasc_2024_rs_feasibility.R
-frequency_table <- function(x, y) {
-  x <- as.character(x)
-  x[is.na(x) | !nzchar(trimws(x))] <- "Missing/blank"
-  n <- table(x)
-  cases <- tapply(y, x, sum)
-  data.frame(category = names(n), N = as.integer(n), percent = 100 * as.numeric(n)/length(y),
-             cases = as.numeric(cases[names(n)]), row.names = NULL)
-}
-
-# Original fixed-application helper from sinasc_2024_rs_feasibility.R
 with_unknown <- function(x, levels) {
   x <- as.character(x)
   x[is.na(x)] <- "Unknown/missing"
   factor(x, levels = c(levels, "Unknown/missing"))
 }
 
-# Original fixed-application helper from sinasc_2024_rs_feasibility.R
 make_categories <- function(d) {
   education <- as_number(d$ESCMAE2010)
   d$educ_3 <- with_unknown(ifelse(education %in% 0:2, "Primary or less",
@@ -122,49 +105,10 @@ make_categories <- function(d) {
   d
 }
 
-# Original fixed-application helper from sinasc_2024_rs_feasibility.R
-cell_counts <- function(d, variables) {
-  tab <- as.data.frame(table(d[, variables, drop = FALSE]), responseName = "N")
-  case_tab <- as.data.frame(table(d[d$Y == 1, variables, drop = FALSE]),
-                            responseName = "cases")
-  stopifnot(identical(tab[, variables], case_tab[, variables]))
-  tab$cases <- case_tab$cases
-  tab$noncases <- tab$N - tab$cases
-  tab$flag <- ifelse(tab$N == 0, "ZERO", ifelse(tab$N < 5, "N<5",
-    ifelse(tab$N < 20, "N<20", ifelse(tab$cases < 5 | tab$noncases < 5,
-                                      "outcome cell<5", ""))))
-  stopifnot(sum(tab$N) == nrow(d), sum(tab$cases) == sum(d$Y))
-  tab
-}
-
-# Original fixed-application helper from sinasc_2024_rs_feasibility.R
-fit_population <- function(d, variables, handling) {
-  unknown <- sapply(d[, variables, drop = FALSE], function(x) x == "Unknown/missing")
-  complete <- rowSums(unknown) == 0
-  if (handling == "Complete-case") d <- d[complete, ]
-  d <- droplevels(d)
-  fit <- glm(reformulate(variables, "Y"), data = d, family = binomial(),
-             na.action = na.fail, control = glm.control(maxit = 50))
-  sm <- summary(fit)$coefficients
-  low <- sm[, 1] - qnorm(.975) * sm[, 2]
-  high <- sm[, 1] + qnorm(.975) * sm[, 2]
-  estimates <- data.frame(term = rownames(sm), beta = sm[, 1], SE = sm[, 2],
-    beta_low = low, beta_high = high, OR = exp(sm[, 1]),
-    OR_low = exp(low), OR_high = exp(high), row.names = NULL)
-  cat("N fitted:", nobs(fit), "; excluded:", length(complete)-nobs(fit),
-      "; cases fitted:", sum(d$Y), "; complete-case N:", sum(complete),
-      "; missing-required union:", sum(!complete), "\n")
-  cat("Converged:", fit$converged, "; rank:", fit$rank, "/", length(coef(fit)),
-      "; fitted range:", range(fitted(fit)), "\n")
-  print(estimates, row.names = FALSE, digits = 4)
-  list(fit = fit, estimates = estimates, complete_N = sum(complete))
-}
-
 paper1.application.samples <- function(raw_zip, outcomes="LBW") {
   old <- Sys.getenv("SINASC_2024_ZIP",unset=NA_character_)
   on.exit(if(is.na(old)) Sys.unsetenv("SINASC_2024_ZIP") else Sys.setenv(SINASC_2024_ZIP=old),add=TRUE)
   Sys.setenv(SINASC_2024_ZIP=normalizePath(raw_zip,winslash="/",mustWork=TRUE))
-  data_url <- "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2024_csv.zip"
 dn <- read_population()
 weight <- as_number(dn$PESO)
 gest <- as_number(dn$SEMAGESTAC)
@@ -183,10 +127,6 @@ RNGkind(kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rej
 model_formula <- Y ~ educ_3 + age_cat + parity_cat
 variables <- c("educ_3", "age_cat", "parity_cat")
 application <- list()
-cat("\nConcise console summary: one 250/250 draw per population\n",
-    "RNG: Mersenne-Twister / Inversion / Rejection; R version:", R.version.string, "\n",
-    "References: secondary education, age 20-34, previous live births 0.\n",
-    "Very sparse means count 1-4; zero counts are reported separately.\n")
 for (p in names(populations)) {
   d <- make_categories(populations[[p]])
   complete <- rowSums(sapply(d[, variables, drop = FALSE],
@@ -240,26 +180,6 @@ for (p in names(populations)) {
   estimates <- data.frame(term = names(b), beta_CC = as.numeric(b), SE_CC = as.numeric(se),
     OR_CC = exp(b), OR_low = exp(b - qnorm(.975)*se),
     OR_high = exp(b + qnorm(.975)*se), beta_N = as.numeric(beta_N), row.names = NULL)
-  cat("\n", p, ": seed=", seeds[[p]], "; confirmed cases=250, controls=250;\n",
-      "Ny=(", Ny[1], ",", Ny[2], "); sum(Nx)=", sum(Nx), "\n", sep = "")
-  for (outcome in c("cases", "noncases")) {
-    counts <- nyx[, outcome]
-    cat(outcome, ": represented profiles=", sum(counts > 0), "/27; zero cells=",
-        sum(counts == 0), "; count 1-4 cells=", sum(counts >= 1 & counts <= 4), "\n", sep = "")
-  }
-  cat("Across all 54 sample cells: zero=", sum(nyx == 0), "; count 1-4=",
-      sum(nyx >= 1 & nyx <= 4), "; profiles absent from both groups=",
-      sum(rowSums(nyx) == 0), "\n", sep = "")
-  cat("Ordinary case-control GLM: converged=", sample_fit$converged,
-      "; rank=", sample_fit$rank, "/7; population GLM converged=", population_fit$converged,
-      "; no redraw performed.\n", sep = "")
-  print(estimates, row.names = FALSE, digits = 5)
-  cat("Shape checks passed: numeric Ny length 2, Nx length 27, nyx 27x2\n",
-      "(columns noncases, cases), and x 27x6, with matching profile order.\n",
-      "Full 27-profile input is NOT numerically safe for existing lt(): two Nx=0\n",
-      "terms evaluate 0*log(0) to NaN. The existing pilot omits zero-Nx profiles.\n",
-      "Its compatible active view is Nx length 25, nyx 25x2, x 25x6, same Ny;\n",
-      "the omitted outcome cells are necessarily zero. No methodology modified.\n")
   active <- Nx > 0
   stopifnot(sum(active) == 25L, qr(cbind(1, x[active, , drop = FALSE]))$rank == 7L)
   application[[p]] <- list(seed = seeds[[p]], RNG = RNGkind(), observed = observed,

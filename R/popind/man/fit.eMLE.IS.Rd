@@ -4,9 +4,11 @@
 \usage{
 fit.eMLE.IS(param, x, Ny, Nx, nyx, s, p1.j,
             distr = c("binomial", "multinomial"), max.zero.rounds = 3,
-            seed = NULL)
+            seed = NULL, fit = TRUE)
 }
 \arguments{
+\item{fit}{Whether to fit after generating the bank. FALSE returns the same retained tables and normalised inverse-proposal weights without optimisation; the default TRUE preserves the existing calculation.}
+
 \item{param}{Finite starting coefficients, including the intercept.}
 \item{x}{Numeric vector or matrix of covariates, one row per joint profile.}
 \item{Ny}{Population totals ordered outcome 0, outcome 1.}

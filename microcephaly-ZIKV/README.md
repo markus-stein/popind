@@ -1,16 +1,65 @@
 # Microcephaly & ZIKV
 
-Supporting material for *Combining Case-Control and Population Data: An Application to Zika-Associated Microcephaly in Brazil*.
+*Combining Case-Control and Population Data: An Application to Zika-Associated Microcephaly in Brazil*
 
-Start with the **[Zika and microcephaly tutorial](https://markus-stein.github.io/popind/microcephaly-ZIKV/zika.html)** ([R Markdown source](zika.Rmd)). It follows acquisition of the original SINASC archive and published supplementary PDF, extraction and preparation of the sample, construction of population margins, statistical analysis and interpretation.
+## R code and tutorial
 
-The tutorial covers joint margins, separate margins and maternal-age margin only, each with population case totals 89 and 31. It distinguishes observed age margins from hypothetical ZIKV sensitivity margins and reuses existing research functions rather than implementing alternative estimators.
+- [application_paper.R](../application_paper.R) — Complete statistical analysis.
+- [R/](../R/) — Statistical functions.
+- [Tutorial (HTML)](zika.html) | [R Markdown](zika.Rmd)
 
-- [application_paper.R](../application_paper.R): authoritative full-analysis script called from the repository root.
-- [Data acquisition](../DATA_SOURCES.md).
-- [Reference results](../reference/paper2_appendix_20261120/tables/paper2_public_summary.rds).
-- [Execution instructions and computational limits](../README.md).
+Follow the [installation instructions](../README.md) and run the commands from the project root.
 
-Use `Rscript --vanilla application_paper.R --mode=check` for dependency checks; `--mode=fast` regenerates tables from saved results. `Rscript --vanilla application_paper.R` acquires/reuses the original data and executes all six configurations, including expensive fits. The tutorial explains both automatic and manual acquisition and the existing functions' inputs and outputs.
+## Data sources
 
-Rendering uses the distributed numerical summary and one short deterministic fit. It does not run the production analysis. The full application was reproduced on 27 November 2026: all 78 table ORs and confidence intervals matched the submitted-reference summaries exactly. The documented importance-sampling limitations remain. Open [index.html](../index.html) to read the HTML tutorial locally; GitHub Pages deployment is independent of analytical reproduction.
+### SINASC 2016
+
+Population data are obtained from the Brazilian Ministry of Health.
+
+- [Official database](https://dadosabertos.saude.gov.br/dataset/sistema-de-informacao-sobre-nascidos-vivos-sinasc)
+- [Download SINASC 2016](https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2016_csv.zip)
+
+The original data are downloaded automatically. Alternatively, download the ZIP file manually and save it as:
+
+`inputs/raw/SINASC_2016_csv.zip`
+
+### Case-control study
+
+Individual-level data are obtained from Annex Table 1 of the supplementary material published by de Araújo et al. (2016).
+
+- [Original article](https://doi.org/10.1016/S1473-3099(16)30318-8)
+- [Supplementary material](https://ars.els-cdn.com/content/image/1-s2.0-S1473309916303188-mmc1.pdf)
+
+If automatic downloading is restricted, obtain the seven-page supplementary PDF through the publisher's website and save it as:
+
+`inputs/raw/de_araujo_2016_mmc1.pdf`
+
+The R code extracts the individual observations from PDF pages 3–6.
+
+## Statistical analysis
+
+```sh
+Rscript --vanilla application_paper.R
+```
+
+The script prepares the original data and performs the analyses under three settings:
+
+- Complete joint population margins.
+- Separate population margins.
+- Maternal-age margin only.
+
+The full analysis can be computationally intensive.
+
+To generate results from saved numerical objects without repeating the full analysis:
+
+```sh
+Rscript --vanilla application_paper.R --mode=fast
+```
+
+Results are written under `generated/`. Saved numerical results are available in [reference/](../reference/paper2_appendix_20261120/).
+
+## Reproducibility
+
+The tutorial discusses the importance-sampling and inference limitations of the analyses. The submitted restricted-support counts in Table B1 are retained separately because their original counting procedure has not been recovered.
+
+Further information on data acquisition and attribution is available in [DATA_SOURCES.md](../DATA_SOURCES.md).

@@ -1,8 +1,9 @@
 # Original Paper 1 sampling, inverse-proposal weights and fitting sequence.
 fit.eMLE.IS <- function(param, x, Ny, Nx, nyx, s, p1.j,
                         distr=c("binomial","multinomial"), max.zero.rounds=3,
-                        seed=NULL){
+                        seed=NULL, fit=TRUE){
   distr <- match.arg(distr)
+  if(!is.logical(fit) || length(fit)!=1L || is.na(fit))stop("fit must be TRUE or FALSE")
   if(!is.matrix(nyx) || !is.numeric(nyx) || ncol(nyx)!=2 || nrow(nyx)<2 ||
      any(!is.finite(nyx)) || any(nyx<0) || any(nyx!=floor(nyx)))
     stop("nyx must be a J by 2 nonnegative integer matrix, J >= 2.")
@@ -57,8 +58,8 @@ fit.eMLE.IS <- function(param, x, Ny, Nx, nyx, s, p1.j,
   if(!is.finite(total) || total<=0) stop("Sum of inverse-proposal weights overflowed or is invalid.")
   wt <- inv/total
   if(any(!is.finite(wt)) || any(wt<=0)) stop("Normalised inverse-proposal weights are invalid or underflowed.")
-  fit <- fit.eMLE(param=param,x=x,Ny=Ny,Nx=Nx,nyx=nyx,
-                  Nt1x=proposal$N1j,wt=wt)
+  fit <- if(fit) fit.eMLE(param=param,x=x,Ny=Ny,Nx=Nx,nyx=nyx,
+                  Nt1x=proposal$N1j,wt=wt) else NULL
   list(fit=fit,proposal=proposal,weights=wt,rejection_info=proposal$rejection_info,
        inputs=list(param=param,x=x,Ny=Ny,Nx=Nx,nyx=nyx,s=s,p1.j=p1.j,
                    distr=distr,max.zero.rounds=max.zero.rounds,seed=seed),

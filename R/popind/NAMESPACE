@@ -21,3 +21,7 @@ export(compatible.tables)
 export(check.alignment)
 export(fit.eMLE)
 export(fit.eMLE.IS)
+
+export(prepare.casecontrol)
+export(casecontrol.methods)
+export(fit.casecontrol)

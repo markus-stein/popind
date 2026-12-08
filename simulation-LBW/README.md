@@ -1,16 +1,69 @@
 # Simulations & LBW
 
-Supporting material for *Estimated Likelihood and Survey Calibration for Combining Case-Control and Ecological Data*.
+*Estimated Likelihood and Survey Calibration for Combining Case-Control and Ecological Data*
 
-- [Simulation studies (.R)](simulations.R) · [Simulation results](https://markus-stein.github.io/popind/simulation-LBW/simulations.html) · [R Markdown source](simulations.Rmd).
-- [Low birth weight application (.R)](low-birth-weight.R) · [LBW results](https://markus-stein.github.io/popind/simulation-LBW/low-birth-weight.html) · [R Markdown source](low-birth-weight.Rmd).
-- [methods_paper.R](../methods_paper.R): methods, simulation studies and the LBW application. It reuses the [original research functions](../R/functions_01.R) without requiring package installation.
-- [Data acquisition](../DATA_SOURCES.md).
-- [Reference results](../reference/paper1_current_20261119/submitted_F1_F7.tex).
-- [Execution instructions and computational limits](../README.md).
+## R code
 
-Download the complete repository and open its RStudio project. From the root, use `Rscript --vanilla methods_paper.R --mode=check` for dependency checks or `--mode=fast` for saved-result regeneration. `Rscript --vanilla methods_paper.R` executes the full study, including expensive simulations. For independent execution in RStudio, run `source("simulation-LBW/simulations.R")` or `source("simulation-LBW/low-birth-weight.R")` from the project root. These scripts use new output directories; do not overwrite completed runs.
+- [simulations.R](simulations.R) — Simulation studies.
+- [low-birth-weight.R](low-birth-weight.R) — Low birth weight application.
+- [methods_paper.R](../methods_paper.R) — Complete analysis workflow.
+- [R/](../R/) — Statistical functions.
 
-The default remains 1,000 simulation replications. Set `options(paper1.nsim=2)` before sourcing `simulations.R` for a reduced run, or use `methods_paper.R --nsim=2` for the complete workflow with fewer simulation replications. Use a new output directory for different settings. The original seeds, proposal sizes and acceptance rules are unchanged.
+Follow the [installation instructions](../README.md) and run the scripts from the project root.
 
-Rendering reads the distributed numerical references and runs only the small teaching examples. The LBW production fits were reproduced on 28 November 2026; the full simulation rerun remains pending. The HTML files can also be opened locally after downloading the repository, starting at [index.html](../index.html).
+## Simulation studies
+
+```r
+source("simulation-LBW/simulations.R")
+```
+
+The simulation settings are defined in the script. The default is 1,000 accepted replications per scenario.
+
+For a shorter run:
+
+```r
+options(paper1.nsim = 2)
+source("simulation-LBW/simulations.R")
+```
+
+The full simulation study is computationally intensive.
+
+## Low birth weight application
+
+The application uses SINASC 2024 data from the Brazilian Ministry of Health.
+
+- [Official database](https://dadosabertos.saude.gov.br/dataset/sistema-de-informacao-sobre-nascidos-vivos-sinasc)
+- [Download SINASC 2024](https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2024_csv.zip)
+
+The original data are downloaded automatically. Alternatively, download the ZIP file manually and save it as:
+
+`inputs/raw/SINASC_2024_csv.zip`
+
+Run the application independently:
+
+```r
+source("simulation-LBW/low-birth-weight.R")
+```
+
+The estimates, standard errors and confidence intervals are available in the R object `comparison`.
+
+## Complete analysis
+
+```sh
+Rscript --vanilla methods_paper.R
+```
+
+To generate outputs from saved results without repeating the full analysis:
+
+```sh
+Rscript --vanilla methods_paper.R --mode=fast
+```
+
+Saved results are available in [reference/](../reference/paper1_current_20261119/). The final replication-level objects for the 2×2×2 simulations are unavailable; fast mode retains their submitted tables and figures.
+
+## R Markdown
+
+- Simulation studies: [HTML](simulations.html) | [R Markdown](simulations.Rmd)
+- Low birth weight: [HTML](low-birth-weight.html) | [R Markdown](low-birth-weight.Rmd)
+
+Further information on data sources is available in [DATA_SOURCES.md](../DATA_SOURCES.md).

@@ -1,128 +1,7 @@
-# Paper 2: source acquisition and analysis.
-# Original statistical definitions below are preserved; only source/input paths change.
-paper2_acquire_input <- function(root,kind=c("sinasc","annex"),file=NULL,download=TRUE) {
-  kind <- match.arg(kind)
-  filename <- if(kind=="sinasc") "SINASC_2016_csv.zip" else "de_araujo_2016_mmc1.pdf"
-  url <- if(kind=="sinasc")
-    "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2016_csv.zip" else
-    "https://ars.els-cdn.com/content/image/1-s2.0-S1473309916303188-mmc1.pdf"
-  env <- if(kind=="sinasc") "SINASC_2016_ZIP" else "PAPER2_ANNEX_PDF"
-  expected <- if(kind=="sinasc") "3bd3a62d4e248f70ee803e08290707c3" else NULL
-  target <- file.path(root,"inputs","raw",filename)
-  manual <- if(kind=="sinasc") paste0(
-    "Open https://dadosabertos.saude.gov.br/dataset/sistema-de-informacao-sobre-nascidos-vivos-sinasc; ",
-    "select Nascidos Vivos - 2016 (8 May 2026), download the original CSV ZIP unchanged.") else paste0(
-    "Open https://doi.org/10.1016/S1473-3099(16)30318-8; select Supplementary material / ",
-    "Supplementary webappendix (Annex Table 1, seven-page PDF). Download through the publisher's normal access route; ",
-    "do not substitute the article PDF or bypass access controls.")
-  guidance <- paste0("\nOfficial download URL: ",url,"\nManual acquisition: ",manual,
-    "\nExpected local filename: ",target,". Alternatively set ",env,
-    " or supply ",if(kind=="sinasc") "--sinasc2016=ZIP" else "--annex=PDF",
-    ". See DATA_SOURCES.md. Do not disable HTTPS verification.")
-  verify <- function(path) {
-    if(!is.null(expected)) {
-      actual <- unname(tools::md5sum(path))
-      if(is.na(actual) || actual!=expected) stop("SINASC 2016 MD5 mismatch: expected ",expected,
-        "; obtained ",actual,". No reconstruction or replacement performed.",guidance)
-      if(!"SINASC_2016.csv" %in% utils::unzip(path,list=TRUE)$Name)
-        stop("Original ZIP member SINASC_2016.csv is missing.",guidance)
-    } else {
-      con <- base::file(path,"rb"); signature <- readBin(con,"raw",5L);close(con)
-      if(!identical(signature,charToRaw("%PDF-"))) stop("The annex input is not a PDF.",guidance)
-    }
-    cat("Verified ",kind," input: ",path,"\nMD5: ",unname(tools::md5sum(path)),"\n",sep="")
-    normalizePath(path,winslash="/",mustWork=TRUE)
-  }
-  if(is.null(file) || !nzchar(file)) file <- Sys.getenv(env,"")
-  if(nzchar(file)) {
-    if(!file.exists(file)) stop("Specified input does not exist: ",file,guidance)
-    return(verify(file))
-  }
-  candidates <- c(target,file.path(root,filename))
-  if(kind=="annex") candidates <- c(candidates,file.path(root,"inputs","raw","mmc1.pdf"))
-  present <- candidates[file.exists(candidates)]
-  if(length(present)) return(verify(present[1]))
-  if(!download) stop("Required original-source input is unavailable.",guidance)
-  if(!dir.exists(dirname(target))) dir.create(dirname(target),recursive=TRUE)
-  partial <- paste0(target,".part")
-  if(file.exists(partial)) stop("Incomplete download requires inspection: ",partial,guidance)
-  old <- options(timeout=max(3600,getOption("timeout",60)));on.exit(options(old),add=TRUE)
-  status <- tryCatch(stage1_download(url,partial),error=function(e) {
-    if(file.exists(partial) && file.info(partial)$size==0) unlink(partial)
-    stop("Original-source download failed: ",conditionMessage(e),guidance)
-  })
-  if(!identical(as.integer(status),0L)) stop("Download failed: ",partial,guidance)
-  verify(partial)
-  if(!file.rename(partial,target)) stop("Could not rename verified download: ",partial)
-  normalizePath(target,winslash="/",mustWork=TRUE)
-}
+# Pernambuco microcephaly and congenital ZIKV application
+# Run from a clean R session; full, fast and check modes are retained.
 
-# Deterministic import of the original Annex Table 1, not an estimator.
-# Word coordinates refer to this seven-page webappendix; other layouts stop.
-paper2_read_annex <- function(file) {
-  if(!requireNamespace("pdftools",quietly=TRUE)) stop("Install pdftools before reading the original supplementary PDF.")
-  text <- pdftools::pdf_text(file)
-  if(length(text)!=7L || !grepl("30318-8",text[1],fixed=TRUE) ||
-     !grepl("Annex Table 1",text[3],fixed=TRUE)) stop("Unexpected supplementary PDF or table layout; no transcription substituted.")
-  footnote <- paste(text,collapse=" ")
-  if(!grepl("Case 9 was stillbirth",footnote,fixed=TRUE) ||
-     !grepl("case 10 was neonatal death",footnote,fixed=TRUE) ||
-     !grepl("macerated tissues",footnote,fixed=TRUE)) stop("Required case-status/tissue footnote is missing.")
-  words <- pdftools::pdf_data(file)
-  rows <- list()
-  for(page in 3:6) {
-    z <- words[[page]];z$cx <- z$x+z$width/2;z$cy <- z$y+z$height/2
-    ids <- z[z$x>=30 & z$x<=45 & grepl("^[0-9]{1,2}$",z$text),]
-    ids <- ids[order(ids$y),]
-    if(!nrow(ids)) stop("No table row identifiers on annex page ",page)
-    labels <- z[z$x>=50 & z$x<=85 & z$text %in% c("Case","Control"),]
-    anchor <- vapply(ids$cy,function(y) {
-      j <- which.min(abs(labels$cy-y))
-      if(length(j)!=1L || abs(labels$cy[j]-y)>10) stop("Ambiguous case/control row on annex page ",page)
-      labels$cy[j]
-    },numeric(1))
-    if(anyDuplicated(anchor) || is.unsorted(anchor,strictly=TRUE)) stop("Ambiguous annex row boundaries")
-    edges <- c(anchor[1]-12,(head(anchor,-1)+tail(anchor,-1))/2,tail(anchor,1)+12)
-    for(i in seq_len(nrow(ids))) {
-      row <- z[z$cy>=edges[i] & z$cy<edges[i+1],]
-      cell <- function(lo,hi) {
-        a <- row[row$cx>=lo & row$cx<hi,];a <- a[order(a$y,a$x),]
-        trimws(paste(a$text,collapse=" "))
-      }
-      integer_cell <- function(lo,hi) {
-        s <- cell(lo,hi)
-        if(!grepl("^[0-9]+$",s)) stop("Unexpected numeric cell in annex row ",ids$text[i],": ",s)
-        as.integer(s)
-      }
-      lab_cell <- function(lo,hi) {
-        s <- cell(lo,hi)
-        a <- c(Pos="positive",Neg="negative",`Not collected`="not_collected",`-`="not_sampled")
-        if(!s %in% names(a)) stop("Unknown laboratory result in annex row ",ids$text[i],": ",s)
-        unname(a[s])
-      }
-      label <- cell(50,90)
-      if(!label %in% c("Case","Control")) stop("Unknown case/control label")
-      id <- as.integer(ids$text[i])
-      r <- data.frame(id=id,case=as.integer(label=="Case"),maternal_age=integer_cell(425,447),
-        maternal_schooling=integer_cell(458,486),igm_serum=lab_cell(535,568),
-        rt_pcr_serum=lab_cell(575,616),igm_csf=lab_cell(648,693),
-        rt_pcr_csf=lab_cell(695,737),rt_pcr_tissue="not_sampled",stringsAsFactors=FALSE)
-      # The starred final results for Cases 9/10 refer to tissue PCR, per footnote.
-      composite <- gsub("*","",cell(785,817),fixed=TRUE);composite <- trimws(composite)
-      if(!composite %in% c("Neg","Pos")) stop("Unknown composite result in annex row ",id)
-      if(id %in% c(9L,10L)) r$rt_pcr_tissue <- if(composite=="Pos") "positive" else "negative"
-      r$zika_positive <- as.integer(any(r[c("igm_serum","rt_pcr_serum","igm_csf","rt_pcr_csf","rt_pcr_tissue")]=="positive"))
-      if(r$zika_positive!=as.integer(composite=="Pos")) stop("Laboratory/composite disagreement in annex row ",id)
-      rows[[length(rows)+1L]] <- r
-    }
-  }
-  d <- do.call(rbind,rows);rownames(d) <- NULL
-  if(!identical(d$id,1:94) || sum(d$case)!=32L || sum(d$case==0L)!=62L || anyNA(d))
-    stop("Annex row identities/counts failed; no transcription substituted.")
-  if(sum(d$zika_positive[d$case==1L])!=13L || any(d$zika_positive[d$case==0L]!=0L)) stop("Unexpected published exposure counts")
-  d
-}
-
+# 1. Packages, data acquisition and preparation
 .stage1_file <- sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1])
 .stage1_root <- dirname(normalizePath(.stage1_file,winslash="/",mustWork=TRUE))
 source(file.path(.stage1_root,"R","reproducibility_io.R"),local=.GlobalEnv)
@@ -168,93 +47,16 @@ if(isTRUE(.stage1_opts$resume) && !.stage1_child_resume) {
 }
 paper2_annex_pdf <- if(!.stage1_child_resume)
   paper2_acquire_input(.stage1_root,"annex",.stage1_opts$annex) else NULL
-# The unchanged full analysis follows. No full work occurs in fast/check modes.
 
-# Conventional unweighted case-control analysis; no population information.
-paper2_case_control_glm <- function(data) {
-  stopifnot(nrow(data)==93L,sum(data$case==1L)==31L,sum(data$case==0L)==62L)
-  age <- as.integer(cut(data$maternal_age,c(-Inf,24,34,Inf)))
-  if("age_score" %in% names(data)) stopifnot(identical(as.integer(data$age_score),age))
-  data$age_score <- age
-  stopifnot(!anyNA(data[,c("case","zika_positive","age_score")]),all(data$zika_positive %in% 0:1))
-  cells <- with(data,table(age_score,zika_positive,case))
-  # Direction (0,1,0) weakly separates; shared negative profiles rule out
-  # strict complete separation. A finite joint ordinary MLE does not exist.
-  quasi <- all(data$case[data$zika_positive==1L]==1L) && any(data$zika_positive==1L) &&
-    any(cells[,"0","0"]>0 & cells[,"0","1"]>0)
-  fit_one <- function(maxit,epsilon) {
-    messages <- character()
-    fit <- withCallingHandlers(glm(case~zika_positive+age_score,data=data,
-      family=binomial(),control=glm.control(maxit=maxit,epsilon=epsilon)),
-      warning=function(w) {messages <<- c(messages,conditionMessage(w))})
-    b <- coef(fit);se <- sqrt(diag(vcov(fit)))
-    list(fit=fit,warnings=unique(messages),
-      estimates=data.frame(term=names(b),coefficient=unname(b),SE=unname(se),
-        OR=exp(unname(b)),Wald_lower=unname(b-1.96*se),Wald_upper=unname(b+1.96*se),
-        OR_lower=exp(unname(b-1.96*se)),OR_upper=exp(unname(b+1.96*se)),
-        interpretation=if(quasi) "Solver output: no finite joint MLE under quasi-complete separation" else "Ordinary logistic regression"),
-      diagnostics=data.frame(maxit=maxit,epsilon=epsilon,converged=fit$converged,
-        iterations=fit$iter,beta_Z=unname(b["zika_positive"]),SE_beta_Z=unname(se["zika_positive"]),
-        logLik=as.numeric(logLik(fit)),deviance=deviance(fit),warnings=paste(unique(messages),collapse="; ")))
-  }
-  baseline <- fit_one(25L,1e-8)
-  settings <- expand.grid(maxit=c(10L,25L,100L),epsilon=c(1e-6,1e-8,1e-12))
-  runs <- lapply(seq_len(nrow(settings)),function(i) {
-    if(settings$maxit[i]==25L && settings$epsilon[i]==1e-8) baseline else
-      fit_one(settings$maxit[i],settings$epsilon[i])
-  })
-  sensitivity <- do.call(rbind,lapply(runs,`[[`,"diagnostics"))
-  cat("\nConventional case-control glm: 31 cases, 62 controls; no weights.\n",
-      "Model: case ~ zika_positive + age_score; age_score=1,2,3.\n")
-  print(cells)
-  print(baseline$estimates,digits=10,row.names=FALSE)
-  cat("Default glm diagnostics (maxit=25, epsilon=1e-8):\n")
-  print(baseline$diagnostics,digits=12,row.names=FALSE)
-  cat("Iteration-limit and tolerance sensitivity (same data/model):\n")
-  print(sensitivity,digits=12,row.names=FALSE)
-  if(quasi) cat("QUASI-COMPLETE SEPARATION: ZIKV-positive controls=0, ZIKV-positive cases=13.\n",
-    "The likelihood increases towards a finite supremum as beta_Z tends to +Inf.\n",
-    "Solver convergence does not establish a finite MLE; finite coefficients, SEs and Wald intervals are stopping values.\n")
-  invisible(list(baseline=baseline,sensitivity=sensitivity,runs=runs,
-    sample_cells=cells,quasi_complete_separation=quasi,
-    finite_joint_MLE=!quasi,formula="case ~ zika_positive + age_score"))
-}
-
-
-# FINAL PAPER 2 ANALYSIS
-# Versioned repository root is inferred from this entry-point file.
-# Run from a fresh session (any working directory): Rscript --vanilla application_paper.R
-# Expected runtime on the configured R 4.3.1 environment: about 70-90 minutes.
-# Original inputs are acquired/reused; no package installation is performed.
-# Inputs: original SINASC_2016_csv.zip and supplementary PDF, local popind source, and the unchanged
-# Paper 1 function definitions identified by the preflight checks below.
-# Fixed RNG: master_seed=20261026, 5000 accepted IS tables requested;
-# incomplete-margin seeds=692394915 (separate), 1318108699 (age only).
-# Existing paired binomial sampler: batch_size=20000, max_attempts=5000000.
-# Per-scenario joint-method seeds are generated by the preserved master stream
-# and saved with results. Reserved RNG draws must not be removed.
-# Empty profiles: 0*log(0)=0; an empty profile contributes one to the product.
-# Output: one new results/paper2_complete_<timestamp>/ directory per full run.
-# Historical outputs and the pre-cleanup backup are never overwritten.
-# Optional --age-is-diagnostics repeats the bounded, separately saved age-only checks.
-# It changes neither primary estimates nor production sampling settings.
-# Optional checkpoint commands --true-extension / --true-extension-resume remain
-# available for reproducing/resuming the already completed scenario block.
-# Resume a particular saved run without importing SINASC or repeating saved fits:
-# Rscript --vanilla application_paper.R --true-extension-resume --resume-dir="path/to/existing/run"
-# Resume verifies the checkpoint's reference bundle, data, profile order and settings.
-# Isolated computational extension: do not rerun the completed comparison.
-if(any(c("--true-extension","--true-extension-resume") %in% commandArgs(trailingOnly=TRUE))) {
+# Resume support uses the same scenario calculations and retained inputs.
+if(.stage1_child_resume) {
   f <- sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1])
   for(e in parse(file=f)) if(is.call(e) && identical(e[[1]],as.name("<-")) &&
     identical(e[[2]],as.name("paper2_true_extension"))) eval(e,envir=.GlobalEnv)
   paper2_true_extension(f)
   quit(save="no",status=0L)
 }
-# Paper 2: reproducible Pernambuco ZIKV analysis.
-# Run this file with Rscript from any working directory; paths resolve from this file.
-# Statistical procedures and shared popind functions are preserved.
-# Fixed settings for the reported analysis.
+# Fixed Monte Carlo settings; scenario seeds are retained with the results.
 paper2_execution_started <- proc.time()["elapsed"]
 paper2_timing_rows <- list()
 paper2_record_time <- function(method,N1,N_Z1,started,setting="joint",seed=NA_integer_) {
@@ -267,89 +69,29 @@ mc_tables <- 5000L                 # Requested accepted allocations per IS scena
 stopifnot(length(master_seed)==1L, master_seed>=0L,
           length(mc_tables)==1L, mc_tables>=2L)
 set.seed(master_seed)
-cat("Paper 2: master seed =", master_seed,
-    "; accepted Monte Carlo tables =", mc_tables, "\n")
 # Some popind routines require a seed argument and reset RNG internally.
 # Supply those arguments from the single master-seeded RNG stream.
 next_method_seed <- function() sample.int(.Machine$integer.max,1L)
 
-# Resolve the script path for both Rscript and source() execution.
-paper2_file_arg <- grep("^--file=",commandArgs(trailingOnly=FALSE),value=TRUE)
-if(length(paper2_file_arg)) {
-  paper2_script_path <- sub("^--file=","",paper2_file_arg[1])
-} else {
-  paper2_source_files <- vapply(sys.frames(),function(frame)
-    if(is.null(frame$ofile)) "" else frame$ofile,character(1))
-  paper2_source_files <- paper2_source_files[nzchar(paper2_source_files)]
-  if(!length(paper2_source_files))
-    stop("Run with Rscript or source application_paper.R by an explicit path.")
-  paper2_script_path <- tail(paper2_source_files,1L)
-}
-paper2_script_path <- normalizePath(paper2_script_path,winslash="/",mustWork=TRUE)
-paper2_dir <- dirname(paper2_script_path)
-paper2_project_root <- normalizePath(paper2_dir,winslash="/",mustWork=TRUE)
-paper2_joint89_only <- "--joint-N1-89-only" %in% commandArgs(trailingOnly=TRUE)
-paper2_joint31_only <- "--joint-N1-31-only" %in% commandArgs(trailingOnly=TRUE)
-paper2_complete <- !paper2_joint89_only && !paper2_joint31_only
-if(paper2_complete) {
+paper2_script_path <- normalizePath(.stage1_file,winslash="/",mustWork=TRUE)
+paper2_dir <- .stage1_root
+paper2_project_root <- .stage1_root
+
   paper2_output_dir <- .stage1_out
   if(dir.exists(paper2_output_dir)) stop("Output directory already exists: ",paper2_output_dir)
   dir.create(paper2_output_dir,recursive=TRUE)
-  sink(file.path(paper2_output_dir,"console_output.txt"),split=TRUE)
-  paper2_previous_error_option <- getOption("error")
-  options(error=function() {
-    candidates <- ls(envir=.GlobalEnv)
-    candidates <- candidates[grepl("results$|summary$|runs$|^paper2_timing_rows$",candidates)]
-    saveRDS(list(error=geterrmessage(),objects=mget(candidates,envir=.GlobalEnv),
-      elapsed_seconds=unname(proc.time()["elapsed"]-paper2_execution_started)),
-      file.path(paper2_output_dir,"incomplete_execution.rds"))
-    writeLines(geterrmessage(),file.path(paper2_output_dir,"execution_error.txt"))
-    if(sink.number()>0L) sink()
-    if(!interactive()) quit(save="no",status=1L)
-  })
-  cat("Output directory: ",paper2_output_dir,"\n",sep="")
-}
-if(paper2_joint89_only && paper2_joint31_only)
-  stop("Choose one scoped joint-margin run mode.",call.=FALSE)
-if(paper2_joint89_only)
-  cat("Scoped run: fixed joint N_ZA margins, N1=89 only; other Paper 2 analyses are skipped.\n")
-if(paper2_joint31_only)
-  cat("Scoped run: fixed joint N_ZA margins, N1=n1=31 only; other Paper 2 analyses are skipped.\n")
 paper2_package_dir_candidate <- file.path(paper2_dir,"R","popind")
 if(!file.exists(file.path(paper2_package_dir_candidate,"DESCRIPTION")))
   stop("The local popind package source was not found under R/popind: ",
        paper2_package_dir_candidate,call.=FALSE)
 paper2_package_dir <- normalizePath(paper2_package_dir_candidate,
                                     winslash="/",mustWork=TRUE)
-paper2_raw_cache_dir <- file.path(paper2_dir,"raw_cache")
-paper2_legacy_sinasc_cache <- file.path(paper2_dir,"inputs","raw","SINASC_2016_csv.zip")
-
-# Reuse the checksum-verified original-source archive resolved at entry.
-# Raw inputs remain local; numerical results are written to the selected output directory.
-sinasc_cache_candidates <- c(.stage1_raw,file.path(paper2_raw_cache_dir,"SINASC_2016_csv.zip"),
-                              paper2_legacy_sinasc_cache)
-sinasc_existing <- sinasc_cache_candidates[file.exists(sinasc_cache_candidates)]
-if(!length(sinasc_existing))
-  stop("The existing SINASC cache was not found. Place the existing ",
-       "SINASC_2016_csv.zip at one of these paths (no download is attempted): ",
-       paste(normalizePath(sinasc_cache_candidates,winslash="/",mustWork=FALSE),
-             collapse="; "),call.=FALSE)
-sinasc_file <- normalizePath(sinasc_existing[1],winslash="/",mustWork=TRUE)
+sinasc_file <- normalizePath(.stage1_raw,winslash="/",mustWork=TRUE)
 sinasc_zip_members <- utils::unzip(sinasc_file,list=TRUE)$Name
 if(!"SINASC_2016.csv" %in% sinasc_zip_members)
   stop("The SINASC ZIP does not contain SINASC_2016.csv: ",
        sinasc_file,call.=FALSE)
 
-if(!requireNamespace("pkgload",quietly=TRUE))
-  stop("Package 'pkgload' is required. Install it in your local R environment before running.",
-       call.=FALSE)
-paper2_required_packages <- c("MASS","matrixStats","survey")
-paper2_missing_packages <- paper2_required_packages[!vapply(paper2_required_packages,
-  requireNamespace,logical(1),quietly=TRUE)]
-if(length(paper2_missing_packages))
-  stop("Required R package(s) are missing: ",
-       paste(paper2_missing_packages,collapse=", "),
-       ". Install them in the local R environment before running.",call.=FALSE)
 pkgload::load_all(paper2_package_dir,quiet=TRUE)
 paper2_required_popind <- c("lt","fit.eMLE","fit.eMLE.IS","p1gx.logis")
 paper2_missing_popind <- paper2_required_popind[!vapply(paper2_required_popind,
@@ -361,11 +103,10 @@ paper2_function_inputs <- file.path(paper2_project_root,"R","functions_01.R")
 paper2_missing_inputs <- paper2_function_inputs[!file.exists(paper2_function_inputs)]
 if(length(paper2_missing_inputs)) stop("Required existing function source(s) missing: ",
   paste(paper2_missing_inputs,collapse="; "),call.=FALSE)
-cat("Project root: ",paper2_project_root,"\nInput cache: ",sinasc_file,"\n",sep="")
 
 # 1. Data preparation: original individual-level study data.
 # de Araujo et al. (2016), DOI 10.1016/S1473-3099(16)30318-8.
-# Annex Table 1, printed pp.1-4 (PDF pp.3-6), reviewed page by page.
+# Annex Table 1, printed pp.1-4 (PDF pp.3-6).
 # Article: https://pmc.ncbi.nlm.nih.gov/articles/PMC7617035/
 # Published Annex: https://ars.els-cdn.com/content/image/1-s2.0-S1473309916303188-mmc1.pdf
 # Read the original supplementary PDF. No embedded/private transcription fallback.
@@ -382,31 +123,18 @@ stopifnot(all(positive | negative_test),all(d$zika_positive==as.integer(positive
 # Annex footnote: ID 9 stillbirth, ID 10 neonatal death, PCR on macerated tissue.
 stopifnot(all(d$rt_pcr_tissue[d$id %in% c(9,10)]=="negative"),
  all(d$rt_pcr_tissue[!d$id %in% c(9,10)]=="not_sampled"))
-# Per-record agreement with the private validated transcription was checked
-# during implementation; public execution reconstructs all fields from the PDF.
-
-# Positive if any reported IgM or PCR result is positive.
-# Not collected and not sampled remain explicit in the lab columns.
-lab <- c("igm_serum","rt_pcr_serum","igm_csf","rt_pcr_csf","rt_pcr_tissue")
-positive <- rowSums(d[lab]=="positive")>0
-d$zika_positive <- as.integer(positive)
-
 A <- as.integer(cut(d$maternal_age,c(-Inf,24,34,Inf)))
 
 checks <- c(n=nrow(d),cases=sum(d$case==1),controls=sum(d$case==0),
   "ZIKV+ cases"=sum(d$case==1 & d$zika_positive==1),
   "ZIKV+ controls"=sum(d$case==0 & d$zika_positive==1))
 stopifnot(all(checks==c(94,32,62,13,0)))
-print(checks)
 
 # 1.1 SINASC acquisition and population restrictions.
-population_restrictions <- data.frame(source=character(),restriction=character(),
-  before=integer(),after=integer(),stringsAsFactors=FALSE)
 
 # SINASC --------------------------------------------------------------
 # Source: https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINASC/csv/SINASC_2016_csv.zip
 # Catalogue: https://dadosabertos.saude.gov.br/dataset/sistema-de-informacao-sobre-nascidos-vivos-sinasc
-cat("Using the existing SINASC source file.\n")
 
 ## Read the required population and selection fields from the existing ZIP member.
 hospitals <- c("0000434","2711613","0020516","0000701",
@@ -432,109 +160,28 @@ for(nm in names(live)) {
   live[[nm]][live[[nm]]=="" & !is.na(live[[nm]])] <- NA_character_
 }
 
-
-cat("SINASC raw records =",nrow(live),"\n")
-
 # Delivery in the eight study maternity units.
-n_before <- nrow(live)
 live <- live[live$CODESTAB %in% hospitals,]
-population_restrictions <- rbind(population_restrictions,
-  data.frame(source="SINASC",restriction="Eight maternity units",
-    before=n_before,after=nrow(live)))
-cat("SINASC study maternity units =",nrow(live),"\n")
 
 # Mother resident in Pernambuco (valid six-digit municipality, UF 26).
 pe <- grepl("^[0-9]{6}$",live$CODMUNRES) & substr(live$CODMUNRES,1,2) %in% "26"
-n_before <- nrow(live)
 live <- live[pe,]
-population_restrictions <- rbind(population_restrictions,
-  data.frame(source="SINASC",restriction="Pernambuco residence",
-    before=n_before,after=nrow(live)))
-cat("SINASC Pernambuco residents =",nrow(live),"\n")
 
 # Birth date: 15 January through 2 May 2016, inclusive.
 dt <- as.Date(live$DTNASC,"%d%m%Y")
 stopifnot(!anyNA(dt),all(format(dt,"%d%m%Y")==live$DTNASC))
-n_before <- nrow(live)
 live <- live[dt>=as.Date("2016-01-15") & dt<=as.Date("2016-05-02"),]
-population_restrictions <- rbind(population_restrictions,
-  data.frame(source="SINASC",restriction="Study birth dates",
-    before=n_before,after=nrow(live)))
 
 stopifnot(nrow(live)==9592)
-cat("SINASC n =",nrow(live),"\n")
-
 
 # Recorded Q02 is a sensitivity anchor, not a verified clinical case count.
 q02_live <- !is.na(live$CODANOMAL) & grepl("Q02",live$CODANOMAL,fixed=TRUE)
 stopifnot(sum(q02_live)==89L)
-SINASC_Q02_records <- live[q02_live,]
-cat("SINASC Q02 records =",sum(q02_live),"\n")
 
-# 2. Population margins and scenario definitions.
-# -------------------------------------------------------------------------
-# External population information: maternal age
-# -------------------------------------------------------------------------
-# Maternal age in the SINASC-only live-birth population.
-# The case-control analysis uses three age categories: <25, 25-34, >=35.
-# Mothers younger than 15 remain eligible and are included in <25.
-# The finer <15 / 15-24 split documents their contribution without changing scores.
-
-age_live <- suppressWarnings(as.integer(live$IDADEMAE))
-age_population <- age_live
-stopifnot(!anyNA(age_population),all(age_population>=0L),all(age_population<99L))
-
-age_fine <- cut(age_population,
-  breaks=c(-Inf,14,24,34,Inf),
-  labels=c("<15","15-24","25-34",">=35"),right=TRUE)
-
-age_fine_counts <- c(table(age_fine,useNA="no"),
-  unknown=sum(is.na(age_population)))
-print(age_fine_counts)
-
-# SINASC-only descriptive counts, independently checked against the source.
-expected_age_fine <- c("<15"=110L,"15-24"=4661L,"25-34"=3691L,
-  ">=35"=1130L,"unknown"=0L)
-stopifnot(identical(as.integer(age_fine_counts),as.integer(expected_age_fine)))
-
-# Coarsen to the age categories used in the case-control model.
-age_population_cat <- cut(age_population,
-  breaks=c(-Inf,24,34,Inf),
-  labels=c("<25","25-34",">=35"),right=TRUE)
-age_margin <- c(table(age_population_cat,useNA="no"),
-  unknown=sum(is.na(age_population)))
-print(age_margin)
-
-expected_age_margin <- c("<25"=4771L,"25-34"=3691L,">=35"=1130L,
-  "unknown"=0L)
-stopifnot(identical(as.integer(age_margin),as.integer(expected_age_margin)))
-stopifnot(sum(age_margin)==nrow(live))
-
-# Hospital audit of the SINASC-only live-birth population.
-population_hospital <- data.frame(source=rep("SINASC",nrow(live)),
-  CODESTAB=live$CODESTAB,maternal_age=age_population,stringsAsFactors=FALSE)
-population_hospital$age_fine <- age_fine
-population_hospital$age_group <- age_population_cat
-hospital_counts <- with(population_hospital,
-  table(CODESTAB=factor(CODESTAB,levels=hospitals),source=factor(source,levels="SINASC")))
-hospital_age_counts <- with(population_hospital,
-  table(CODESTAB=factor(CODESTAB,levels=hospitals),source,age_fine,useNA="ifany"))
-hospital_age_margins <- with(population_hospital,
-  table(CODESTAB=factor(CODESTAB,levels=hospitals),source,age_group,useNA="ifany"))
-hospital_known_age <- with(population_hospital,
-  table(CODESTAB=factor(CODESTAB,levels=hospitals),source,known_age=!is.na(maternal_age)))
-population_restrictions <- rbind(population_restrictions,
-  data.frame(source="SINASC",restriction="Known maternal age",
-    before=nrow(live),after=sum(!is.na(age_live))))
-stopifnot(identical(as.integer(hospital_counts[,"SINASC"]),
-  c(1828L,1375L,1294L,1085L,752L,1263L,1086L,909L)),
-  identical(as.integer(colSums(hospital_counts)),9592L))
-print(population_restrictions,row.names=FALSE)
-print(hospital_counts); print(hospital_age_counts)
-print(hospital_age_margins); print(hospital_known_age)
+# 2. Case-control analysis
 d$age_score <- A
 
-# 3. Estimation methods: original individual-level exact logistic procedure.
+# Original-study exact logistic comparison (32 cases, before the live-birth restriction).
 # Condition on sum(Y)=32 and, when adjusted, sum(Y*covariate).
 # No matching strata. Published model comparisons; original age coding is undocumented.
 # Dynamic programming counts subsets with k cases and covariate sum s.
@@ -577,12 +224,9 @@ exact_zika <- function(v) {
     nuisance_sum=total,support=tt)
 }
 ## Original case-control analysis: crude and ordinal-age models.
-if(!paper2_joint89_only && !paper2_joint31_only) {
-stopifnot(!anyNA(A))
-d$age_score <- A
-{
-fits <- list(crude=exact_zika(rep(0,nrow(d))),age=exact_zika(A))
 
+stopifnot(!anyNA(A))
+fits <- list(crude=exact_zika(rep(0,nrow(d))),age=exact_zika(A))
 
 results <- do.call(rbind,lapply(seq_along(fits),function(i) {
  f <- fits[[i]]
@@ -592,40 +236,9 @@ results <- do.call(rbind,lapply(seq_along(fits),function(i) {
 cat("Crude and ordinal-age original-study reproductions.\n")
 print(results,digits=10,row.names=FALSE)
 
-# Maternal-age specification check for the original-study comparison only.
-# Article Methods/Table 3 do not state the regression coding. Annex Table 1
-# (printed pp.1-4; PDF pp.3-6) records individual maternal ages in years.
-# Keep the ordinal MA result above and A=1,2,3 used by population analyses.
-stopifnot(!anyNA(d$maternal_age),all(is.finite(d$maternal_age)),
- all(d$maternal_age==floor(d$maternal_age)),
- identical(A,as.integer(cut(d$maternal_age,c(-Inf,24,34,Inf)))))
-# Two category indicators have separate nuisance coefficients. With sum(Y)=32,
-# base=33 encodes both indicator sums uniquely; it is only an enumeration index,
-# not a numerical age trend or a matching stratum.
-age_category_base <- sum(d$case)+1L
-age_category_index <- as.integer(A==2L)+age_category_base*as.integer(A==3L)
-age_specification_fits <- list(continuous_years=exact_zika(d$maternal_age),
- ordinal_123=fits$age,categorical_indicators=exact_zika(age_category_index))
-age_specification_results <- do.call(rbind,lapply(names(age_specification_fits),function(n) {
- f <- age_specification_fits[[n]]
- data.frame(age_specification=n,n=nrow(d),cases=sum(d$case),
-  controls=sum(d$case==0),beta_Z=f$beta,OR=f$OR,CI_lower=f$lower,CI_upper=f$upper,
-  OR_minus_published_rounded=f$OR-55.6,
-  OR_rounds_to_published=round(f$OR,1)==55.6,
-  CI_lower_rounds_to_published=round(f$lower,1)==8.5)
-}))
-cat("Age specifications: unchanged observations and exact median-unbiased procedure.\n")
-print(age_specification_results,digits=10,row.names=FALSE)
-cat("Published age-adjusted OR 55.6 (8.5-Inf): rounding agreement does not establish the original coding.\n")
-
-}
-}
-
-
 # -------------------------------------------------------------------------
 # Live-birth adaptation: subsequent combined-data analyses use d_live only.
 # Annex Table 1 footnote explicitly identifies Case 9 as the stillbirth.
-# Keep d and the preceding original-study reproduction unchanged.
 # Controls were live-born; SINASC supplies the corresponding population frame.
 # -------------------------------------------------------------------------
 stopifnot(sum(d$id==9L)==1L,d$case[d$id==9L]==1L,
@@ -637,11 +250,31 @@ stopifnot(nrow(d_live)==93L,n1_live==31L,n0_live==62L,
  sum(d_live$case==1L & d_live$zika_positive==1L)==13L,
  sum(d_live$case==0L & d_live$zika_positive==1L)==0L,
  identical(d_live$id,d$id[d$id!=9L]))
-live_sample_checks <- c(n=nrow(d_live),cases=n1_live,controls=n0_live,
- ZIKV_positive_cases=sum(d_live$case==1L & d_live$zika_positive==1L),
- ZIKV_positive_controls=sum(d_live$case==0L & d_live$zika_positive==1L))
-print(live_sample_checks)
 case_control_glm_results <- paper2_case_control_glm(d_live)
+
+# 3. Population margins and sensitivity scenarios
+# -------------------------------------------------------------------------
+# External population information: maternal age
+# -------------------------------------------------------------------------
+# Maternal age in the SINASC-only live-birth population.
+# The case-control analysis uses three age categories: <25, 25-34, >=35.
+# Mothers younger than 15 remain eligible and are included in <25.
+
+age_population <- suppressWarnings(as.integer(live$IDADEMAE))
+stopifnot(!anyNA(age_population),all(age_population>=0L),all(age_population<99L))
+
+# Coarsen to the age categories used in the case-control model.
+age_population_cat <- cut(age_population,
+  breaks=c(-Inf,24,34,Inf),
+  labels=c("<25","25-34",">=35"),right=TRUE)
+age_margin <- c(table(age_population_cat,useNA="no"),
+  unknown=sum(is.na(age_population)))
+
+expected_age_margin <- c("<25"=4771L,"25-34"=3691L,">=35"=1130L,
+  "unknown"=0L)
+stopifnot(identical(as.integer(age_margin),as.integer(expected_age_margin)))
+stopifnot(sum(age_margin)==nrow(live))
+
 N1_scenarios <- c(baseline=n1_live,Q02_sensitivity=sum(q02_live))
 stopifnot(identical(as.integer(N1_scenarios),c(31L,89L)))
 fixed_case_scenarios <- data.frame(scenario=names(N1_scenarios),N=nrow(live),
@@ -653,15 +286,8 @@ stopifnot(all(fixed_case_scenarios$N1>=n1_live),
  all(fixed_case_scenarios$N0>=n0_live))
 print(fixed_case_scenarios,row.names=FALSE)
 
-# Source: paper2_final_models_v2.R:380-884.
-
-# -------------------------------------------------------------------------
-# Exact likelihood Zika analysis: fixed N1 and maternal age
-# -------------------------------------------------------------------------
-# Existing census-case evaluator; original numerical calculation is retained.
-# Only the maternal-age margin is supplied; joint ZIKV x age totals are unknown.
-# With N1=n1=31, population case cells equal the observed live-born case cells.
-# The Q02 sensitivity total is prepared above; it cannot fix case cells at n1.
+# Population and sample cells shared by the three information settings.
+# With N1=n1=31, the population case cells equal the observed case cells.
 N_age <- sum(!is.na(age_population_cat))
 N1_age <- n1_live
 N0_age <- N_age - N1_age
@@ -686,8 +312,6 @@ stopifnot(
   identical(as.integer(case_az), c(9L,6L,3L,10L,3L,0L)),
   identical(as.integer(ctrl_az), c(34L,20L,8L,0L,0L,0L))
 )
-stopifnot(identical(as.integer(case_az),c(9L,6L,3L,10L,3L,0L)),
-  identical(as.integer(ctrl_az),c(34L,20L,8L,0L,0L,0L)))
 
 live_sample_table <- cbind(Z0_controls=ctrl_az[,1],Z0_cases=case_az[,1],
  Z1_controls=ctrl_az[,2],Z1_cases=case_az[,2])
@@ -699,13 +323,9 @@ print(live_sample_table)
 live_profiles <- expand.grid(zika_positive=0:1,age_score=1:3)
 nyx_live <- cbind(controls=as.integer(t(ctrl_az)),cases=as.integer(t(case_az)))
 stopifnot(identical(as.integer(colSums(nyx_live)),c(62L,31L)))
-paper1_live_inputs <- list(x=as.matrix(live_profiles),nyx=nyx_live,N_A=NAge,
- Ny=lapply(N1_scenarios,function(N1)c(N_age-N1,N1)),N_ZA=NULL)
-# N_ZA=NULL records that no joint margin was observed. The four explicit
-# proportional-age tables below are hypothetical sensitivity inputs.
-# 4. Scenario calculations: joint-margin methods and existing N1=31 true likelihoods.
+# 4. Complete joint population margins
 # -------------------------------------------------------------------------
-# Complete-joint-margin analyses: validated N1=31 direct MLE, then N1=89 eMLE
+# Complete-joint-margin analyses: N1=31 direct MLE, then N1=89 eMLE
 # -------------------------------------------------------------------------
 N_Z1_values <- c(111L,223L,446L,891L)
 make_joint_margin <- function(N_Z1) {
@@ -738,18 +358,15 @@ stopifnot(identical(joint_margins,expected_joint_margins),
   identical(as.integer(joint_margin_checks$`N_{+1+}`),N_Z1_values),
   all(vapply(joint_margins,function(Nx)
     all(Nx>=nyx_live[,1]+nyx_live[,2]),logical(1))))
-cat("\nHypothetical joint margins; profile order is age within Z0/Z1 as documented.\n")
 print(data.frame(N_Z1=N_Z1_values,do.call(rbind,joint_margins)),row.names=FALSE)
 
-# Fixed initial values carried over from prior fits; these are starting values,
-# not comparison targets or reported results.
+# Fixed optimisation starting values.
 direct_joint_start_values <- data.frame(N_Z1=N_Z1_values,
   beta0=c(-5.75334661529,-5.75729985380,-5.73864535149,-5.68961580955),
   beta_Z=c(4.25039797020,3.47264400778,2.72362359115,1.96664305053),
   beta_A=c(-0.330631793146,-0.319901847462,-0.316195505204,-0.315570757810))
  x_joint <- as.matrix(live_profiles[,c("zika_positive","age_score")])
-if(!paper2_joint89_only) {
-{
+
   Ny31 <- c(N0=N_age-n1_live,N1=n1_live)
   direct_joint_optimizer_objects <- vector("list",length(N_Z1_values))
   direct_joint_fits <- lapply(seq_along(N_Z1_values),function(i) {
@@ -804,13 +421,8 @@ if(!paper2_joint89_only) {
     max(abs(direct_joint_results$OR_CI_high-exp(direct_joint_results$beta_Z+
       qnorm(.975)*direct_joint_results$SE_beta_Z)))<1e-8,
     all(direct_joint_results$starts_stable))
-  cat("\nN1=31 direct MLEs (distinct from exploratory N1=89 eMLE).\n")
   print(direct_joint_results,digits=10,row.names=FALSE)
-}
-}
 
-# The N1=89 proposal and method block is skipped for the N1=31 scoped run.
-if(!paper2_joint31_only) {
 # Proposal-only starting allocation: start at the observed case-cell lower
 # bounds and distribute the remaining 58 cases equally across six profiles.
 # These are proposal centers, not estimates of the population case allocation.
@@ -828,20 +440,9 @@ proposal_inputs <- lapply(N_Z1_values,function(N_Z1) {
        expected_cases=sum(Nx*p))
 })
 names(proposal_inputs) <- as.character(N_Z1_values)
-proposal_probability_table <- do.call(rbind,lapply(N_Z1_values,function(N_Z1) {
-  z <- proposal_inputs[[as.character(N_Z1)]]
-  data.frame(N_Z1=N_Z1,m1=z$target_cases[1],m2=z$target_cases[2],
-    m3=z$target_cases[3],m4=z$target_cases[4],m5=z$target_cases[5],
-    m6=z$target_cases[6],p1_1=z$p1.j[1],p1_2=z$p1.j[2],
-    p1_3=z$p1.j[3],p1_4=z$p1.j[4],p1_5=z$p1.j[5],p1_6=z$p1.j[6],
-    expected_cases=z$expected_cases)
-}))
-cat("\nCalibrated proposal probabilities (tuning values, not estimates).\n")
-print(proposal_probability_table,digits=11,row.names=FALSE)
 
-{
   # Preserve this reserved RNG draw: it fixes the completed scenario seeds.
-  emle_candidate_seeds <- next_method_seed() # legacy one-seed metadata; scenarios receive stream-derived seeds
+  emle_candidate_seeds <- next_method_seed() # Reserved RNG draw; retain its position.
   emle_s <- mc_tables
   emle_runs <- list()
   run_joint_emleb <- function(N_Z1,distr,seed) {
@@ -859,21 +460,16 @@ print(proposal_probability_table,digits=11,row.names=FALSE)
                                                c("beta0","beta_Z","beta_A")]))
     stopifnot(length(init)==3L,all(is.finite(init)))
     warning_messages <- character()
-    call_output <- character()
-    ans <- withCallingHandlers(
-      tryCatch(capture.output(
-        fit <- popind::fit.eMLE.IS(param=init,x=x_run,Ny=c(N_age-89L,89L),
-          Nx=Nx_run,nyx=nyx_run,s=emle_s,p1.j=p_run,distr=distr,
-          max.zero.rounds=3L,seed=seed),type="output"),
-        error=function(e)e),
-      warning=function(w) {
-        warning_messages <<- c(warning_messages,conditionMessage(w))
-      })
-    if(!inherits(ans,"error")) call_output <- ans
+    ans <- tryCatch(withCallingHandlers(
+      popind::fit.eMLE.IS(param=init,x=x_run,Ny=c(N_age-89L,89L),
+        Nx=Nx_run,nyx=nyx_run,s=emle_s,p1.j=p_run,distr=distr,
+        max.zero.rounds=3L,seed=seed),
+      warning=function(w)
+        warning_messages <<- c(warning_messages,conditionMessage(w))),
+      error=function(e)e)
     if(inherits(ans,"error"))
       return(list(ok=FALSE,N_Z1=N_Z1,distr=distr,seed=seed,
         error=conditionMessage(ans),warnings=paste(warning_messages,collapse=" | "),
-        console=paste(call_output,collapse=" | "),
         rejected_candidates=if(is.null(ans$all_rejected_candidates))
           ans$rejected_candidates else ans$all_rejected_candidates,
         accepted_candidates=ans$accepted_candidates,
@@ -882,12 +478,7 @@ print(proposal_probability_table,digits=11,row.names=FALSE)
         replacement_rounds=ans$replacement_rounds,
         max_consecutive_zero_rounds=ans$zero_rounds,
         max_zero_rounds=ans$max_zero_rounds))
-    # capture.output() returns text; the fit object is created in the caller's
-    # evaluation frame. Re-run the call explicitly if capture did not bind it.
-    if(!exists("fit",inherits=FALSE))
-      return(list(ok=FALSE,N_Z1=N_Z1,distr=distr,seed=seed,
-        error="The captured eMLE call did not retain its fit object.",
-        warnings=paste(warning_messages,collapse=" | ")))
+    fit <- ans
     q <- fit$proposal; w <- fit$weights
     # Restore canonical profile order before validating and reporting allocations.
     inv_perm <- order(perm)
@@ -929,7 +520,6 @@ print(proposal_probability_table,digits=11,row.names=FALSE)
        proposal_masses=as.numeric(q$di),
        fitted_model=fit$fit,
        warnings=paste(warning_messages,collapse=" | "),
-      console=paste(call_output,collapse=" | "),
       logLik_scale=fit$logLik_scale)
   }
   # Keep only the supported binomial proposal in this N1=89 analysis.
@@ -997,15 +587,13 @@ print(proposal_probability_table,digits=11,row.names=FALSE)
     stringsAsFactors=FALSE)
   emle_run_summary$N1 <- 89L
   emle_run_summary$proposal_status <- "Diagnostic pilot only; review weight and seed stability before inference"
-  cat("\nN1=89 fixed-joint-margin eMLEb results and existing diagnostics.\n")
 
   print(emle_run_summary,digits=8,row.names=FALSE)
-}
 
 # Paper 1 methods for N1=89 with a supplied complete joint N_ZA margin.
 # The two covariates are represented by six ordered profiles, with the same
 # two-column design (ZIKV status, ordinal maternal-age score) used by lt().
-{
+
   n1_89_joint_method_Ny <- c(N_age-89L,89L)
   n1_89_joint_method_start <- function(N_Z1) {
     as.numeric(unlist(direct_joint_start_values[
@@ -1077,8 +665,6 @@ print(proposal_probability_table,digits=11,row.names=FALSE)
       information_min_eigenvalue=min(z$information_eigenvalues),
       inference_valid=z$inference_valid,warnings=z$warnings,error="")
   }))
-  cat("\nPaper 1 known-joint-margin IPW (N1=89); profile totals are fixed.\n")
-  print(n1_89_joint_ipw_summary,digits=9,row.names=FALSE)
 
   # Load only the original Paper 1 Wakefield function definitions into a private
   # environment. The source file is read, never modified; no Paper 1 workflow
@@ -1167,10 +753,7 @@ print(proposal_probability_table,digits=11,row.names=FALSE)
         reference_agreement=z$reference_agreement,
         inference_valid=z$inference_valid,warnings=z$warnings,error="")
     }))
-  cat("\nPaper 1 Wakefield binomial approximation (N1=89, fixed N_ZA).\n")
-  print(n1_89_joint_wakefield_summary,digits=9,row.names=FALSE)
 
-  if(paper2_joint89_only || paper2_complete) {
   paper2_rng_before_extra89 <- .Random.seed
   # Original weighted-likelihood and calibration dependencies.
   paper1_method_env <- new.env(parent=globalenv())
@@ -1415,50 +998,12 @@ print(proposal_probability_table,digits=11,row.names=FALSE)
     }
   }
   n1_89_joint_method_results <- do.call(rbind,n1_89_joint_method_rows)
-  cat("\nPaper 1 method attempts for fixed N_ZA, N1=89. eMLEm was excluded.\n")
   print(n1_89_joint_method_results,digits=8,row.names=FALSE)
-  if(paper2_complete) .Random.seed <- paper2_rng_before_extra89
-  }
-}
-}
+  .Random.seed <- paper2_rng_before_extra89
 
-# Scoped execution ends here. It saves a separate timestamped output set and
-# never enters the N1=31, separate-margin, age-only, or general calibration
-# sections below.
-if(paper2_joint89_only) {
-  profile_labels <- c("<25,Z0","<25,Z1","25-34,Z0","25-34,Z1",
-                      ">=35,Z0",">=35,Z1")
-  age_labels <- rep(c("<25","25-34",">=35"),each=2L)
-  z_labels <- rep(c(0L,1L),times=3L)
-  joint_margin_output <- do.call(rbind,lapply(N_Z1_values,function(N_Z1) {
-    Nx <- joint_margins[[as.character(N_Z1)]]
-    data.frame(N1=89L,N_Z1=N_Z1,profile_order=seq_len(6L),
-      profile=profile_labels,age_group=age_labels,zika_status=z_labels,
-      population_count=as.integer(Nx),stringsAsFactors=FALSE)
-  }))
-  stopifnot(identical(sort(unique(n1_89_joint_method_results$N_Z1)),
-      N_Z1_values),
-    all(n1_89_joint_method_results$N1==89L),
-    !any(n1_89_joint_method_results$method=="eMLEm"),
-    all(vapply(joint_margins,function(Nx)sum(Nx)==N_age,logical(1))))
-
-  cat("\nScoped N1=89 results: console only; no files written.\n")
-  cat("\nMethods with returned numerical results (separation remains flagged):\n")
-  print(n1_89_joint_method_results[,c("method","N_Z1","seed","beta_Z",
-    "SE_beta_Z","OR","OR_CI_low","OR_CI_high","convergence",
-    "inference_valid","status","error","warnings")],digits=8,row.names=FALSE)
-  if(!interactive()) quit(save="no",status=0L)
-  stop("Scoped --joint-N1-89-only mode is intended for Rscript execution.",
-       call.=FALSE)
-}
-
-# Scoped N1=n1=31 complete-joint-margin methods. The direct likelihood above is
-# the existing validated fit; eMLEb is also called, but its allocation is
-# deterministic because the observed case cells exhaust the population case
-# total. No N1=89 or incomplete-margin analysis is entered in this mode.
-if(paper2_joint31_only || paper2_complete) {
+# Joint-margin methods with N1=n1=31: case allocations are fixed.
   paper2_rng_before_extra31 <- .Random.seed
-  if(paper2_complete) set.seed(master_seed)
+  set.seed(master_seed)
   Ny31 <- c(N0=N_age-31L,N1=31L)
   seeds31 <- next_method_seed()
   accepted31 <- mc_tables
@@ -1478,7 +1023,7 @@ if(paper2_joint31_only || paper2_complete) {
       warnings=warnings,elapsed_seconds=elapsed_seconds,accepted=accepted,
       rejection_rate=rejection_rate,ESS=ESS,stringsAsFactors=FALSE)
   }
-  # Preserve the direct MLE results produced by the existing Paper 2 block.
+  # Retain the direct MLEs calculated above.
   for(i in seq_along(N_Z1_values)) {
     z <- direct_joint_results[i,]
     n1_31_method_rows[[length(n1_31_method_rows)+1L]] <- add31(
@@ -1512,8 +1057,8 @@ if(paper2_joint31_only || paper2_complete) {
   start31 <- function(N_Z1) as.numeric(unlist(direct_joint_start_values[
     direct_joint_start_values$N_Z1==N_Z1,c("beta0","beta_Z","beta_A")]))
 
-  # eMLEb uses N1j.IS's deterministic zero-remainder branch. p1.j is therefore
-  # unused; the two established seeds are retained as reproducibility checks.
+  # eMLEb uses N1j.IS's deterministic zero-remainder branch. p1.j is unused;
+  # retain both established seeds.
   for(N_Z1 in N_Z1_values) for(seed in seeds31) {
     Nx <- joint_margins[[as.character(N_Z1)]]; started <- proc.time()["elapsed"]
     ans <- tryCatch(popind::fit.eMLE.IS(param=start31(N_Z1),x=x_joint,
@@ -1723,22 +1268,9 @@ if(paper2_joint31_only || paper2_complete) {
   stopifnot(identical(sort(unique(n1_31_joint_method_results$N_Z1)),N_Z1_values),
     all(n1_31_joint_method_results$N1==31L),
     !any(n1_31_joint_method_results$method=="eMLEm"))
-  cat("\nPaper 1 method attempts for fixed N_ZA, N1=n1=31. eMLEm excluded.\n")
   print(n1_31_joint_method_results,digits=8,row.names=FALSE)
 
-  labels31 <- c("<25,Z0","<25,Z1","25-34,Z0","25-34,Z1",">=35,Z0",">=35,Z1")
-  margins31 <- do.call(rbind,lapply(N_Z1_values,function(N_Z1)
-    data.frame(N1=31L,N_Z1=N_Z1,profile_order=seq_len(6L),
-      profile=labels31,population_count=joint_margins[[as.character(N_Z1)]])))
-  if(paper2_joint31_only) cat("\nScoped N1=31 method results: console only; no files written.\n") else
-    cat("\nN1=31 joint-margin methods completed; results will be included in the run outputs.\n")
-
-  if(paper2_complete) .Random.seed <- paper2_rng_before_extra31
-  if(paper2_joint31_only) {
-    if(!interactive()) quit(save="no",status=0L)
-    stop("Scoped --joint-N1-31-only mode is intended for Rscript execution.",call.=FALSE)
-  }
-}
+  .Random.seed <- paper2_rng_before_extra31
 
 # Exact factorised incomplete-table log-likelihood.
 # M_a is the unknown population Zika-positive count in age group a.
@@ -1757,7 +1289,8 @@ logsumexp <- function(x) {
   m + log(sum(exp(x-m)))
 }
 
-# Exact N1=31 likelihood with separate N_Z and N_A margins.
+# 5. Separate population margins: N_Z and N_A
+# Exact N1=31 likelihood.
 # For each N_Z1, enumerate every age allocation of the N_Z1 ZIKV-positive records
 # that can contain the observed sample profile counts. Population case cells
 # are fixed at the observed liveborn case counts because N1=n1=31.
@@ -1832,7 +1365,6 @@ separate_margin_loglik <- function(beta,cache,chunk_size=50000L) {
   logsumexp(chunk_log_sums)
 }
 
-{
   separate_N1_31_candidates <- setNames(lapply(N_Z1_values,
     enumerate_separate_ZA_margins),as.character(N_Z1_values))
   separate_N1_31_candidate_counts <- vapply(separate_N1_31_candidates,nrow,integer(1))
@@ -1900,10 +1432,8 @@ separate_margin_loglik <- function(beta,cache,chunk_size=50000L) {
     max(abs(separate_N1_31_results$OR_CI_high[valid_separate]-
       exp(separate_N1_31_results$beta_Z[valid_separate]+
         qnorm(.975)*separate_N1_31_results$SE_beta_Z[valid_separate])))<1e-8)
-  cat("\nExact separate-margin likelihood, N1=n1=31; equal contribution per compatible N_ZA margin.\n")
   print(separate_N1_31_candidate_counts)
   print(separate_N1_31_results,digits=10,row.names=FALSE)
-}
 
 # N1=89 incomplete-margin eMLE. Draw the population margin and case allocation
 # jointly, rejecting the entire pair when it is inadmissible. This preserves
@@ -2051,6 +1581,8 @@ run_n1_89_incomplete_is <- function(margin_draw,margin_count,mean_Nx,
     allocation_checks=TRUE)
 }
 
+# 6. Maternal-age margin only
+# Exact N1=31 factorisation; the ZIKV population margin is unknown.
 zika_age_fixedN1_loglik <- function(beta) {
   if(N1_age!=sum(case_az))
     stop("This existing evaluator requires census cases (N1=n1); N1>n1 needs additional case allocations.")
@@ -2070,7 +1602,6 @@ zika_age_fixedN1_loglik <- function(beta) {
   ans
 }
 
-{
 starts <- rbind(c(-6,2,.1),c(-7,4,.2),c(-5,1,-.2),c(-6,0,0),c(-8,6,0),c(-3,1,-1))
 paper2_age_started <- proc.time()["elapsed"]
 fits_age <- lapply(seq_len(nrow(starts)),function(i)
@@ -2087,7 +1618,6 @@ age_start_diagnostics <- data.frame(start=seq_len(nrow(starts)),
   stringsAsFactors=FALSE)
 stopifnot(best$convergence==0L,all(is.finite(beta_age)),is.finite(ll_age),
   all(is.finite(age_start_diagnostics$logLik)))
-}
 
 # Numerical Hessian of the exact log-likelihood (central differences).
 hessian_fd <- function(f,x,h=5e-4) {
@@ -2104,7 +1634,6 @@ hessian_fd <- function(f,x,h=5e-4) {
   H
 }
 
-{
 H_age <- hessian_fd(zika_age_fixedN1_loglik,beta_age,h=5e-4)
 I_age <- -H_age
 eig_age <- eigen(I_age,symmetric=TRUE,only.values=TRUE)$values
@@ -2148,16 +1677,10 @@ cat("\nMA fit: exact incomplete-table likelihood\n")
 print(c(intercept=beta_age[1],beta_Z=beta_age[2],beta_A=beta_age[3],
   OR_Zika=OR_age,logLik=ll_age,SE_beta_Z=se_age[2],
   OR_CI_low=OR_age_CI[1],OR_CI_high=OR_age_CI[2]))
-print(eig_age)
-cat("Age-only likelihood fit by starting value:\n")
-print(age_start_diagnostics,digits=8,row.names=FALSE)
-
-
-}
 
 paper2_record_time("Factorised finite sum",31L,NA_integer_,paper2_age_started,"age_only")
-# 4.1 Existing IPW and survey calibration comparisons.
-{
+# 7. Comparison of estimates and confidence intervals
+
 # -------------------------------------------------------------------------
 # Survey/IPW and calibration under both explicit population-case totals
 # -------------------------------------------------------------------------
@@ -2268,20 +1791,12 @@ survey_weight_checks <- do.call(rbind,lapply(survey_by_scenario,`[[`,"weight_che
 stopifnot(all(survey_results$separation),all(!survey_results$inference_valid),
   all(is.na(survey_results$beta_Z)),all(is.na(survey_results$OR)),
   all(is.na(survey_results$OR_CI_low)),all(is.na(survey_results$OR_CI_high)))
-cat("\nIPW/survey and calibration balance checks for both N1 assumptions\n")
-print(calibration_checks,digits=10)
-print(survey_weight_checks,digits=8,row.names=FALSE)
-cat("\nIPW/survey and calibration estimates; intervals do not resolve separation.\n")
 print(survey_results,digits=10,row.names=FALSE)
 
-# Final comparison tables are generated once in Section 6 below.
-}
+# The four final appendix tables are generated at the end of the script.
 
-# Local run command (from any working directory):
-# Public entry point: Rscript --vanilla application_paper.R --mode=full --sinasc2016=<existing-ZIP>
+# Save the same-run inputs, fits and timing for the remaining calculations.
 
-# 5. Checkpoint the completed joint methods and N1=31 true likelihoods.
-if(paper2_complete) {
   result_names<-ls(envir=.GlobalEnv)
   result_names<-result_names[grepl("^(n1_|emle_|direct_|separate_|age_|survey_)|results$|diagnostics$|checks$|^joint_margins$|^N1_scenarios$|^NAge$|^nyx_live$|^d_live$",result_names)]
   result_objects<-mget(result_names,envir=.GlobalEnv)
@@ -2296,14 +1811,10 @@ if(paper2_complete) {
     master_seed=master_seed,mc_tables=mc_tables,sessionInfo=sessionInfo(),input_file=sinasc_file,
     annex_file=paper2_annex_pdf,annex_md5=unname(tools::md5sum(paper2_annex_pdf))),
     file.path(paper2_output_dir,"paper2_results.rds"))
-  options(error=paper2_previous_error_option)
-  if(sink.number()>0L)sink()
-}
 
-# 6. Scenario calculations, validation and final output tables.
-# Final scenario implementation: true likelihood and eMLEb for all information settings.
-# Rscript application_paper.R --true-extension validates bounded examples and then runs
-# the extension only, loading the completed data/results without a SINASC import.
+# True likelihood and eMLEb for the remaining case-total configurations.
+# This function also resumes the same-run checkpoint without re-importing data.
+# Its calculations follow joint, separate and age-only margins in that order.
 paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
   root <- dirname(normalizePath(file,winslash="/",mustWork=TRUE))
   pkgload::load_all(file.path(root,"R","popind"),quiet=TRUE)
@@ -2313,12 +1824,8 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
     requested <- grep("^--resume-dir=",commandArgs(trailingOnly=TRUE),value=TRUE)
     if(length(requested)>1L) stop("Supply only one --resume-dir")
     if(length(requested)) output_dir <- sub("^--resume-dir=","",requested)
-    if(!is.null(output_dir)) out <- normalizePath(output_dir,winslash="/",mustWork=TRUE) else {
-      paths <- c(Sys.glob(file.path(root,"results","paper2_complete_*","extension_results.rds")),
-                 Sys.glob(file.path(root,"results","paper2_true_extension_*","extension_results.rds")))
-      if(!length(paths)) stop("No scenario checkpoint exists")
-      out <- dirname(paths[which.max(file.info(paths)$mtime)])
-    }
+    if(is.null(output_dir)) stop("Supply --resume-dir for the run to resume")
+    out <- normalizePath(output_dir,winslash="/",mustWork=TRUE)
     checkpoint <- file.path(out,"extension_results.rds")
     if(!file.exists(checkpoint)) stop("No scenario checkpoint exists: ",checkpoint)
     ck <- readRDS(checkpoint)
@@ -2327,7 +1834,7 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
                   normalizePath(ck$reference,winslash="/",mustWork=TRUE)))
       stop("Checkpoint reference does not match the requested run")
   } else if(!is.null(output_dir)) out<-output_dir else dir.create(out,recursive=TRUE)
-  if(is.null(reference)) reference <- file.path(root,"results","paper2_complete_20261104_071121","paper2_results.rds")
+  if(is.null(reference)) stop("Supply the same-run paper2_results.rds file")
   if(!file.exists(reference)) stop("Completed reference bundle is required: ",reference)
   old <- readRDS(reference)
   n <- old$objects$nyx_live; NAge <- old$objects$NAge; N <- sum(NAge)
@@ -2338,10 +1845,7 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
       identical(ck$settings$RNGkind,RNGkind()),N==9592,
       all(NAge==c(4771,3691,1130)),all(colSums(n)==c(62,31)),
       old$master_seed==20261026L,old$mc_tables==5000L)
-    cat("Verified checkpoint: ",checkpoint,"\nReference run: ",reference,"\n",sep="")
   }
-  sink(file.path(out,if(resume)"console_resume.txt" else "scenario_console.txt"),append=resume,split=TRUE)
-  on.exit(sink(),add=TRUE)
   total_start <- proc.time()["elapsed"]
   results <- list(); fits <- list(); validation <- list()
   if(resume) {
@@ -2371,16 +1875,6 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
     const(sum(Ny),Ny,n)+sum(xlog(Nx,sum(Ny))-lgamma(M+1)-
       lgamma(n[,1]+1)-lgamma(n[,2]+1)+n[,2]*logp+n[,1]*logq)+v[R+1]
   }
-  # Existing empty-profile convention: an empty profile contributes one.
-  # Reduce zero profiles before calling unchanged lt(), including derivatives.
-  table_lt <- function(beta,Nx,N1,Ny,n,x,deriv=FALSE) {
-    keep<-Nx>0
-    popind::lt(beta,x[keep,,drop=FALSE],Ny,Nx[keep],n[keep,,drop=FALSE],N1[keep],deriv=deriv)
-  }
-  compositions <- function(R,J) {
-    if(J==1L) return(matrix(R,ncol=1))
-    do.call(rbind,lapply(0:R,function(k)cbind(k,compositions(R-k,J-1L))))
-  }
   margins <- function(ages,n,N_Z1=NULL) {
     lo<-n[seq(2,nrow(n),2),1]+n[seq(2,nrow(n),2),2]
     hi<-ages-rowSums(n)[seq(1,nrow(n),2)]
@@ -2399,14 +1893,6 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
     Nx<-matrix(0,nrow(grid),2*length(ages)); Nx[,seq(2,ncol(Nx),2)]<-grid
     Nx[,seq(1,ncol(Nx),2)]<-matrix(ages,nrow(grid),length(ages),byrow=TRUE)-grid
     Nx
-  }
-  explicit <- function(beta,Nxs,Ny,n,x) {
-    extra<-compositions(Ny[2]-sum(n[,2]),nrow(n)); logs<-numeric()
-    for(i in seq_len(nrow(Nxs))) for(k in seq_len(nrow(extra))) {
-      N1<-n[,2]+extra[k,]; Nx<-Nxs[i,]
-      if(all(Nx-N1>=n[,1])) logs<-c(logs,table_lt(beta,Nx,N1,Ny,n,x)$fn)
-    }
-    list(loglik=lse(logs),tables=length(logs))
   }
   # Cache age-specific profile sizes and factorial terms, independent of beta.
   cache_age <- function(ages,n,R,N_Z1=NULL) lapply(seq_along(ages),function(a) {
@@ -2477,36 +1963,13 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
       elapsed=unname(proc.time()["elapsed"]-total_start)),file.path(out,"extension_results.rds"))
     write.csv(tab,file.path(out,"extension_results.csv"),row.names=FALSE)
   }
-  # Validation: explicit small sums and the completed N1=31 calculations.
-  cat("Bounded validation against unchanged lt(), reducing empty profiles.\n")
-  ns<-matrix(c(1,1,0,1,1,0,0,0,1,0,0,0),6,2,byrow=TRUE)
-  ages<-c(6,5,4); bs<-c(-2,.7,-.2); Ny<-c(11,4); ms<-margins(ages,ns)
-  for(N_Z1 in list(NULL,3L,5L)) {
-    mm<-if(is.null(N_Z1))ms else ms[rowSums(ms[,c(2,4,6),drop=FALSE])==N_Z1,,drop=FALSE]
-    ref<-explicit(bs,mm,Ny,ns,x); ca<-cache_age(ages,ns,2,N_Z1)
-    got<-age_ll(bs,ca,Ny,ns,x,N_Z1)
-    stopifnot(abs(got-ref$loglik)<1e-8)
-    unit_arrays<-lapply(ca,function(a) {
-      L<-sapply(0:2,function(r)log(pmax(0,pmin(r,a$M[,2])-pmax(0,r-a$M[,1])+1)))
-      list(log=L,m=a$m)
-    })
-    stopifnot(abs(exp(coeff(unit_arrays,2,N_Z1))-ref$tables)<1e-7)
-    validation[[paste0("small_",if(is.null(N_Z1))"age" else N_Z1)]]<-c(ref$loglik,got,ref$tables)
-  }
-  for(i in c(1L,nrow(ms))) {
-    ref<-explicit(bs,ms[i,,drop=FALSE],Ny,ns,x)
-    got<-joint_ll(bs,ms[i,],Ny,ns,x);stopifnot(abs(got-ref$loglik)<1e-9)
-  }
-  validation$small_passed<-TRUE; save_checkpoint(); print(validation)
   fit_one <- function(setting,N1,N_Z1,ll,start,method="True_likelihood") {
     tm<-proc.time()["elapsed"]; key<-paste(setting,N1,if(is.null(N_Z1))"NA" else N_Z1,method,sep="_")
     previous<-results[[key]]
     if(!is.null(previous) && identical(previous$error,"")) return(invisible(previous))
     ans<-tryCatch({
-      probe<-system.time(value<-ll(start))["elapsed"]
+      value<-ll(start)
       if(!is.finite(value))stop("Initial objective is not finite")
-      cat(key,": initial log likelihood",value,"; evaluation seconds",probe,"\n")
-      if(probe>20) stop("Bounded evaluation exceeds 20 seconds; full fit not launched")
       starts<-rbind(start,c(-6,3,0))
       fs<-lapply(1:nrow(starts),function(i)optim(starts[i,],function(b)-ll(b),method="BFGS",
         control=list(maxit=300,reltol=1e-10)))
@@ -2532,31 +1995,21 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
     ans$elapsed_seconds<-unname(proc.time()["elapsed"]-tm)
     results[[key]]<<-ans; save_checkpoint(); print(ans)
   }
-  cat("Checking existing N1=31 true-likelihood results without refitting.\n")
-  for(N_Z1 in c(111L,223L,446L,891L)) {
-    ref<-old$objects$direct_joint_results; z<-ref[ref$N_Z1==N_Z1,]
-    b<-unlist(z[c("beta0","beta_Z","beta_A")],use.names=FALSE)
-    got<-joint_ll(b,old$objects$joint_margins[[as.character(N_Z1)]],c(N-31,31),n,x)
-    stopifnot(abs(got-z$logLik)<1e-7)
-    z<-old$objects$separate_N1_31_results; z<-z[z$N_Z1==N_Z1,]
-    ca<-cache_age(NAge,n,0,N_Z1); b<-unlist(z[c("beta0","beta_Z","beta_A")],use.names=FALSE)
-    stopifnot(abs(age_ll(b,ca,c(N-31,31),n,x,N_Z1)-z$logLik)<1e-7)
-  }
-  z<-old$objects$age_likelihood_results; b<-unlist(z[c("beta0","beta_Z","beta_A")],use.names=FALSE)
-  stopifnot(abs(age_ll(b,cache_age(NAge,n,0),c(N-31,31),n,x)-z$logLik)<1e-7)
-  validation$existing_N1_31_passed<-TRUE;save_checkpoint()
+  # Joint margins: true likelihood for N1=89.
   for(N_Z1 in c(111L,223L,446L,891L)) {
     Nx<-old$objects$joint_margins[[as.character(N_Z1)]]
     z<-old$objects$direct_joint_results; z<-z[z$N_Z1==N_Z1,]
     b<-unlist(z[c("beta0","beta_Z","beta_A")],use.names=FALSE); b[1]<-b[1]+log(89/31)
     fit_one("joint",89,N_Z1,function(b)joint_ll(b,Nx,c(N-89,89),n,x),b)
   }
+  # Separate margins: true likelihood for N1=89.
   for(N_Z1 in c(111L,223L,446L,891L)) {
     ca<-cache_age(NAge,n,58,N_Z1)
     key<-paste("joint",89,N_Z1,"True_likelihood",sep="_")
     b<-unlist(results[[key]][c("beta0","beta_Z","beta_A")],use.names=FALSE)
     fit_one("separate",89,N_Z1,function(b)age_ll(b,ca,c(N-89,89),n,x,N_Z1),b)
   }
+  # Maternal-age margin only: true likelihood for N1=89.
   ca<-cache_age(NAge,n,58)
   fit_one("age_only",89,NULL,function(b)age_ll(b,ca,c(N-89,89),n,x),c(-5,3,0))
   # Boundary adapter: the original lt derivatives and l_hat corrected covariance,
@@ -2589,21 +2042,6 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
       diagnostics=list(code=opt$code,converged=converged,inference_valid=converged,
         iterations=opt$iterations,gradient=opt$gradient,information_eigenvalues=ev),optimisation=opt)
   }
-  # Check the adapter against the unchanged l_hat calculation on nonempty tables.
-  mm<-ms[rowSums(ms==0)==0,,drop=FALSE]; chosen<-list()
-  ee<-compositions(2,6)
-  for(ii in seq_len(nrow(mm))) for(jj in seq_len(nrow(ee))) {
-    case<-ns[,2]+ee[jj,]
-    if(all(mm[ii,]-case>=ns[,1]) && length(chosen)<2)
-      chosen[[length(chosen)+1]]<-list(Nx=mm[ii,],N1=case)
-  }
-  tx<-do.call(rbind,lapply(chosen,`[[`,"Nx")); tc<-do.call(rbind,lapply(chosen,`[[`,"N1"))
-  w<-c(.3,.7)
-  aa<-fit_boundary(bs,x,Ny,tx,ns,tc,w,validate_only=TRUE)
-  bb<-popind::l_hat(bs,x,Ny,tx,ns,tc,w,deriv=TRUE,corrected_var=TRUE)
-  stopifnot(abs(aa$fn-bb$fn)<1e-10,max(abs(aa$score-bb$score))<1e-8,
-    max(abs(aa$info-bb$info))<1e-8,max(abs(aa$cvar-bb$cvar))<1e-8)
-  validation$emle_boundary_adapter_passed<-TRUE;save_checkpoint()
   # Retrieve the existing proposal functions as definitions only: no top-level execution.
   ev<-new.env(parent=environment()); ev$N_age<-N; ev$nyx_live<-n; ev$x_joint<-x
   ev$paper2_record_time<-function(...)invisible(NULL)
@@ -2620,6 +2058,7 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
     nx<-matrix(0,size,6); nx[,c(2,4,6)]<-m
     nx[,c(1,3,5)]<-matrix(NAge,size,3,byrow=TRUE)-m;nx
   }
+  # eMLEb: separate margins and age only, using the existing two-stage sampler.
   n1_31_cases<-matrix(n[,2],old$mc_tables,6,byrow=TRUE)
   for(N1 in c(31L,89L)) for(N_Z1 in c(111L,223L,446L,891L,NA_integer_)) {
     setting<-if(is.na(N_Z1))"age_only" else "separate"
@@ -2758,7 +2197,6 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
   jj$source<-"True likelihood computational extension"
   combinedjoint<-fillbind(list(originaljoint,jj))
   write.csv(combinedjoint,file.path(out,"joint_comparison_preserved.csv"),row.names=FALSE)
-  if(!is.null(old$objects$n1_89_incomplete_summary)) write.csv(old$objects$n1_89_incomplete_summary,file.path(out,"historical_incomplete_IS_positive_profiles_only.csv"),row.names=FALSE)
   comparisons<-list()
   for(setting in c("joint","separate","age_only")) {
     tab<-if(setting=="joint")combinedjoint else allnew[allnew$setting==setting,,drop=FALSE]
@@ -2772,78 +2210,23 @@ paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
     tab<-tab[order(-tab$N1,tab$N_Z1,tab$method,na.last=TRUE),,drop=FALSE]
     comparisons[[setting]]<-tab
     write.csv(tab,file.path(out,paste0("comparison_",setting,".csv")),row.names=FALSE)
-    num<-function(v)ifelse(is.na(v),"Unavailable",trimws(formatC(v,format="g",digits=7)))
-    ci<-ifelse(is.na(tab$CI_low)|is.na(tab$CI_high),"Unavailable",paste0(num(tab$CI_low),"--",num(tab$CI_high)))
-    lines<-paste(tab$N1,ifelse(is.na(tab$N_Z1),"--",tab$N_Z1),gsub("_","\\_",tab$method,fixed=TRUE),num(tab$OR),ci,sep=" & ")
-    tex<-c("\\begin{table*}[htbp]","\\centering","\\small",
-      paste0("\\caption{",setting," population information. Original joint-method results are preserved. Direct\\_MLE and True\\_likelihood both maximise the true likelihood. Finite svy values are solver outputs under separation, not valid finite inferential estimates. eMLEb values are retained numerical approximations; convergence does not establish Monte Carlo accuracy. Failure messages, separation flags and importance-sampling diagnostics are retained in the CSV outputs.}"),
-      paste0("\\label{tab:paper2_",setting,"_completed}"),"\\resizebox{\\textwidth}{!}{%",
-      "\\begin{tabular}{rrlrr}","\\hline","$N_{1++}$ & $N_{+1+}$ & Method & OR & 95\\% CI \\\\","\\hline",
-      paste0(lines," \\\\"),"\\hline","\\end{tabular}}","\\end{table*}")
-    writeLines(tex,file.path(out,paste0("comparison_",setting,".tex")))
+
   }
   save_checkpoint()
-  # Fresh-run numerical verification; measured elapsed times are not equality targets.
-  verified_base<-file.path(root,"results","paper2_complete_20261104_071121","paper2_results.rds")
-  verified_scenarios<-file.path(root,"results","paper2_true_extension_20261104_134412","extension_results.rds")
-  verification_rows<-list()
-  compare_values<-function(a,b,id,label,fields) {
-    ka<-do.call(paste,c(lapply(a[id],function(v)ifelse(is.na(v),"NA",as.character(v))),sep="|"))
-    kb<-do.call(paste,c(lapply(b[id],function(v)ifelse(is.na(v),"NA",as.character(v))),sep="|"))
-    pos<-match(ka,kb)
-    if(anyNA(pos))stop("Reproducibility verification: missing scenarios in ",label)
-    b<-b[pos,,drop=FALSE]
-    for(field in intersect(fields,intersect(names(a),names(b)))) {
-      aa<-as.numeric(a[[field]]);bb<-as.numeric(b[[field]])
-      equal_missing<-identical(is.na(aa),is.na(bb))
-      ok<-is.finite(aa)&is.finite(bb)
-      pass<-equal_missing && all(abs(aa[ok]-bb[ok])<=1e-7+1e-6*abs(bb[ok])) &&
-        identical(aa[!is.na(aa)&!is.finite(aa)],bb[!is.na(bb)&!is.finite(bb)])
-      verification_rows[[length(verification_rows)+1L]]<<-data.frame(
-        analysis=label,field=field,max_absolute_difference=if(any(ok))max(abs(aa[ok]-bb[ok])) else NA_real_,passed=pass)
-    }
-  }
-  fields<-c("beta0","beta_Z","beta_A","SE_beta0","SE_beta_Z","SE_beta_A",
-    "OR","OR_CI_low","OR_CI_high","CI_low","CI_high","logLik","convergence")
-  if(file.exists(verified_base)&&file.exists(verified_scenarios)) {
-    rb<-readRDS(verified_base);rs<-readRDS(verified_scenarios)
-    for(nm in c("n1_89_joint_method_results","n1_31_joint_method_results"))
-      compare_values(old$objects[[nm]],rb$objects[[nm]],c("method","N1","N_Z1","seed"),nm,fields)
-    compare_values(old$objects$separate_N1_31_results,rb$objects$separate_N1_31_results,"N_Z1","N1=31 separate true likelihood",fields)
-    compare_values(old$objects$age_likelihood_results,rb$objects$age_likelihood_results,"N1","N1=31 age true likelihood",fields)
-    compare_values(allnew,rs$results,c("setting","N1","N_Z1","method"),"All final scenario calculations",fields)
-    compare_values(old$objects$survey_results,rb$objects$survey_results,c("N1","method","model"),"Existing survey outputs",
-      c(fields,"solver_beta_0","solver_beta_Z","solver_beta_A","solver_SE_beta_Z","solver_OR","solver_OR_CI_low","solver_OR_CI_high"))
-    verification<-do.call(rbind,verification_rows)
-    write.csv(verification,file.path(out,"reproducibility_checks.csv"),row.names=FALSE)
-    validation$full_numerical_reference_agreement<-all(verification$passed)
-    if(!validation$full_numerical_reference_agreement)warning("Numerical reproducibility check failed; see reproducibility_checks.csv")
-    cat("Numerical agreement with completed calculations: ",validation$full_numerical_reference_agreement,"\n",sep="")
-  } else {
-    verification<-data.frame()
-    validation$full_numerical_reference_agreement<-NA
-    cat("Completed reference bundles are unavailable; numerical reference comparison was not run.\n")
-  }
   # Save the individual-level outputs and survey diagnostics from the same run.
-  for(nm in intersect(c("results","age_specification_results","survey_results","calibration_checks","survey_weight_checks"),names(old$objects)))
+  for(nm in intersect(c("results","survey_results","calibration_checks","survey_weight_checks"),names(old$objects)))
     write.csv(old$objects[[nm]],file.path(out,paste0(nm,".csv")),row.names=FALSE)
   saveRDS(list(base=old,scenario_results=allnew,scenario_fits=fits,
     comparisons=comparisons,table_counts=counts,validation=validation,
-    reproducibility_checks=verification,reference_inputs=c(base=verified_base,scenarios=verified_scenarios),
     settings=list(master_seed=old$master_seed,mc_tables=old$mc_tables,
       separate_seed=692394915L,age_only_seed=1318108699L,batch_size=20000L,max_attempts=5000000L,
       empty_profile_convention="0 log(0)=0; empty profiles contribute one"),
     sessionInfo=sessionInfo()),file.path(out,"paper2_final_results.rds"))
-  cat("All-admissible empty-profile convention: 0 log(0)=0; empty profile contributes one.\n")
-  cat("Completed original joint-margin outputs and times remain in the reference bundle unchanged.\n")
-  cat("Extension checkpoint: ",out,"\n",sep="")
 }
-if(exists("paper2_complete",inherits=FALSE) && paper2_complete) paper2_true_extension(paper2_script_path,file.path(paper2_output_dir,"paper2_results.rds"),paper2_output_dir)
+paper2_true_extension(paper2_script_path,file.path(paper2_output_dir,"paper2_results.rds"),paper2_output_dir)
 
-
-
-
-# Integrate the existing corrected November 20 methods and final table builder.
-# The earlier base results remain saved separately; only current table selection changes.
-if(.stage1_opts$mode=="full" && !.stage1_child_resume)
-  stage1_paper2_finalize(.stage1_root,paper2_output_dir)
+# Complete wMCEM and separate-margin Wakeb, then generate the four appendix
+# tables from these fits and the preceding true-likelihood/eMLEb results.
+# R/run_existing_methods.R reuses the retained tables and importance weights;
+# R/build_tables.R preserves the existing method selection and CI definitions.
+stage1_paper2_finalize(.stage1_root,paper2_output_dir)

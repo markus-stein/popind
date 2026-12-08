@@ -12,21 +12,22 @@ paper1.worker.load.2x2x2 <- function(code.path) {
   TRUE
 }
 
-run.paper1.2x4.uniform <- function() {
-  RNGkind("Mersenne-Twister","Inversion","Rejection")
-  eval(quote({
-    production.path <- file.path(paper1.production.root(),"production")
-    dir.create(production.path,showWarnings=FALSE,recursive=TRUE)
-set.seed(1234)
-J <- 4; x <- 1:J; y <- 0:1; N <- 10000
-Nx.base <- unname(table(sample(1:J,N,replace=TRUE)))
-scenarios <- list(
+run.paper1.2x4.uniform <- function(N=10000,s=10000,master.seed=1234,
+  scenarios=list(
   list(order=1,tag="b02_n25",beta=c(-4.5,0.2),ny=c(25,25)),
   list(order=2,tag="b02_n50",beta=c(-4.5,0.2),ny=c(50,50)),
   list(order=3,tag="b12_n25",beta=c(-7.8,1.2),ny=c(25,25)),
-  list(order=4,tag="b12_n50",beta=c(-7.8,1.2),ny=c(50,50)))
-saveRDS(list(master_seed=1234,master_start_seed=.Random.seed,Nx.base=Nx.base,
-             scenarios=scenarios,nsim=getOption("paper1.nsim",1000),s=10000),
+  list(order=4,tag="b12_n50",beta=c(-7.8,1.2),ny=c(50,50)))) {
+  RNGkind("Mersenne-Twister","Inversion","Rejection")
+  eval(substitute({
+    production.path <- file.path(paper1.production.root(),"production")
+    dir.create(production.path,showWarnings=FALSE,recursive=TRUE)
+set.seed(.simulation.seed)
+J <- 4; x <- 1:J; y <- 0:1; N <- .simulation.N
+Nx.base <- unname(table(sample(1:J,N,replace=TRUE)))
+scenarios <- .simulation.scenarios
+saveRDS(list(master_seed=.simulation.seed,master_start_seed=.Random.seed,Nx.base=Nx.base,
+             scenarios=scenarios,nsim=getOption("paper1.nsim",1000),s=.simulation.s),
         file.path(production.path,"paper1_2x4_prod_master_settings.rds"))
 
 for(i2 in 1:2){
@@ -43,31 +44,33 @@ for(i2 in 1:2){
   for(i1 in 1:2){
     k <- 2*(i2-1)+i1
     run.production.scenario(scenarios[[k]],parp,scenarios[[k]]$ny,
-                            Nyx,Nx,Ny,nsim=getOption("paper1.nsim",1000),s=10000,
+                            Nyx,Nx,Ny,nsim=getOption("paper1.nsim",1000),s=.simulation.s,
                             max.zero.rounds=3)
   }
 }
-  }),envir=.GlobalEnv)
+  },list(.simulation.N=N,.simulation.s=s,.simulation.seed=master.seed,
+      .simulation.scenarios=scenarios)),envir=.GlobalEnv)
 }
 
-run.paper1.2x4.nonuniform <- function() {
-  RNGkind("Mersenne-Twister","Inversion","Rejection")
-  eval(quote({
-family <- "2x4_nonuniform"
-J <- 4
-x <- 1:4
-N <- 10000
-s <- 10000
-nsim <- getOption("paper1.nsim",1000)
-workers <- 4
-max.zero.rounds <- 3
-master.seed <- 1234
-
-scenarios <- list(
+run.paper1.2x4.nonuniform <- function(N=10000,s=10000,master.seed=1234,
+  scenarios=list(
   list(order=1,tag="b02_n25",beta=c(-4.5,0.2),ny=c(25,25)),
   list(order=2,tag="b02_n50",beta=c(-4.5,0.2),ny=c(50,50)),
   list(order=3,tag="b12_n25",beta=c(-7.8,1.2),ny=c(25,25)),
-  list(order=4,tag="b12_n50",beta=c(-7.8,1.2),ny=c(50,50)))
+  list(order=4,tag="b12_n50",beta=c(-7.8,1.2),ny=c(50,50)))) {
+  RNGkind("Mersenne-Twister","Inversion","Rejection")
+  eval(substitute({
+family <- "2x4_nonuniform"
+J <- 4
+x <- 1:4
+N <- .simulation.N
+s <- .simulation.s
+nsim <- getOption("paper1.nsim",1000)
+workers <- 4
+max.zero.rounds <- 3
+master.seed <- .simulation.seed
+
+scenarios <- .simulation.scenarios
 
 production.path <- file.path(paper1.production.root(),"production_2x4_nonuniform")
 dir.create(production.path,showWarnings=FALSE,recursive=TRUE)
@@ -80,7 +83,7 @@ strong.population.file <- file.path(production.path,
 
 master.settings <- list(family=family,J=J,x=x,N=N,
   Nx_construction="c(rmultinom(1,N,J:1))",Nx_weights=J:1,
-  Nx_probabilities=(J:1)/sum(J:1),population_seed=1234,
+  Nx_probabilities=(J:1)/sum(J:1),population_seed=.simulation.seed,
   master_seed=master.seed,seed_plan="L'Ecuyer-CMRG attempt streams v1",
   scenarios=scenarios,s=s,nsim=nsim,workers=workers,
   max.zero.rounds=max.zero.rounds,
@@ -93,10 +96,10 @@ if(file.exists(master.file)){
      !identical(saved.master[names(master.settings)],master.settings))
     stop("Existing non-uniform master settings differ; refusing to overwrite.")
 } else{
-  set.seed(1234)
+  set.seed(.simulation.seed)
   Nx.base <- c(rmultinom(1,N,J:1))
   populations <- vector("list",2)
-  population.betas <- list(c(-4.5,0.2),c(-7.8,1.2))
+  population.betas <- list(scenarios[[1]]$beta,scenarios[[3]]$beta)
   population.files <- c(weak.population.file,strong.population.file)
   population.tags <- c("b02","b12")
   for(i in 1:2){
@@ -107,7 +110,7 @@ if(file.exists(master.file)){
                        prob.real=pcases,alltabs=FALSE)
     Nyx <- dataset$real.pop
     populations[[i]] <- list(beta=beta,population_seed=population.seed,
-      Nx_construction_seed=1234,Nx.base=Nx.base,Nyx=Nyx,
+      Nx_construction_seed=.simulation.seed,Nx.base=Nx.base,Nyx=Nyx,
       Nx=rowSums(Nyx),Ny=colSums(Nyx),initial_sample=dataset$nijk)
     paper1.atomic.saveRDS(populations[[i]],population.files[i])
   }
@@ -219,21 +222,23 @@ for(i in seq_along(scenarios)){
   cat("Completed scenario",scenario$order,scenario$tag,"with",
       result$completed_replications,"successful replications\n")
 }
-  }),envir=.GlobalEnv)
+  },list(.simulation.N=N,.simulation.s=s,.simulation.seed=master.seed,
+      .simulation.scenarios=scenarios)),envir=.GlobalEnv)
 }
 
-run.paper1.2x10.uniform <- function() {
-  RNGkind("Mersenne-Twister","Inversion","Rejection")
-  eval(quote({
-family <- "2x10_uniform"
-J <- 10; x <- 1:J; N <- 10000
-s <- 10000; nsim <- getOption("paper1.nsim",1000); workers <- 4
-max.zero.rounds <- 3; master.seed <- 1234
-scenarios <- list(
+run.paper1.2x10.uniform <- function(N=10000,s=10000,master.seed=1234,
+  scenarios=list(
   list(order=1,tag="b02_n50", beta=c(-4.4,.2), ny=c(50,50)),
   list(order=2,tag="b02_n100",beta=c(-4.4,.2), ny=c(100,100)),
   list(order=3,tag="b12_n50", beta=c(-13,1.2), ny=c(50,50)),
-  list(order=4,tag="b12_n100",beta=c(-13,1.2), ny=c(100,100)))
+  list(order=4,tag="b12_n100",beta=c(-13,1.2), ny=c(100,100)))) {
+  RNGkind("Mersenne-Twister","Inversion","Rejection")
+  eval(substitute({
+family <- "2x10_uniform"
+J <- 10; x <- 1:J; N <- .simulation.N
+s <- .simulation.s; nsim <- getOption("paper1.nsim",1000); workers <- 4
+max.zero.rounds <- 3; master.seed <- .simulation.seed
+scenarios <- .simulation.scenarios
 
 production.path <- file.path(paper1.production.root(),"production_2x10_uniform")
 dir.create(production.path,showWarnings=FALSE,recursive=TRUE)
@@ -247,7 +252,7 @@ methods <- c("cc","eMLE_b","eMLE_m","Wake_b","wMCEM","wMLE_Nx",
 
 base.settings <- list(family=family,J=J,x=x,N=N,
   Nx_construction="unname(table(factor(sample(1:J,N,replace=TRUE),levels=1:J)))",
-  Nx_probabilities=rep(1/J,J),population_seed=1234,
+  Nx_probabilities=rep(1/J,J),population_seed=.simulation.seed,
   master_seed=master.seed,seed_plan="L'Ecuyer-CMRG attempt streams v1",
   scenarios=scenarios,s=s,nsim=nsim,workers=workers,
   max.zero.rounds=max.zero.rounds,methods=methods,ordinary_svy=FALSE)
@@ -258,9 +263,9 @@ if(file.exists(master.file)){
      !identical(master.settings[names(base.settings)],base.settings))
     stop("Existing 2 x 10 uniform master settings differ.")
 } else{
-  set.seed(1234)
+  set.seed(.simulation.seed)
   Nx.base <- unname(table(factor(sample(1:J,N,replace=TRUE),levels=1:J)))
-  betas <- list(b02=c(-4.4,.2),b12=c(-13,1.2))
+  betas <- list(b02=scenarios[[1]]$beta,b12=scenarios[[3]]$beta)
   for(tag in names(betas)){
     beta <- betas[[tag]]; population.seed <- .Random.seed
     pcases <- as.numeric(plogis(beta %*% rbind(1,x)))
@@ -268,7 +273,7 @@ if(file.exists(master.file)){
                        prob.real=pcases,alltabs=FALSE)
     Nyx <- dataset$real.pop
     population <- list(beta=beta,population_seed=population.seed,
-      Nx_construction_seed=1234,Nx.base=Nx.base,Nyx=Nyx,
+      Nx_construction_seed=.simulation.seed,Nx.base=Nx.base,Nyx=Nyx,
       Nx=rowSums(Nyx),Ny=colSums(Nyx),initial_sample=dataset$nijk)
     paper1.atomic.saveRDS(population,population.files[[tag]])
   }
@@ -351,21 +356,23 @@ for(i in seq_along(scenarios)){
   cat("Completed scenario",scenario$order,scenario$tag,"with",
       result$completed_replications,"successful replications\n")
 }
-  }),envir=.GlobalEnv)
+  },list(.simulation.N=N,.simulation.s=s,.simulation.seed=master.seed,
+      .simulation.scenarios=scenarios)),envir=.GlobalEnv)
 }
 
-run.paper1.2x10.nonuniform <- function() {
-  RNGkind("Mersenne-Twister","Inversion","Rejection")
-  eval(quote({
-family <- "2x10_nonuniform"
-J <- 10; x <- 1:J; N <- 10000
-s <- 10000; nsim <- getOption("paper1.nsim",1000); workers <- 4
-max.zero.rounds <- 3; master.seed <- 1234
-scenarios <- list(
+run.paper1.2x10.nonuniform <- function(N=10000,s=10000,master.seed=1234,
+  scenarios=list(
   list(order=1,tag="b02_n50", beta=c(-4.4,.2), ny=c(50,50)),
   list(order=2,tag="b02_n100",beta=c(-4.4,.2), ny=c(100,100)),
   list(order=3,tag="b12_n50", beta=c(-13,1.2), ny=c(50,50)),
-  list(order=4,tag="b12_n100",beta=c(-13,1.2), ny=c(100,100)))
+  list(order=4,tag="b12_n100",beta=c(-13,1.2), ny=c(100,100)))) {
+  RNGkind("Mersenne-Twister","Inversion","Rejection")
+  eval(substitute({
+family <- "2x10_nonuniform"
+J <- 10; x <- 1:J; N <- .simulation.N
+s <- .simulation.s; nsim <- getOption("paper1.nsim",1000); workers <- 4
+max.zero.rounds <- 3; master.seed <- .simulation.seed
+scenarios <- .simulation.scenarios
 
 production.path <- file.path(paper1.production.root(),"production_2x10_nonuniform")
 dir.create(production.path,showWarnings=FALSE,recursive=TRUE)
@@ -381,7 +388,7 @@ base.settings <- list(family=family,J=J,x=x,N=N,
   Nx_construction="c(rmultinom(1,N,(2*J):(J+1)))",
   Nx_weights=(2*J):(J+1),
   Nx_probabilities=((2*J):(J+1))/sum((2*J):(J+1)),
-  population_seed=1234,master_seed=master.seed,
+  population_seed=.simulation.seed,master_seed=master.seed,
   seed_plan="L'Ecuyer-CMRG attempt streams v1",scenarios=scenarios,
   s=s,nsim=nsim,workers=workers,max.zero.rounds=max.zero.rounds,
   methods=methods,ordinary_svy=FALSE)
@@ -392,9 +399,9 @@ if(file.exists(master.file)){
      !identical(master.settings[names(base.settings)],base.settings))
     stop("Existing 2 x 10 non-uniform master settings differ.")
 } else{
-  set.seed(1234)
+  set.seed(.simulation.seed)
   Nx.base <- c(rmultinom(1,N,(2*J):(J+1)))
-  betas <- list(b02=c(-4.4,.2),b12=c(-13,1.2))
+  betas <- list(b02=scenarios[[1]]$beta,b12=scenarios[[3]]$beta)
   for(tag in names(betas)){
     beta <- betas[[tag]]
     population.seed <- .Random.seed
@@ -403,7 +410,7 @@ if(file.exists(master.file)){
                        prob.real=pcases,alltabs=FALSE)
     Nyx <- dataset$real.pop
     population <- list(beta=beta,population_seed=population.seed,
-      Nx_construction_seed=1234,Nx.base=Nx.base,Nyx=Nyx,
+      Nx_construction_seed=.simulation.seed,Nx.base=Nx.base,Nyx=Nyx,
       Nx=rowSums(Nyx),Ny=colSums(Nyx),initial_sample=dataset$nijk)
     paper1.atomic.saveRDS(population,population.files[[tag]])
   }
@@ -494,24 +501,26 @@ for(i in seq_along(scenarios)){
   cat("Completed scenario",scenario$order,scenario$tag,"with",
       result$completed_replications,"successful replications\n")
 }
-  }),envir=.GlobalEnv)
+  },list(.simulation.N=N,.simulation.s=s,.simulation.seed=master.seed,
+      .simulation.scenarios=scenarios)),envir=.GlobalEnv)
 }
 
-run.paper1.2x2x2 <- function() {
+run.paper1.2x2x2 <- function(N=10000,s=10000,master.seed=1234,
+  betas=list(
+  b1=c(qlogis(.02),log(1.25),log(1.05)),
+  b2=c(qlogis(.02),log(1.5),log(1.25))),rhos=c(0,.5,.75,.9)) {
   RNGkind("Mersenne-Twister","Inversion","Rejection")
-  eval(quote({
+  eval(substitute({
     production.path <- file.path(paper1.production.root(),"production_2x2x2")
     dir.create(production.path,showWarnings=FALSE,recursive=TRUE)
 family <- "2x2x2"
-N <- 10000; s <- 10000; nsim <- getOption("paper1.nsim",1000); workers <- 4
-max.zero.rounds <- 3; master.seed <- 1234
+N <- .simulation.N; s <- .simulation.s; nsim <- getOption("paper1.nsim",1000); workers <- 4
+max.zero.rounds <- 3; master.seed <- .simulation.seed
 xz <- all2xJ(list(x=0:1,z=0:1))
 xz <- xz[order(xz[,1]),,drop=FALSE]
 colnames(xz) <- c("x","z")
-betas <- list(
-  b1=c(qlogis(.02),log(1.25),log(1.05)),
-  b2=c(qlogis(.02),log(1.5),log(1.25)))
-rhos <- c(0,.5,.75,.9)
+betas <- .simulation.betas
+rhos <- .simulation.rhos
 sample.sizes <- list(n25=c(25,25),n50=c(50,50))
 methods <- paper1.2x2x2.methods()
 
@@ -528,7 +537,7 @@ for(b in names(betas)) for(r in seq_along(rhos)){
 }
 
 base.settings <- list(family=family,N=N,xz=xz,betas=betas,rhos=rhos,
-  sample_sizes=sample.sizes,population_seed=1234,master_seed=master.seed,
+  sample_sizes=sample.sizes,population_seed=.simulation.seed,master_seed=master.seed,
   population_construction="historical Px/Pz latent-normal XZ construction",
   seed_plan="L'Ecuyer-CMRG attempt streams v1",s=s,nsim=nsim,
   workers=workers,max.zero.rounds=max.zero.rounds,methods=methods,
@@ -539,7 +548,7 @@ if(file.exists(master.file)){
   if(!identical(master.settings[names(base.settings)],base.settings))
     stop("Existing 2 x 2 x 2 master settings differ.")
 } else{
-  set.seed(1234)
+  set.seed(.simulation.seed)
   Px <- rnorm(1,.5,.1); Pz <- rnorm(1,.5,.1)
   meanxz <- c(0,0); varxz <- c(1,2)
   for(b in names(betas)) for(r in seq_along(rhos)){
@@ -646,6 +655,7 @@ for(i in seq_along(scenarios)){
   output <- run.paper1.2x2x2.resumable(spec,paths,resume=TRUE)
   validate.final(output,spec)
 }
-  }),envir=.GlobalEnv)
+  },list(.simulation.N=N,.simulation.s=s,.simulation.seed=master.seed,
+      .simulation.betas=betas,.simulation.rhos=rhos)),envir=.GlobalEnv)
 }
 

@@ -4,7 +4,9 @@ Version: 0.0.0.9000
 Authors@R: person("Markus", "Stein", email = "markus.stein@ufrgs.br", role = c("aut", "cre"))
 Description: Working package containing the original Paper 1 table likelihood,
     estimated likelihood, derivative helpers and compatible-table generation.
-    Preserves the accepted canonical importance-sampling rejection safeguards
+    Includes explicit input alignment and bounded adapters to the existing
+    researcher-data and population-margin calculations. Preserves the accepted
+    canonical importance-sampling rejection safeguards
     and original inverse probability weighting and calibration calculations.
 License: GPL (>= 3)
 Encoding: UTF-8
