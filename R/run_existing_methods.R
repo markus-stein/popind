@@ -1,8 +1,8 @@
 # Separate, scoped Paper 2 comparison. Parked Paper 1 and all inputs are read-only.
-# Rscript --vanilla run_existing_methods.R <methods_paper.R> <application_paper.R> <final.rds> <new-output-dir> <wmcem|wake>
+# Rscript --vanilla run_existing_methods.R <simulation-LBW/methods_paper.R> <microcephaly-ZIKV/zika.R> <final.rds> <new-output-dir> <wmcem|wake>
 # No sampler is called. Repeated calls resume only this output's completed keys.
 args <- commandArgs(trailingOnly=TRUE)
-if(length(args)!=5L) stop("Supply methods_paper.R, application_paper.R, final results RDS, output directory, method")
+if(length(args)!=5L) stop("Supply simulation-LBW/methods_paper.R, microcephaly-ZIKV/zika.R, final results RDS, output directory, method")
 files <- normalizePath(args[1:3],winslash="/",mustWork=TRUE)
 out <- normalizePath(args[4],winslash="/",mustWork=FALSE)
 stage <- match.arg(args[5],c("wmcem","wake"))

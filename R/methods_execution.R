@@ -1,10 +1,10 @@
 paper1.stage1.main <- function() {
   file <- sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1])
-  root <- dirname(normalizePath(file,winslash="/",mustWork=TRUE))
+  root <- dirname(dirname(normalizePath(file,winslash="/",mustWork=TRUE)))
   source(file.path(root,"R","reproducibility_io.R"),local=.GlobalEnv)
   opts <- stage1_options(commandArgs(TRUE))
   if(isTRUE(opts$help)) {
-    cat("Paper 1: Rscript --vanilla methods_paper.R [--mode=full|fast|check] [--output=NEW_DIR] [--resume] [--sinasc2024=ZIP] [--nsim=1000]\n",
+    cat("Paper 1: Rscript --vanilla simulation-LBW/methods_paper.R [--mode=full|fast|check] [--output=NEW_DIR] [--resume] [--sinasc2024=ZIP] [--nsim=1000]\n",
       "Default full: download/reuse verified SINASC, run 32 simulations and the LBW application. This is computationally expensive.\n",
       "fast: tables/figures from public saved summaries; check: dependencies only, no data download or analysis.\n")
     return(invisible(NULL))

@@ -1,5 +1,5 @@
 # Simulation studies: run from the PopInd project root.
-source("methods_paper.R")
+source("simulation-LBW/methods_paper.R")
 root <- getwd()
 paper1.setup(root)
 

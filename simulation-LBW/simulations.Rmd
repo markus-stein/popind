@@ -9,7 +9,7 @@ params:
 [Project home](../index.html) · [Low birth weight tutorial](low-birth-weight.html) · [Data acquisition instructions](https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md)
 
 This tutorial introduces the methods and then follows the existing simulation
-study, using [methods_paper.R](../methods_paper.R) and the preserved
+study, using [methods_paper.R](methods_paper.R) and the preserved
 [original research functions](../R/functions_01.R). The
 [low birth weight tutorial](low-birth-weight.html) applies the same framework to
 Brazilian birth data. Full production simulations are expensive and are not
@@ -65,7 +65,7 @@ log-likelihood levels can differ by a normalising constant.
 
 ## How the study is run
 
-The unchanged research script [methods_paper.R](../methods_paper.R) defines the production
+The unchanged research script [methods_paper.R](methods_paper.R) defines the production
 design. It draws repeated samples within outcome strata of fixed finite
 populations. Its 32 settings cover uniform and non-uniform covariate
 margins for the four- and ten-profile designs and binary covariate pairs
@@ -94,7 +94,7 @@ repository root. It includes simulations and LBW; it is disabled during renderin
 
 ```{r full-study, eval=FALSE}
 # Terminal command from the repository root; computationally expensive:
-# Rscript --vanilla methods_paper.R
+# Rscript --vanilla simulation-LBW/methods_paper.R
 ```
 
 ## Read and interpret the results

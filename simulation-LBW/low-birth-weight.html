@@ -358,7 +358,7 @@ display: none;
 <a href="simulations.R">Simulation studies (.R)</a>
 <a href="low-birth-weight.R">Low birth weight application (.R)</a>
 <a href="low-birth-weight.Rmd">R Markdown source (.Rmd)</a>
-<a href="../methods_paper.R">R analysis script (.R)</a>
+<a href="methods_paper.R">R analysis script (.R)</a>
 <a href="https://github.com/markus-stein/popind/blob/main/simulation-LBW/README.md">Data acquisition and reproducibility</a>
 <a href="https://github.com/markus-stein/popind/blob/main/README.md#reproducibility">Computational verification limitations</a>
 </div>
@@ -579,7 +579,7 @@ reproduction of that recovered call. <code>p1_lbw</code> contains
 proposal tuning probabilities, not observed case risks. No Wake-centred
 proposal is silently substituted for the documented main run.</p>
 <p>The sequential research calls are visible in <a href="low-birth-weight.R">low-birth-weight.R</a>. The complete entry
-point <a href="../methods_paper.R">methods_paper.R</a> loads
+point <a href="methods_paper.R">methods_paper.R</a> loads
 <code>paper1.fit.applications()</code> from
 <code>R/lbw_analysis.R</code>, and <code>fit.wMCEM()</code>,
 <code>MCEM2way_cc()</code> and <code>paper1.mcem.information()</code>
@@ -1400,7 +1400,7 @@ record-containing outputs are for lawful local use; they are not files
 to upload to this website.</p>
 <pre class="r"><code># Run in a clean R console with the repository root as working directory.
 root &lt;- normalizePath(&quot;.&quot;, mustWork=TRUE)
-source(file.path(root, &quot;methods_paper.R&quot;))
+source(file.path(root, &quot;simulation-LBW&quot;, &quot;methods_paper.R&quot;))
 paper1.setup(root)
 o &lt;- readRDS(file.path(root, &quot;reference&quot;, &quot;paper1_current_20261119&quot;,
   &quot;application&quot;, &quot;LBW_public_summary.rds&quot;))$samples$LBW$observed
@@ -1477,7 +1477,7 @@ sample. The historical recovered-binomial bank remains excluded because
 its bundle embeds individual rows. Agreement of fitted values alone does
 not establish byte-for-byte identity of that bank or Monte Carlo
 accuracy.</p>
-<p><code>Rscript methods_paper.R</code> now defaults to full
+<p><code>Rscript simulation-LBW/methods_paper.R</code> now defaults to full
 reproduction, including the expensive simulation study and raw-data LBW
 reconstruction. It does not require historical samples, fits or proposal
 banks. Use <code>--mode=check</code> for software/source checks, or
@@ -1517,9 +1517,9 @@ instructions</a> for full and fast execution.</p>
 ## $RNG
 ## [1] &quot;Mersenne-Twister&quot; &quot;Inversion&quot;        &quot;Rejection&quot;</code></pre>
 <pre class="r"><code># Terminal commands, from the downloaded project root:
-# Rscript methods_paper.R --mode=check
-# Rscript methods_paper.R --mode=fast --output=generated/paper1_saved_new
-# Rscript methods_paper.R  # full study: computationally expensive; explicitly choose to run</code></pre>
+# Rscript simulation-LBW/methods_paper.R --mode=check
+# Rscript simulation-LBW/methods_paper.R --mode=fast --output=generated/paper1_saved_new
+# Rscript simulation-LBW/methods_paper.R  # full study: computationally expensive; explicitly choose to run</code></pre>
 <p>For your own application, first align profile coding, outcome order
 and population/sample counts. Check unsupported profiles before
 calibration. Then document the proposal, seed, retained tables and

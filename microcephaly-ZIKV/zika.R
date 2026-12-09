@@ -3,11 +3,11 @@
 
 # 1. Packages, data acquisition and preparation
 .stage1_file <- sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1])
-.stage1_root <- dirname(normalizePath(.stage1_file,winslash="/",mustWork=TRUE))
+.stage1_root <- dirname(dirname(normalizePath(.stage1_file,winslash="/",mustWork=TRUE)))
 source(file.path(.stage1_root,"R","reproducibility_io.R"),local=.GlobalEnv)
 .stage1_opts <- stage1_options(commandArgs(TRUE))
 if(isTRUE(.stage1_opts$help)) {
-  cat("Paper 2: Rscript --vanilla application_paper.R [--mode=full|fast|check] [--output=NEW_DIR] [--sinasc2016=ZIP] [--annex=PDF] [--resume]\n",
+  cat("Paper 2: Rscript --vanilla microcephaly-ZIKV/zika.R [--mode=full|fast|check] [--output=NEW_DIR] [--sinasc2016=ZIP] [--annex=PDF] [--resume]\n",
       "Default full: acquire original data, execute existing analyses/corrected methods and build appendix tables. Computationally expensive.\n",
       "fast: November 20 saved-result verification; check: software/source dependencies only.\n")
   quit(save="no",status=0L)
@@ -17,7 +17,7 @@ if(!.stage1_opts$mode %in% c("fast","full","check")) stop("Unknown mode")
 stage1_packages(c("MASS","matrixStats","survey","pkgload","curl"))
 if(.stage1_opts$mode!="fast") stage1_packages("pdftools")
 stage1_files(c(file.path(.stage1_root,"R","popind","DESCRIPTION"),
-  file.path(.stage1_root,"methods_paper.R"),
+  file.path(.stage1_root,"simulation-LBW","methods_paper.R"),
   file.path(.stage1_root,"R","functions_01.R"),
   file.path(.stage1_root,"R","run_existing_methods.R"),
   file.path(.stage1_root,"R","build_tables.R")))
@@ -1816,7 +1816,7 @@ print(survey_results,digits=10,row.names=FALSE)
 # This function also resumes the same-run checkpoint without re-importing data.
 # Its calculations follow joint, separate and age-only margins in that order.
 paper2_true_extension <- function(file,reference=NULL,output_dir=NULL) {
-  root <- dirname(normalizePath(file,winslash="/",mustWork=TRUE))
+  root <- dirname(dirname(normalizePath(file,winslash="/",mustWork=TRUE)))
   pkgload::load_all(file.path(root,"R","popind"),quiet=TRUE)
   out <- file.path(root,"results",paste0("paper2_true_extension_",format(Sys.time(),"%Y%m%d_%H%M%S")))
   resume <- "--true-extension-resume" %in% commandArgs(trailingOnly=TRUE)

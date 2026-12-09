@@ -56,7 +56,7 @@ for(i in selected){
                  '<a href="low-birth-weight.R">Low birth weight application (.R)</a>') else
                  '<a href="zika.html">Zika and microcephaly tutorial</a>',
     sprintf('<a href="%s">R Markdown source (.Rmd)</a>',basename(source)),
-    sprintf('<a href="../%s">R analysis script (.R)</a>',if(paper1) "methods_paper.R" else "application_paper.R"),
+    sprintf('<a href="%s">R analysis script (.R)</a>',if(paper1) "methods_paper.R" else "zika.R"),
     sprintf('<a href="https://github.com/markus-stein/popind/blob/main/%s/README.md">Data acquisition and reproducibility</a>',if(paper1) "simulation-LBW" else "microcephaly-ZIKV"),
     '<a href="https://github.com/markus-stein/popind/blob/main/README.md#reproducibility">Computational verification limitations</a>',
     '</div>'),nav)

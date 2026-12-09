@@ -35,7 +35,7 @@ For manual acquisition, select **Nascidos Vivos — 2016** (the release updated
 8 May 2026) in the catalogue and retain the original ZIP unchanged. Alternatively
 supply `--sinasc2016=ZIP` / `SINASC_2016_ZIP`.
 
-`application_paper.R` retains the eight study maternity units, Pernambuco residents and
+`zika.R` retains the eight study maternity units, Pernambuco residents and
 births on 15 January–2 May 2016. It checks 9,592 births, maternal-age margins
 (4,771; 3,691; 1,130) and 89 Q02 records. Q02 is a sensitivity anchor, not a
 verified clinical case count. The assumed population case totals 31/89 and

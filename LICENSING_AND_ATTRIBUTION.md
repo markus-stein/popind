@@ -10,7 +10,7 @@ These licences apply only to the original software and documentation expressly i
 ## Author-owned R code: GPL-3.0-or-later
 
 Copyright Markus Stein, for the original code contributions owned by him.
-Author-owned R code in methods_paper.R, application_paper.R, R/,
+Author-owned R code in simulation-LBW/methods_paper.R, microcephaly-ZIKV/zika.R, R/,
 R/popind/R/, render_site.R and executable tutorial examples is free
 software: you may redistribute it and/or modify it under the GNU General Public
 License as published by the Free Software Foundation, either version 3 of the

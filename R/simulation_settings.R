@@ -1,13 +1,13 @@
 paper1.worker.load <- function(code.path) {
   setwd(code.path)
-  source(file.path(code.path,"methods_paper.R"),local=.GlobalEnv)
+  source(file.path(code.path,"simulation-LBW","methods_paper.R"),local=.GlobalEnv)
   paper1.setup(code.path)
   TRUE
 }
 
 paper1.worker.load.2x2x2 <- function(code.path) {
   setwd(code.path)
-  source(file.path(code.path,"methods_paper.R"),local=.GlobalEnv)
+  source(file.path(code.path,"simulation-LBW","methods_paper.R"),local=.GlobalEnv)
   paper1.setup(code.path)
   TRUE
 }

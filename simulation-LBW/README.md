@@ -6,10 +6,12 @@
 
 - [simulations.R](simulations.R) — Simulation studies.
 - [low-birth-weight.R](low-birth-weight.R) — Low birth weight application.
-- [methods_paper.R](../methods_paper.R) — Complete analysis workflow.
+- [methods_paper.R](methods_paper.R) — Complete Paper 1 driver; loads shared functions when sourced.
 - [R/](../R/) — Statistical functions.
 
 Follow the [installation instructions](../README.md) and run the scripts from the project root.
+
+`simulations.R` and `low-birth-weight.R` present the two analyses separately. Sourcing `methods_paper.R` loads the reusable functions from `R/` without running analyses. Executing it with `Rscript` runs the complete simulation, LBW and output-generation workflow; it does not contain a second implementation of the estimators.
 
 ## Simulation studies
 
@@ -50,19 +52,19 @@ The estimates, standard errors and confidence intervals are available in the R o
 ## Complete analysis
 
 ```sh
-Rscript --vanilla methods_paper.R
+Rscript --vanilla simulation-LBW/methods_paper.R
 ```
 
 To check dependencies without downloading data or running estimators:
 
 ```sh
-Rscript --vanilla methods_paper.R --mode=check
+Rscript --vanilla simulation-LBW/methods_paper.R --mode=check
 ```
 
 To generate outputs from saved results without repeating the full analysis:
 
 ```sh
-Rscript --vanilla methods_paper.R --mode=fast
+Rscript --vanilla simulation-LBW/methods_paper.R --mode=fast
 ```
 
 Saved results are available in [reference/](../reference/paper1_current_20261119/). The final replication-level objects for the 2×2×2 simulations are unavailable; fast mode retains their submitted tables and figures.

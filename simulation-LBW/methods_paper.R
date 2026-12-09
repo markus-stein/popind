@@ -2,13 +2,13 @@
 # Markus Stein and Vanessa Bielefeldt Leotti
 # Open popind.Rproj in RStudio before running the analyses.
 
-# Load the common statistical functions and analysis settings.
+# Source to load shared functions only; execute with Rscript for the complete Paper 1 workflow.
 .popind_load_methods <- function(envir) {
   paths <- lapply(sys.frames(), function(frame) frame$ofile)
   paths <- Filter(function(path) is.character(path) && length(path)==1L, paths)
   file <- if(length(paths)) tail(paths, 1L)[[1L]] else
     sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value=TRUE)[1L])
-  root <- if(length(file) && !is.na(file)) dirname(normalizePath(file, winslash="/")) else getwd()
+  root <- if(length(file) && !is.na(file)) dirname(dirname(normalizePath(file, winslash="/"))) else getwd()
   for(file in c("methods.R",
                 "simulation_functions.R",
                 "importance_sampling.R",

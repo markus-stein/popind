@@ -32,9 +32,9 @@ patient identifier. The original article/annex PDFs are linked, not mirrored.
 The CSV is a transcription, not a new clinical dataset. It retains the published
 32 cases and 62 controls. liveborn_case_control_93.csv excludes stillborn Case 9
 and adds the analytical congenital-ZIKV indicator and maternal-age coding used
-in application_paper.R, leaving 31 cases and 62 controls. Identify these transformations
+in zika.R, leaving 31 cases and 62 controls. Identify these transformations
 when reusing the analytical file; do not attribute the derived coding to the
-original authors. The embedded copy has been removed from the public application_paper.R. Retained private
+original authors. The embedded copy has been removed from the public zika.R. Retained private
 fitted bundles have the same provenance; neither they nor individual CSVs are
 selected for the public release pending final annex-specific rights review. Original source terms are retained.
 

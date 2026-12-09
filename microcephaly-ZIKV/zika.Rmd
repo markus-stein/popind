@@ -8,7 +8,7 @@ params:
   provenance_dir: "../reference/paper2_appendix_20261120/tables"
 ---
 
-[Project home](../index.html) · [R analysis script (.R)](../application_paper.R) · [Data acquisition and reproducibility](https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md)
+[Project home](../index.html) · [R analysis script (.R)](zika.R) · [Data acquisition and reproducibility](https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md)
 
 # Reproducing the Pernambuco Zika application {#supporting-information}
 
@@ -20,7 +20,7 @@ joint, separate and maternal-age-only population information, each with
 $N_{1++}=89$ followed by $N_{1++}=31$.
 
 Read the tutorial online or open its HTML file locally. To execute the full
-application, download the complete repository and use [application_paper.R](../application_paper.R)
+application, download the complete repository and use [zika.R](zika.R)
 from its root. The [R Markdown source](zika.Rmd) is also runnable through the
 existing renderer. See the [execution instructions](https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md) and
 [original-data acquisition guide](https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md) for dependencies and
@@ -131,7 +131,7 @@ stopifnot(!anyDuplicated(provenance$source_key),sum(current$method=="wMCEM")==18
 cat("Verified 78 mapped saved rows: 18 corrected wMCEM and 8 separate Wakeb rows.\n")
 ```
 
-The original saved bundle comes from the research script `application_paper.R`; the
+The original saved bundle comes from the research script `zika.R`; the
 November 20 checkpoint supplies corrected wMCEM and separate-margin Wakeb.
 The 78-row provenance mapping selects the current comparison without
 modifying any saved estimates. The short package
@@ -145,7 +145,7 @@ Automatic access to the original supplementary PDF may be restricted by the publ
 
 ## Reconstructing the original data
 
-The authoritative `application_paper.R` now defaults to fresh reproduction. It downloads or
+The authoritative `zika.R` now defaults to fresh reproduction. It downloads or
 reuses the original SINASC 2016 ZIP and the supplementary webappendix accompanying
 [de Araújo et al. (2016)](https://doi.org/10.1016/S1473-3099(16)30318-8).
 No historical fit or importance-sampling bank supplies a fresh estimate.
@@ -181,10 +181,10 @@ installation nor Python is part of the production script.
 
 ```{r original-data-recipe, eval=FALSE}
 # Terminal commands from the complete downloaded project:
-# Rscript application_paper.R --mode=check
-# Rscript application_paper.R --mode=fast --output=generated/paper2_saved_new
-# Rscript application_paper.R  # full analysis; computationally expensive
-# Rscript --vanilla application_paper.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip --annex=inputs/raw/de_araujo_2016_mmc1.pdf
+# Rscript microcephaly-ZIKV/zika.R --mode=check
+# Rscript microcephaly-ZIKV/zika.R --mode=fast --output=generated/paper2_saved_new
+# Rscript microcephaly-ZIKV/zika.R  # full analysis; computationally expensive
+# Rscript --vanilla microcephaly-ZIKV/zika.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip --annex=inputs/raw/de_araujo_2016_mmc1.pdf
 ```
 
 The SINASC reader retains the established eight maternity units, Pernambuco
@@ -494,10 +494,10 @@ outputs and does not execute them during rendering.
 | wMLENX | Research `fit.wMLE.2x2x2(param,parp,xz,Ny,Nmargin,nyx,calib=FALSE)`, with the six-profile design and supplied joint `Nmargin`. | Saved joint-margin coefficient/SE matrix. This existing wrapper depends on research globals; it is not an incomplete-margin estimator. |
 
 The extension driver `run_existing_methods.R` accepts five command-line
-arguments: `methods_paper.R`, `application_paper.R`, the same-run
+arguments: `methods_paper.R`, `zika.R`, the same-run
 final-results RDS, a distinct output directory, and `wmcem` or `wake`.
 It loads definitions, applies the existing empty-profile adapters and preserves
-the saved bank. These calls are handled by `application_paper.R`; they are not rendering steps.
+the saved bank. These calls are handled by `zika.R`; they are not rendering steps.
 Full reproduction requires the complete repository, compatible package versions
 and locally acquired originals. The full
 entry point reconstructs the inputs; saved summaries verify reported outputs.

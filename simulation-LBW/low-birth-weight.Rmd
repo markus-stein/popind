@@ -160,7 +160,7 @@ safeguard and is not a drop-in reproduction of that recovered call.
 No Wake-centred proposal is silently substituted for the documented main run.
 
 The sequential research calls are visible in [low-birth-weight.R](low-birth-weight.R).
-The complete entry point [methods_paper.R](../methods_paper.R) loads
+The complete entry point [methods_paper.R](methods_paper.R) loads
 `paper1.fit.applications()` from `R/lbw_analysis.R`, and `fit.wMCEM()`,
 `MCEM2way_cc()` and `paper1.mcem.information()` from `R/methods.R`. The corrected MCEM and its inference are
 research-script functions, not exported `popind` functions. Shared original functions and the necessary adaptations are retained under
@@ -326,7 +326,7 @@ not files to upload to this website.
 ```{r reconstruct-lbw, eval=FALSE}
 # Run in a clean R console with the repository root as working directory.
 root <- normalizePath(".", mustWork=TRUE)
-source(file.path(root, "methods_paper.R"))
+source(file.path(root, "simulation-LBW", "methods_paper.R"))
 paper1.setup(root)
 o <- readRDS(file.path(root, "reference", "paper1_current_20261119",
   "application", "LBW_public_summary.rds"))$samples$LBW$observed
@@ -372,7 +372,7 @@ another sample. The historical recovered-binomial bank remains excluded because
 its bundle embeds individual rows. Agreement of fitted values alone does not
 establish byte-for-byte identity of that bank or Monte Carlo accuracy.
 
-`Rscript methods_paper.R` now defaults to full reproduction, including the expensive
+`Rscript simulation-LBW/methods_paper.R` now defaults to full reproduction, including the expensive
 simulation study and raw-data LBW reconstruction. It does not require historical
 samples, fits or proposal banks. Use `--mode=check` for software/source checks,
 or `--mode=fast` to rebuild outputs from the distributed saved summaries. Fast
@@ -387,7 +387,7 @@ above and retain the checksum check; never disable certificate verification.
 The saved LBW sample seed is read directly below. Binomial/multinomial
 proposal seeds are 2026091801/2026091802, with 10,000 accepted tables.
 wMCEM generated no new tables. Expensive research calls are disabled here.
-Run from the complete repository root, containing `methods_paper.R` and its
+Run from the complete repository root, containing `simulation-LBW/` and its
 dependencies. No private research-directory environment variable is needed. See the
 [root instructions](https://github.com/markus-stein/popind/blob/main/README.md) for full and fast execution.
 
@@ -399,9 +399,9 @@ saved$provenance
 
 ```{r research-workflow, eval=FALSE}
 # Terminal commands, from the downloaded project root:
-# Rscript methods_paper.R --mode=check
-# Rscript methods_paper.R --mode=fast --output=generated/paper1_saved_new
-# Rscript methods_paper.R  # full study: computationally expensive; explicitly choose to run
+# Rscript simulation-LBW/methods_paper.R --mode=check
+# Rscript simulation-LBW/methods_paper.R --mode=fast --output=generated/paper1_saved_new
+# Rscript simulation-LBW/methods_paper.R  # full study: computationally expensive; explicitly choose to run
 ```
 
 For your own application, first align profile coding, outcome order and

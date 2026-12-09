@@ -4,7 +4,7 @@
 
 ## R code and tutorial
 
-- [application_paper.R](../application_paper.R) — Latest cleaned complete analysis (one authoritative copy at the repository root, not duplicated in this folder).
+- [zika.R](zika.R) — Complete application, including data acquisition, all six margin/case-total configurations and output tables.
 - [R/](../R/) — Statistical functions.
 - [Tutorial (HTML)](zika.html) | [R Markdown](zika.Rmd)
 
@@ -39,7 +39,7 @@ The R code extracts the individual observations from PDF pages 3–6.
 ## Statistical analysis
 
 ```sh
-Rscript --vanilla application_paper.R
+Rscript --vanilla microcephaly-ZIKV/zika.R
 ```
 
 The script prepares the original data and performs the analyses under three settings:
@@ -53,13 +53,13 @@ Both population case totals, 89 and 31, are retained in each setting. The four a
 The full analysis can be computationally intensive. To check dependencies without downloading data or fitting models:
 
 ```sh
-Rscript --vanilla application_paper.R --mode=check
+Rscript --vanilla microcephaly-ZIKV/zika.R --mode=check
 ```
 
 To generate results from saved numerical objects without repeating the full analysis:
 
 ```sh
-Rscript --vanilla application_paper.R --mode=fast
+Rscript --vanilla microcephaly-ZIKV/zika.R --mode=fast
 ```
 
 Results are written under `generated/`. Saved numerical results are available in [reference/](../reference/paper2_appendix_20261120/).

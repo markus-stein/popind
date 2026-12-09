@@ -67,7 +67,7 @@ stage1_paper2_finalize <- function(root,out,reference=FALSE) {
   if(!reference) {
     driver <- file.path(root,"R","run_existing_methods.R")
     for(method in c("wmcem","wake")) stage1_call(driver,c(
-      file.path(root,"methods_paper.R"),file.path(root,"application_paper.R"),final,methods,method))
+      file.path(root,"simulation-LBW","methods_paper.R"),file.path(root,"microcephaly-ZIKV","zika.R"),final,methods,method))
   }
   checkpoint <- file.path(methods,"completed_methods.rds")
   if(!is.null(public)) {final <- public_path;checkpoint <- public_path}

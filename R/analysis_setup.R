@@ -1,6 +1,6 @@
 paper1.setup <- function(code.path) {
   code.path <- normalizePath(code.path,winslash="/",mustWork=TRUE)
-  if(!file.exists(file.path(code.path,"methods_paper.R"))) stop("methods_paper.R is missing from root")
+  if(!file.exists(file.path(code.path,"simulation-LBW","methods_paper.R"))) stop("simulation-LBW/methods_paper.R is missing")
   for(package in c("matrixStats","survey","MASS"))
     if(!requireNamespace(package,quietly=TRUE)) stop("Required package missing: ",package)
   assign("code.path",code.path,envir=.GlobalEnv)

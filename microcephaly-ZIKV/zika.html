@@ -357,7 +357,7 @@ display: none;
 <div class="paper-links" aria-label="Tutorial resources">
 <a href="zika.html">Zika and microcephaly tutorial</a>
 <a href="zika.Rmd">R Markdown source (.Rmd)</a>
-<a href="../application_paper.R">R analysis script (.R)</a>
+<a href="zika.R">R analysis script (.R)</a>
 <a href="https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md">Data acquisition and reproducibility</a>
 <a href="https://github.com/markus-stein/popind/blob/main/README.md#reproducibility">Computational verification limitations</a>
 </div>
@@ -424,7 +424,7 @@ limitations</a></li>
 </ul>
 </div>
 
-<p><a href="../index.html">Project home</a> · <a href="../application_paper.R">R analysis script (.R)</a> · <a href="https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md">Data
+<p><a href="../index.html">Project home</a> · <a href="zika.R">R analysis script (.R)</a> · <a href="https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md">Data
 acquisition and reproducibility</a></p>
 <div id="supporting-information" class="section level1">
 <h1>Reproducing the Pernambuco Zika application</h1>
@@ -436,7 +436,7 @@ comparisons cover joint, separate and maternal-age-only population
 information, each with <span class="math inline">\(N_{1++}=89\)</span>
 followed by <span class="math inline">\(N_{1++}=31\)</span>.</p>
 <p>Read the tutorial online or open its HTML file locally. To execute
-the full application, download the complete repository and use <a href="../application_paper.R">application_paper.R</a> from its root. The
+the full application, download the complete repository and use <a href="zika.R">zika.R</a> from its root. The
 <a href="zika.Rmd">R Markdown source</a> is also runnable through the
 existing renderer. See the <a href="https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md">execution
 instructions</a> and <a href="https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md">original-data
@@ -451,7 +451,7 @@ confidence intervals exactly, with the recorded numerical limitations
 retained. Raw archives, the supplementary PDF and individual-level
 transcriptions are obtained separately from their sources.</p>
 <p>The original saved bundle comes from the research script
-<code>application_paper.R</code>; the November 20 checkpoint supplies
+<code>zika.R</code>; the November 20 checkpoint supplies
 corrected wMCEM and separate-margin Wakeb. The 78-row provenance mapping
 selects the current comparison without modifying any saved estimates.
 The short package fit below is executable. The full scenario comparisons
@@ -467,7 +467,7 @@ acquisition instructions; the repository does not redistribute the
 PDF.</p>
 <div id="reconstructing-the-original-data" class="section level2">
 <h2>Reconstructing the original data</h2>
-<p>The authoritative <code>application_paper.R</code> now defaults to
+<p>The authoritative <code>zika.R</code> now defaults to
 fresh reproduction. It downloads or reuses the original SINASC 2016 ZIP
 and the supplementary webappendix accompanying <a href="https://doi.org/10.1016/S1473-3099(16)30318-8">de Araújo et
 al. (2016)</a>. No historical fit or importance-sampling bank supplies a
@@ -503,10 +503,10 @@ national imports happen only when deliberately requested. Installing
 responsibility. Neither package installation nor Python is part of the
 production script.</p>
 <pre class="r"><code># Terminal commands from the complete downloaded project:
-# Rscript application_paper.R --mode=check
-# Rscript application_paper.R --mode=fast --output=generated/paper2_saved_new
-# Rscript application_paper.R  # full analysis; computationally expensive
-# Rscript --vanilla application_paper.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip --annex=inputs/raw/de_araujo_2016_mmc1.pdf</code></pre>
+# Rscript microcephaly-ZIKV/zika.R --mode=check
+# Rscript microcephaly-ZIKV/zika.R --mode=fast --output=generated/paper2_saved_new
+# Rscript microcephaly-ZIKV/zika.R  # full analysis; computationally expensive
+# Rscript --vanilla microcephaly-ZIKV/zika.R --sinasc2016=inputs/raw/SINASC_2016_csv.zip --annex=inputs/raw/de_araujo_2016_mmc1.pdf</code></pre>
 <p>The SINASC reader retains the established eight maternity units,
 Pernambuco residents and births on 15 January–2 May 2016. It checks
 9,592 live births, age totals (4,771; 3,691; 1,130) and 89 Q02 records.
@@ -2382,11 +2382,11 @@ estimator.</td>
 </table>
 <p>The extension driver <code>run_existing_methods.R</code> accepts five
 command-line arguments: <code>methods_paper.R</code>,
-<code>application_paper.R</code>, the same-run final-results RDS, a
+<code>zika.R</code>, the same-run final-results RDS, a
 distinct output directory, and <code>wmcem</code> or <code>wake</code>.
 It loads definitions, applies the existing empty-profile adapters and
 preserves the saved bank. These calls are handled by
-<code>application_paper.R</code>; they are not rendering steps. Full
+<code>zika.R</code>; they are not rendering steps. Full
 reproduction requires the complete repository, compatible package
 versions and locally acquired originals. The full entry point
 reconstructs the inputs; saved summaries verify reported outputs.</p>
