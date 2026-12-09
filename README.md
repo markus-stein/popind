@@ -51,6 +51,10 @@ Rendering requires Pandoc and uses saved results rather than repeating the full 
 
 Instructions for obtaining the original data and running the analyses are provided in each paper's directory. See also [DATA_SOURCES.md](DATA_SOURCES.md).
 
+The complete entry points are [methods_paper.R](methods_paper.R) and [application_paper.R](application_paper.R), both at the repository root. The section READMEs link to these single authoritative copies. The simulation and LBW scripts can also be run independently.
+
+`--mode=check` checks dependencies; `--mode=fast` rebuilds outputs from saved numerical results and is not fresh reproduction. The default full mode executes the analyses and can be expensive. Previously verified application results predate the latest script cleanup; the current cleaned workflows have not been rerun in full. The full simulation study and final 2×2×2 replication-level provenance remain unverified. The original restricted-support counting procedure for Zika Table B1 is unresolved. The submitted LBW interval endpoint −0.6728 is preserved separately from its computational value; neither has been adjusted to force agreement.
+
 ## Citation and licensing
 
 See [CITATION.cff](CITATION.cff) for citation information.

@@ -19,4 +19,4 @@ Additional combined parameter views used as tutorial/reference material:
 | b2 | [X](boxplots_2x2x2_b2_betaX.pdf) | [Z](boxplots_2x2x2_b2_betaZ.pdf) |
 
 These are preserved figures, not evidence that the missing final 2×2×2
-replication records have been regenerated. See [computational limits](../../../../README.md#verification-limits-and-data-protection).
+replication records have been regenerated. See [computational limits](../../../../README.md#reproducibility).

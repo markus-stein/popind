@@ -17,7 +17,7 @@ https://creativecommons.org/licenses/by/3.0/igo/
 Retain the original credit, source URL and licence notice. Do not imply WHO
 endorsement of any organisation, product or service; the WHO logo must not be
 used. This notice records the source terms; it does not relicense that material
-under a proposed licence for our R code or tutorial prose.
+under the licence for our R code or tutorial prose.
 
 The local seven-page supplementary webappendix was inspected on 22 November
 2026. Its cover identifies the same DOI and says it was supplied by the authors;
@@ -32,9 +32,9 @@ patient identifier. The original article/annex PDFs are linked, not mirrored.
 The CSV is a transcription, not a new clinical dataset. It retains the published
 32 cases and 62 controls. liveborn_case_control_93.csv excludes stillborn Case 9
 and adds the analytical congenital-ZIKV indicator and maternal-age coding used
-in paper2.R, leaving 31 cases and 62 controls. Identify these transformations
+in application_paper.R, leaving 31 cases and 62 controls. Identify these transformations
 when reusing the analytical file; do not attribute the derived coding to the
-original authors. The embedded copy has been removed from the public paper2.R. Retained private
+original authors. The embedded copy has been removed from the public application_paper.R. Retained private
 fitted bundles have the same provenance; neither they nor individual CSVs are
 selected for the public release pending final annex-specific rights review. Original source terms are retained.
 
@@ -52,7 +52,7 @@ or supplied by de Araujo et al. The N1=31 and N1=89 values are analysis assumpti
 Our additional author-owned documentation is CC BY 4.0 and our reconstruction
 code GPL-3.0-or-later. These grants do not replace third-party source rights.
 
-The publication branch contains no national SINASC microdata or frozen LBW/TLBW
+The repository contains no national SINASC microdata or frozen LBW/TLBW
 record-level extracts. Unresolved SINASC resource-specific redistribution terms
 remain distinct from the cost or completeness of computational verification.
 

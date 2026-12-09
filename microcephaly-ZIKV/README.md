@@ -4,7 +4,7 @@
 
 ## R code and tutorial
 
-- [application_paper.R](../application_paper.R) — Complete statistical analysis.
+- [application_paper.R](../application_paper.R) — Latest cleaned complete analysis (one authoritative copy at the repository root, not duplicated in this folder).
 - [R/](../R/) — Statistical functions.
 - [Tutorial (HTML)](zika.html) | [R Markdown](zika.Rmd)
 
@@ -48,7 +48,13 @@ The script prepares the original data and performs the analyses under three sett
 - Separate population margins.
 - Maternal-age margin only.
 
-The full analysis can be computationally intensive.
+Both population case totals, 89 and 31, are retained in each setting. The four assumed ZIKV-positive totals are 111, 223, 446 and 891 wherever a ZIKV margin is supplied; these are sensitivity assumptions, not observed SINASC totals. The reconstructed population has 9,592 live births and the analysis sample has 31 cases and 62 controls.
+
+The full analysis can be computationally intensive. To check dependencies without downloading data or fitting models:
+
+```sh
+Rscript --vanilla application_paper.R --mode=check
+```
 
 To generate results from saved numerical objects without repeating the full analysis:
 
@@ -59,6 +65,8 @@ Rscript --vanilla application_paper.R --mode=fast
 Results are written under `generated/`. Saved numerical results are available in [reference/](../reference/paper2_appendix_20261120/).
 
 ## Reproducibility
+
+The bundled development package is loaded from `R/popind`; an older installed package is not required. Shared research functions and the existing extension/table drivers are under `R/`. Fast mode and tutorial rendering use the distributed November 20 numerical summary. They do not execute the full analysis. Earlier application reproduction does not verify the latest cleaned script end to end.
 
 The tutorial discusses the importance-sampling and inference limitations of the analyses. The submitted restricted-support counts in Table B1 are retained separately because their original counting procedure has not been recovered.
 

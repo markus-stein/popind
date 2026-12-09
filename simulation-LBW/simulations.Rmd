@@ -25,6 +25,11 @@ totals, `Nx` supplies the complete population covariate margin in the
 same row order, and `x` is the design without an intercept. The following
 fixture comes from the `popind` enumeration and fitting tests.
 
+```{r package-source, include=FALSE}
+if(!requireNamespace("pkgload",quietly=TRUE)) stop("Install pkgload; see the root README.md.")
+pkgload::load_all("../R/popind",quiet=TRUE,export_all=FALSE)
+```
+
 ```{r small-complete}
 x <- c(0,1)
 Ny <- c(6,6)

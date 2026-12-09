@@ -53,6 +53,12 @@ The estimates, standard errors and confidence intervals are available in the R o
 Rscript --vanilla methods_paper.R
 ```
 
+To check dependencies without downloading data or running estimators:
+
+```sh
+Rscript --vanilla methods_paper.R --mode=check
+```
+
 To generate outputs from saved results without repeating the full analysis:
 
 ```sh

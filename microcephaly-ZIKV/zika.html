@@ -358,8 +358,8 @@ display: none;
 <a href="zika.html">Zika and microcephaly tutorial</a>
 <a href="zika.Rmd">R Markdown source (.Rmd)</a>
 <a href="../application_paper.R">R analysis script (.R)</a>
-<a href="https://github.com/markus-stein/popind/blob/main/README.md#start-here">Data acquisition and reproducibility</a>
-<a href="https://github.com/markus-stein/popind/blob/main/README.md#verification-limits-and-data-protection">Computational verification limitations</a>
+<a href="https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md">Data acquisition and reproducibility</a>
+<a href="https://github.com/markus-stein/popind/blob/main/README.md#reproducibility">Computational verification limitations</a>
 </div>
 
 <div id="header">
@@ -369,8 +369,6 @@ display: none;
 <h1 class="title toc-ignore">Microcephaly &amp; ZIKV</h1>
 
 </div>
-<p>SINASC acquisition uses the R <code>curl</code> package with certificate and hostname verification. In a clean Windows session its OpenSSL backend avoids the observed Schannel failure. Original-file checksum checks and manual acquisition instructions remain in force.</p><p>Automatic access to the original supplementary PDF may be restricted by the publisher. Follow the existing official publication link and manual acquisition instructions; the PDF is not redistributed here.</p>
-
 
 <div id="TOC">
 <ul>
@@ -426,8 +424,7 @@ limitations</a></li>
 </ul>
 </div>
 
-<p><a href="../index.html">Project home</a> · <a href="../application_paper.R">R
-analysis script (.R)</a> · <a href="https://github.com/markus-stein/popind/blob/main/README.md#start-here">Data
+<p><a href="../index.html">Project home</a> · <a href="../application_paper.R">R analysis script (.R)</a> · <a href="https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md">Data
 acquisition and reproducibility</a></p>
 <div id="supporting-information" class="section level1">
 <h1>Reproducing the Pernambuco Zika application</h1>
@@ -439,9 +436,9 @@ comparisons cover joint, separate and maternal-age-only population
 information, each with <span class="math inline">\(N_{1++}=89\)</span>
 followed by <span class="math inline">\(N_{1++}=31\)</span>.</p>
 <p>Read the tutorial online or open its HTML file locally. To execute
-the full application, download the complete repository and use <a href="../application_paper.R">application_paper.R</a> from its root. The <a href="zika.Rmd">R
-Markdown source</a> is also runnable through the existing renderer. See
-the <a href="https://github.com/markus-stein/popind/blob/main/README.md">execution
+the full application, download the complete repository and use <a href="../application_paper.R">application_paper.R</a> from its root. The
+<a href="zika.Rmd">R Markdown source</a> is also runnable through the
+existing renderer. See the <a href="https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md">execution
 instructions</a> and <a href="https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md">original-data
 acquisition guide</a> for dependencies and both automatic and manual
 download procedures.</p>
@@ -454,17 +451,25 @@ confidence intervals exactly, with the recorded numerical limitations
 retained. Raw archives, the supplementary PDF and individual-level
 transcriptions are obtained separately from their sources.</p>
 <p>The original saved bundle comes from the research script
-<code>application_paper.R</code>; the November 20 checkpoint supplies corrected
-wMCEM and separate-margin Wakeb. The 78-row provenance mapping selects
-the current comparison without modifying any saved estimates. The short
-package fit below is executable. The full scenario comparisons are
-loaded from the bundle, so rendering does not import SINASC or launch
-research fits. # The Pernambuco application</p>
+<code>application_paper.R</code>; the November 20 checkpoint supplies
+corrected wMCEM and separate-margin Wakeb. The 78-row provenance mapping
+selects the current comparison without modifying any saved estimates.
+The short package fit below is executable. The full scenario comparisons
+are loaded from the bundle, so rendering does not import SINASC or
+launch research fits. # The Pernambuco application</p>
+<p>SINASC acquisition uses the R <code>curl</code> package with
+certificate and hostname verification. A clean Windows session selects
+its OpenSSL backend. Original-file checksum checks and manual
+acquisition instructions remain unchanged.</p>
+<p>Automatic access to the original supplementary PDF may be restricted
+by the publisher. Use the existing official publication link and manual
+acquisition instructions; the repository does not redistribute the
+PDF.</p>
 <div id="reconstructing-the-original-data" class="section level2">
 <h2>Reconstructing the original data</h2>
-<p>The authoritative <code>application_paper.R</code> now defaults to fresh
-reproduction. It downloads or reuses the original SINASC 2016 ZIP and
-the supplementary webappendix accompanying <a href="https://doi.org/10.1016/S1473-3099(16)30318-8">de Araújo et
+<p>The authoritative <code>application_paper.R</code> now defaults to
+fresh reproduction. It downloads or reuses the original SINASC 2016 ZIP
+and the supplementary webappendix accompanying <a href="https://doi.org/10.1016/S1473-3099(16)30318-8">de Araújo et
 al. (2016)</a>. No historical fit or importance-sampling bank supplies a
 fresh estimate.</p>
 <p><strong>SINASC automatic/manual acquisition.</strong> The official
@@ -1365,10 +1370,10 @@ data.frame(Term=c(&quot;Intercept&quot;,&quot;ZIKV&quot;,&quot;Age score&quot;),
 <pre class="r"><code>fit31$diagnostics[c(&quot;code&quot;,&quot;iterations&quot;,&quot;inference_valid&quot;)]</code></pre>
 <pre><code>## $code
 ## [1] 1
-## 
+##
 ## $iterations
 ## [1] 3
-## 
+##
 ## $inference_valid
 ## [1] TRUE</code></pre>
 <pre class="r"><code>reference_se &lt;- unlist(reference[c(&quot;SE_beta0&quot;,&quot;SE_beta_Z&quot;,&quot;SE_beta_A&quot;)],
@@ -2272,14 +2277,14 @@ allocation is an interface device, not a Monte Carlo sample.</p>
 <code>prepare_separate_margin_likelihood()</code>,
 <code>separate_margin_loglik()</code> and
 <code>run_n1_89_incomplete_is()</code> are research functions, not
-package exports. Corrected wMCEM uses the parked Paper 1
+package exports. Corrected wMCEM uses the shared research
 <code>MCEM2way_cc()</code>, <code>fit.wMCEM()</code> and
 <code>paper1.mcem.information()</code>, loaded as definitions by
-<code>R/run_existing_methods.R</code>, with the
-established empty-profile adapters. Do not source that driver or the
-complete research script during rendering. The analysis entry point
-invokes the bundled corrected-extension driver after the base analysis.
-The tutorial renderer never invokes that full workflow.</p>
+<code>R/run_existing_methods.R</code>, with the established
+empty-profile adapters. Do not source that driver or the complete
+research script during rendering. The analysis entry point invokes the
+bundled corrected-extension driver after the base analysis. The tutorial
+renderer never invokes that full workflow.</p>
 <p>Wakeb uses the original conditional binomial approximation. For
 separate margins, contributions are summed over compatible joint margins
 before maximisation. The outer sum is exact; the conditional
@@ -2376,13 +2381,14 @@ estimator.</td>
 </tbody>
 </table>
 <p>The extension driver <code>run_existing_methods.R</code> accepts five
-command-line arguments: the parked Paper 1 script, authoritative Paper 2
-script, original final-results RDS, a distinct output directory, and
-<code>wmcem</code> or <code>wake</code>. It loads definitions, applies
-the existing empty-profile adapters and preserves the saved bank. These
-calls are handled by <code>application_paper.R</code>; they are not rendering
-steps. Full reproduction requires the complete repository, compatible
-package versions and locally acquired originals. The full entry point
+command-line arguments: <code>methods_paper.R</code>,
+<code>application_paper.R</code>, the same-run final-results RDS, a
+distinct output directory, and <code>wmcem</code> or <code>wake</code>.
+It loads definitions, applies the existing empty-profile adapters and
+preserves the saved bank. These calls are handled by
+<code>application_paper.R</code>; they are not rendering steps. Full
+reproduction requires the complete repository, compatible package
+versions and locally acquired originals. The full entry point
 reconstructs the inputs; saved summaries verify reported outputs.</p>
 <p>The selected <code>current</code> table is assembled above from the
 two saved result sources using <code>source_key</code> in the 78-row
@@ -2669,33 +2675,34 @@ pipeline.</p>
 <pre><code>## R version 4.3.1 (2023-06-16 ucrt)
 ## Platform: x86_64-w64-mingw32/x64 (64-bit)
 ## Running under: Windows 10 x64 (build 19045)
-## 
+##
 ## Matrix products: default
-## 
-## 
+##
+##
 ## locale:
 ## [1] C
 ## system code page: 65001
-## 
+##
 ## time zone: America/Sao_Paulo
 ## tzcode source: internal
-## 
+##
 ## attached base packages:
-## [1] stats     graphics  grDevices utils     datasets  methods   base     
-## 
+## [1] stats     graphics  grDevices utils     datasets  methods   base
+##
 ## other attached packages:
 ## [1] popind_0.0.0.9000
-## 
+##
 ## loaded via a namespace (and not attached):
-##  [1] cli_3.6.4         knitr_1.50        rlang_1.1.5       xfun_0.52        
-##  [5] DBI_1.2.3         mitools_2.4       pkgload_1.3.2.1   survey_4.4-2     
-##  [9] jsonlite_2.0.0    rprojroot_2.0.4   htmltools_0.5.8.1 sass_0.4.9       
-## [13] rmarkdown_2.29    grid_4.3.1        evaluate_1.0.3    jquerylib_0.1.4  
-## [17] MASS_7.3-60       fastmap_1.2.0     yaml_2.3.10       lifecycle_1.0.4  
-## [21] compiler_4.3.1    Rcpp_1.0.14       lattice_0.21-8    digest_0.6.37    
-## [25] R6_2.6.1          splines_4.3.1     bslib_0.9.0       Matrix_1.5-4.1   
-## [29] tools_4.3.1       withr_3.0.2       matrixStats_1.4.1 cachem_1.1.0     
-## [33] survival_3.5-5    desc_1.4.3</code></pre>
+##  [1] cli_3.6.4         knitr_1.50        rlang_1.1.5       xfun_0.52
+##  [5] DBI_1.2.3         mitools_2.4       pkgload_1.3.2.1   survey_4.4-2
+##  [9] jsonlite_2.0.0    rprojroot_2.0.4   htmltools_0.5.8.1 sass_0.4.9
+## [13] brio_1.1.3        rmarkdown_2.29    grid_4.3.1        evaluate_1.0.3
+## [17] jquerylib_0.1.4   MASS_7.3-60       fastmap_1.2.0     yaml_2.3.10
+## [21] lifecycle_1.0.4   compiler_4.3.1    testthat_3.1.10   Rcpp_1.0.14
+## [25] lattice_0.21-8    digest_0.6.37     R6_2.6.1          splines_4.3.1
+## [29] magrittr_2.0.3    bslib_0.9.0       Matrix_1.6-1      tools_4.3.1
+## [33] withr_3.0.2       matrixStats_1.4.1 cachem_1.1.0      survival_3.5-7
+## [37] desc_1.4.3</code></pre>
 </div>
 <div id="other-fitted-methods-and-limitations" class="section level2">
 <h2>Other fitted methods and limitations</h2>

@@ -359,8 +359,8 @@ display: none;
 <a href="low-birth-weight.R">Low birth weight application (.R)</a>
 <a href="low-birth-weight.Rmd">R Markdown source (.Rmd)</a>
 <a href="../methods_paper.R">R analysis script (.R)</a>
-<a href="https://github.com/markus-stein/popind/blob/main/README.md#start-here">Data acquisition and reproducibility</a>
-<a href="https://github.com/markus-stein/popind/blob/main/README.md#verification-limits-and-data-protection">Computational verification limitations</a>
+<a href="https://github.com/markus-stein/popind/blob/main/simulation-LBW/README.md">Data acquisition and reproducibility</a>
+<a href="https://github.com/markus-stein/popind/blob/main/README.md#reproducibility">Computational verification limitations</a>
 </div>
 
 <div id="header">
@@ -371,8 +371,6 @@ display: none;
 weight</h1>
 
 </div>
-<p>SINASC acquisition uses the R <code>curl</code> package with certificate and hostname verification. In a clean Windows session its OpenSSL backend avoids the observed Schannel failure. Original-file checksum checks and manual acquisition instructions remain in force.</p>
-
 
 <div id="TOC">
 <ul>
@@ -404,7 +402,7 @@ verification versus full reproduction</a></li>
 </ul>
 </div>
 
-<p><a href="../index.html">Project home</a> · <a href="simulations.R">Simulation studies (.R)</a> · <a href="https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md">Data
+<p><a href="../index.html">Project home</a> · <a href="simulations.html">Simulation tutorial</a> · <a href="https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md">Data
 acquisition instructions</a></p>
 <div id="combining-a-casecontrol-sample-with-population-information" class="section level1">
 <h1>Combining a case–control sample with population information</h1>
@@ -424,6 +422,10 @@ fit matrices. It has no individual-record table and no TLBW data. It
 supports the executable tutorial without access to the excluded internal
 fitted bundles. National microdata are obtained separately from their
 original source for full reconstruction.</p>
+<p>SINASC acquisition uses the R <code>curl</code> package with
+certificate and hostname verification. A clean Windows session selects
+its OpenSSL backend. Original-file checksum checks and manual
+acquisition instructions remain unchanged.</p>
 <div id="inspect-the-inputs" class="section level2">
 <h2>Inspect the inputs</h2>
 <p>The public summary contains the 27 grouped profiles, the fixed sample
@@ -576,13 +578,15 @@ The package wrapper has a rejection safeguard and is not a drop-in
 reproduction of that recovered call. <code>p1_lbw</code> contains
 proposal tuning probabilities, not observed case risks. No Wake-centred
 proposal is silently substituted for the documented main run.</p>
-<p>The exact research calls are retained in <a href="../methods_paper.R">methods_paper.R</a>, including
-<code>paper1.fit.applications()</code>, <code>fit.wMCEM()</code>,
-<code>MCEM2way_cc()</code> and <code>paper1.mcem.information()</code>.
-The corrected MCEM and its inference are research-script functions, not
-exported <code>popind</code> functions. Original implementations remain
-under the thesis <code>R</code> directory; subsequent implementations
-and consolidation remain under <code>R</code>.</p>
+<p>The sequential research calls are visible in <a href="low-birth-weight.R">low-birth-weight.R</a>. The complete entry
+point <a href="../methods_paper.R">methods_paper.R</a> loads
+<code>paper1.fit.applications()</code> from
+<code>R/lbw_analysis.R</code>, and <code>fit.wMCEM()</code>,
+<code>MCEM2way_cc()</code> and <code>paper1.mcem.information()</code>
+from <code>R/methods.R</code>. The corrected MCEM and its inference are
+research-script functions, not exported <code>popind</code> functions.
+Shared original functions and the necessary adaptations are retained
+under the repository’s common <code>R/</code> directory.</p>
 </div>
 <div id="results-from-the-frozen-lbw-sample" class="section level2">
 <h2>Results from the frozen LBW sample</h2>
@@ -1325,14 +1329,15 @@ Consult the source terms for local use and redistribution. The eight
 excluded record-containing bundles are not required to render this
 tutorial and must not be added to a public repository.</p>
 <p>Download the complete approved project tree, not only
-<code>methods_paper.R</code>. R 4.3.1 was used for the recorded analysis.
-Install the documented dependencies yourself: MASS, matrixStats, survey
-and gmp for the research workflow; pkgload, rmarkdown, knitr and Pandoc
-for the tutorials. Rendering installs no software and downloads no
-national data. The disabled full-reconstruction recipe downloads the ZIP
-if needed. Installing popind is not required by methods_paper.R; package
-interfaces shown elsewhere on this page use the existing source-loaded
-package for teaching. The root <a href="https://github.com/markus-stein/popind/blob/main/README.md">README</a>
+<code>methods_paper.R</code>. R 4.3.1 was used for the recorded
+analysis. Install the documented dependencies yourself: MASS,
+matrixStats, survey, curl and gmp for the research workflow; pkgload,
+rmarkdown, knitr and Pandoc for the tutorials. Rendering installs no
+software and downloads no national data. The disabled
+full-reconstruction recipe downloads the ZIP if needed. Installing
+popind is not required by methods_paper.R; package interfaces shown
+elsewhere on this page use the existing source-loaded package for
+teaching. The root <a href="https://github.com/markus-stein/popind/blob/main/README.md">README</a>
 records versions and rendering commands.</p>
 </div>
 <div id="population-restrictions-coding-and-fixed-samples" class="section level3">
@@ -1446,11 +1451,11 @@ input directory</td>
 </tr>
 </tbody>
 </table>
-<p>These are research-script functions in <code>methods_paper.R</code>, not
-exported <code>popind</code> functions. <code>paper1.setup(root)</code>
-resolves the original sampler reference under
-<code>R/functions_01.R</code>. The estimator settings and sample seeds
-are unchanged. The existing routines generate local CSV/RDS/LaTeX
+<p>These are research-script functions in <code>methods_paper.R</code>,
+not exported <code>popind</code> functions.
+<code>paper1.setup(root)</code> resolves the original sampler reference
+under <code>R/functions_01.R</code>. The estimator settings and sample
+seeds are unchanged. The existing routines generate local CSV/RDS/LaTeX
 outputs; no new exporter or estimator is needed.
 <code>resume=TRUE</code> applies to the same partially completed local
 application directory and settings, not an arbitrary historical
@@ -1472,18 +1477,17 @@ sample. The historical recovered-binomial bank remains excluded because
 its bundle embeds individual rows. Agreement of fitted values alone does
 not establish byte-for-byte identity of that bank or Monte Carlo
 accuracy.</p>
-<p><code>Rscript methods_paper.R</code> now defaults to full reproduction,
-including the expensive simulation study and raw-data LBW
+<p><code>Rscript methods_paper.R</code> now defaults to full
+reproduction, including the expensive simulation study and raw-data LBW
 reconstruction. It does not require historical samples, fits or proposal
 banks. Use <code>--mode=check</code> for software/source checks, or
 <code>--mode=fast</code> to rebuild outputs from the distributed saved
 summaries. Fast mode preserves final corrected 2x2x2 assets; their
 underlying numerical provenance remains unresolved and is not replaced
 with older results.</p>
-<p>On this validation computer R 4.3.1’s Windows HTTPS transport failed.
-The exact official archive was obtained using a separate HTTPS client
-for validation, and R successfully verified/read it. If automatic
-downloading fails locally, use the manual catalogue route above; never
+<p>The current acquisition procedure uses R <code>curl</code> with
+certificate verification. If automatic downloading fails locally, follow
+the manual catalogue route above and retain the checksum check; never
 disable certificate verification. ## Reproducing and adapting the
 workflow</p>
 <p>The saved LBW sample seed is read directly below.

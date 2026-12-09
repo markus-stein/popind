@@ -8,6 +8,11 @@ params:
 
 [Project home](../index.html) · [Simulation tutorial](simulations.html) · [Data acquisition instructions](https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md)
 
+```{r package-source, include=FALSE}
+if(!requireNamespace("pkgload",quietly=TRUE)) stop("Install pkgload; see the root README.md.")
+pkgload::load_all("../R/popind",quiet=TRUE,export_all=FALSE)
+```
+
 ```{r setup, include=FALSE}
 input_dir <- path.expand(params$input_dir)
 need <- function(file) {
@@ -154,12 +159,12 @@ safeguard and is not a drop-in reproduction of that recovered call.
 `p1_lbw` contains proposal tuning probabilities, not observed case risks.
 No Wake-centred proposal is silently substituted for the documented main run.
 
-The exact research calls are retained in [methods_paper.R](../methods_paper.R), including
-`paper1.fit.applications()`, `fit.wMCEM()`, `MCEM2way_cc()` and
-`paper1.mcem.information()`. The corrected MCEM and its inference are
-research-script functions, not exported `popind` functions. Original
-implementations remain under the thesis `R` directory; subsequent
-implementations and consolidation remain under `R`.
+The sequential research calls are visible in [low-birth-weight.R](low-birth-weight.R).
+The complete entry point [methods_paper.R](../methods_paper.R) loads
+`paper1.fit.applications()` from `R/lbw_analysis.R`, and `fit.wMCEM()`,
+`MCEM2way_cc()` and `paper1.mcem.information()` from `R/methods.R`. The corrected MCEM and its inference are
+research-script functions, not exported `popind` functions. Shared original functions and the necessary adaptations are retained under
+the repository's common `R/` directory.
 
 ## Results from the frozen LBW sample
 
@@ -281,7 +286,7 @@ to render this tutorial and must not be added to a public repository.
 
 Download the complete approved project tree, not only `methods_paper.R`. R 4.3.1
 was used for the recorded analysis. Install the documented dependencies yourself:
-MASS, matrixStats, survey and gmp for the research workflow; pkgload, rmarkdown,
+MASS, matrixStats, survey, curl and gmp for the research workflow; pkgload, rmarkdown,
 knitr and Pandoc for the tutorials. Rendering installs no software and downloads
 no national data. The disabled full-reconstruction recipe downloads the ZIP if
 needed. Installing popind is not required by methods_paper.R; package interfaces shown
@@ -374,10 +379,9 @@ or `--mode=fast` to rebuild outputs from the distributed saved summaries. Fast
 mode preserves final corrected 2x2x2 assets; their underlying numerical
 provenance remains unresolved and is not replaced with older results.
 
-On this validation computer R 4.3.1's Windows HTTPS transport failed. The exact
-official archive was obtained using a separate HTTPS client for validation, and
-R successfully verified/read it. If automatic downloading fails locally, use
-the manual catalogue route above; never disable certificate verification.
+The current acquisition procedure uses R `curl` with certificate verification.
+If automatic downloading fails locally, follow the manual catalogue route
+above and retain the checksum check; never disable certificate verification.
 ## Reproducing and adapting the workflow
 
 The saved LBW sample seed is read directly below. Binomial/multinomial

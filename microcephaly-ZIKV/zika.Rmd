@@ -8,7 +8,7 @@ params:
   provenance_dir: "../reference/paper2_appendix_20261120/tables"
 ---
 
-[Project home](../index.html) · [R analysis script (.R)](../application_paper.R) · [Data acquisition and reproducibility](https://github.com/markus-stein/popind/blob/main/README.md#start-here)
+[Project home](../index.html) · [R analysis script (.R)](../application_paper.R) · [Data acquisition and reproducibility](https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md)
 
 # Reproducing the Pernambuco Zika application {#supporting-information}
 
@@ -22,7 +22,7 @@ $N_{1++}=89$ followed by $N_{1++}=31$.
 Read the tutorial online or open its HTML file locally. To execute the full
 application, download the complete repository and use [application_paper.R](../application_paper.R)
 from its root. The [R Markdown source](zika.Rmd) is also runnable through the
-existing renderer. See the [execution instructions](https://github.com/markus-stein/popind/blob/main/README.md) and
+existing renderer. See the [execution instructions](https://github.com/markus-stein/popind/blob/main/microcephaly-ZIKV/README.md) and
 [original-data acquisition guide](https://github.com/markus-stein/popind/blob/main/DATA_SOURCES.md) for dependencies and
 both automatic and manual download procedures.
 
@@ -33,6 +33,11 @@ full application. The 27 November 2026 production run reproduced all 78
 submitted-reference table ORs and confidence intervals exactly, with the
 recorded numerical limitations retained. Raw archives, the supplementary PDF
 and individual-level transcriptions are obtained separately from their sources.
+
+```{r package-source, include=FALSE}
+if(!requireNamespace("pkgload",quietly=TRUE)) stop("Install pkgload; see the root README.md.")
+pkgload::load_all("../R/popind",quiet=TRUE,export_all=FALSE)
+```
 
 ```{r setup, include=FALSE}
 input_dir <- path.expand(params$input_dir)
@@ -457,7 +462,7 @@ device, not a Monte Carlo sample.
 `paper2_true_extension()`, `zika_age_fixedN1_loglik()`,
 `enumerate_separate_ZA_margins()`, `prepare_separate_margin_likelihood()`,
 `separate_margin_loglik()` and `run_n1_89_incomplete_is()` are research
-functions, not package exports. Corrected wMCEM uses the parked Paper 1
+functions, not package exports. Corrected wMCEM uses the shared research
 `MCEM2way_cc()`, `fit.wMCEM()` and `paper1.mcem.information()`, loaded as
 definitions by `R/run_existing_methods.R`,
 with the established empty-profile adapters. Do not source that driver or
@@ -489,7 +494,7 @@ outputs and does not execute them during rendering.
 | wMLENX | Research `fit.wMLE.2x2x2(param,parp,xz,Ny,Nmargin,nyx,calib=FALSE)`, with the six-profile design and supplied joint `Nmargin`. | Saved joint-margin coefficient/SE matrix. This existing wrapper depends on research globals; it is not an incomplete-margin estimator. |
 
 The extension driver `run_existing_methods.R` accepts five command-line
-arguments: the parked Paper 1 script, authoritative Paper 2 script, original
+arguments: `methods_paper.R`, `application_paper.R`, the same-run
 final-results RDS, a distinct output directory, and `wmcem` or `wake`.
 It loads definitions, applies the existing empty-profile adapters and preserves
 the saved bank. These calls are handled by `application_paper.R`; they are not rendering steps.
